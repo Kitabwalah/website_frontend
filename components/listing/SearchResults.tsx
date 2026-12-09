@@ -13,8 +13,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useHydrated } from "@/lib/useHydrated";
-import { track } from "@/lib/analytics";
-import { sellingPrice } from "@/lib/format";
+import { track, trackSearch, trackViewItemList } from "@/lib/analytics";
 import type { Paged, ProductCard as P } from "@/lib/types";
 import { ProductCardSkeleton } from "@/components/product/ProductCard";
 import { Container } from "@/components/ui/primitives";
@@ -79,8 +78,8 @@ export function SearchResults({ categories }: { categories: { slug: string; name
     const key = `${q}|${d.page}`;
     if (tracked.current === key) return;
     tracked.current = key;
-    if (d.page === 1) track("search", { search_term: q });
-    track("view_item_list", { item_list_name: "Search results", items: d.items.slice(0, 20).map((p, i) => ({ item_id: p.id, item_name: p.title, index: i, price: sellingPrice(p) })) });
+    if (d.page === 1) trackSearch(q, d.total);
+    trackViewItemList("Search results", d.items);
   }, [res.data, res.isPlaceholderData, q]);
 
   if (q.length < 2) {

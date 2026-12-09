@@ -141,7 +141,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
           <div className="min-w-0 space-y-4 md:col-span-6">
             {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
-            <section className="rounded-lg bg-surface p-4 sm:p-6" aria-label="Buy">
+            <section className="rounded-lg bg-surface p-4 sm:p-6" aria-label="Buy" data-track-section="pdp-buybox">
               <h1 className="text-[24px] font-bold leading-[30px] tracking-[-0.008em] text-ink sm:text-[28px] sm:leading-[34px] lg:text-[32px] lg:leading-[38px]">{title}</h1>
 
               {p.author || p.publisher ? (
@@ -234,7 +234,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
             {description ? (
               /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
-              <section className="rounded-lg bg-surface p-4 sm:p-6" aria-labelledby="desc">
+              <section className="rounded-lg bg-surface p-4 sm:p-6" aria-labelledby="desc" data-track-section="pdp-description">
                 <h2 id="desc" className="mb-2 text-[21px] font-semibold leading-[26px] text-ink">Description</h2>
                 <ReadMore>
                   <div className="prose-kw text-[15px]" dangerouslySetInnerHTML={{ __html: description }} />
@@ -245,7 +245,7 @@ export default async function ProductPage({ params }: { params: Params }) {
         </div>
 
         {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
-        <section id="reviews" className="mt-8 scroll-mt-32 rounded-lg bg-surface p-4 sm:p-6" aria-labelledby="reviews-h">
+        <section id="reviews" data-track-section="pdp-reviews" className="mt-8 scroll-mt-32 rounded-lg bg-surface p-4 sm:p-6" aria-labelledby="reviews-h">
           <h2 id="reviews-h" className="text-[24px] font-bold leading-[30px] text-ink sm:text-[28px] sm:leading-[34px]">Ratings and reviews</h2>
           <div className="mt-5 grid gap-8 md:grid-cols-[300px_minmax(0,1fr)]">
             <div>

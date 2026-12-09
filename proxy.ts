@@ -10,6 +10,10 @@
  * Also handled here: WordPress system paths (410), old Yoast sitemap URLs
  * (301 to /sitemap.xml) and WordPress query URLs (?p=, ?product=, ?s=).
  *
+ * Needs `skipTrailingSlashRedirect: true` in next.config.ts so old "/x/" links
+ * resolve in one hop (otherwise Next adds a 308 to "/x" first); trailing
+ * slashes are then removed here.
+ *
  * Runs AFTER next.config.ts redirects (those win for the same path). The work
  * per request is one Map lookup, so the matcher can stay broad.
  */
@@ -33,6 +37,14 @@ function keyOf(path: string): string {
   }
   p = p.toLowerCase().replace(/\/{2,}/g, "/");
   return p.length > 1 ? p.replace(/\/+$/, "") : p;
+}
+
+function safeDecode(p: string): string {
+  try {
+    return decodeURIComponent(p);
+  } catch {
+    return p;
+  }
 }
 
 const MAP = new Map<string, Entry>();
@@ -83,7 +95,7 @@ export function proxy(req: NextRequest) {
   const hit = MAP.get(key);
   if (hit) {
     if (hit.status === 410 || !hit.to) return gone();
-    if (keyOf(hit.to) !== key) return redirect(req, hit.to);
+    if (keyOf(hit.to) !== key || safeDecode(pathname) !== hit.to) return redirect(req, hit.to);
     return NextResponse.next();
   }
 
@@ -94,6 +106,14 @@ export function proxy(req: NextRequest) {
   if (paged) return redirect(req, `${MAP.get(paged[1])?.to ?? paged[1]}?page=${paged[2]}`);
   // /product/<slug>/feed and similar WordPress endpoints under a real URL.
   if (/\/(feed|amp|embed)$/.test(key) && key.split("/").length > 2) return redirect(req, key.replace(/\/(feed|amp|embed)$/, ""));
+
+  // Old WordPress links end in "/". With skipTrailingSlashRedirect in next.config.ts the map above
+  // answers them in one hop; everything else gets the slash removed here (one 301, like Next's own 308).
+  if (pathname.length > 1 && pathname.endsWith("/")) {
+    const url = req.nextUrl.clone();
+    url.pathname = pathname.replace(/\/+$/, "");
+    return NextResponse.redirect(url, 301);
+  }
 
   return NextResponse.next();
 }

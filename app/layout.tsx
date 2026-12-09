@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import Script from "next/script";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { Header } from "@/components/layout/Header";
@@ -9,7 +8,12 @@ import { MobileNav } from "@/components/layout/MobileNav";
 import { Assistant } from "@/components/assistant/Assistant";
 import { SocialProof } from "@/components/social-proof/SocialProof";
 import { getCategoryTree } from "@/lib/catalog";
-import { GA_ID, SITE_NAME, SITE_URL } from "@/lib/config";
+import { SITE_NAME, SITE_URL } from "@/lib/config";
+import { Analytics } from "@/components/analytics/Analytics";
+import { ThirdPartyAnalytics } from "@/components/analytics/ThirdParty";
+
+/** Google Search Console HTML-tag verification code (the content="..." value only). */
+const GSC_VERIFICATION = process.env.NEXT_PUBLIC_GSC_VERIFICATION ?? "";
 
 // Brief v3 type system: Reddit Sans (OFL, variable 400-700) for all Latin text,
 // Mukta (OFL) for Devanagari, loaded only when a Hindi glyph appears.
@@ -48,6 +52,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   formatDetection: { telephone: false },
+  ...(GSC_VERIFICATION ? { verification: { google: GSC_VERIFICATION } } : {}),
 };
 
 export const viewport: Viewport = {
@@ -74,14 +79,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Assistant />
           <SocialProof />
         </Providers>
-        {GA_ID ? (
-          <>
-            <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
-            <Script id="ga" strategy="afterInteractive">
-              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','${GA_ID}',{anonymize_ip:true});`}
-            </Script>
-          </>
-        ) : null}
+        <Analytics />
+        <ThirdPartyAnalytics />
       </body>
     </html>
   );

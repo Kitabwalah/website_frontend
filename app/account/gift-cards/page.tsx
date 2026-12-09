@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { GiftCards } from "@/components/account/Money";
+import { MyGiftCards } from "@/components/profile/GiftCards";
 
 export const metadata: Metadata = { title: "Gift cards" };
 
 export default function Page() {
-  return <GiftCards />;
+  return <MyGiftCards />;
 }

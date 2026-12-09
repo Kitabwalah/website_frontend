@@ -5,7 +5,11 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 import { useLocation } from "@/lib/location";
-import { Icon, type IconName } from "@/components/ui/Icon";
+import { Icon } from "@/components/ui/Icon";
+import { NumberRoll } from "@/components/motion/NumberRoll";
+import { rupees } from "@/lib/format";
+import { MENU_ITEMS } from "@/components/profile/sections";
+import { useUnreadCount, useWalletBalance } from "@/components/profile/queries";
 import { useHydrated } from "@/lib/useHydrated";
 import { useCartFx } from "@/components/motion/cartFx";
 import { Bump } from "@/components/motion/Bump";
@@ -78,15 +82,21 @@ export function LocationButton() {
   );
 }
 
-const MENU: [string, string, IconName][] = [
-  ["/account", "My account", "user"],
-  ["/account/orders", "Orders", "box"],
-  ["/account/wishlist", "Wishlist", "heart"],
-  ["/account/wallet", "Wallet", "wallet"],
-  ["/account/coupons", "Coupons", "tag"],
-  ["/account/addresses", "Addresses", "pin"],
-  ["/support", "Help and support", "chat"],
-];
+/** Wallet capsule (the app's AppTopBar wallet pill): live GET /users/wallet balance. */
+function WalletCapsule() {
+  const wallet = useWalletBalance();
+  return (
+    <Link
+      href="/account/wallet"
+      // slop-ok[rounded]: brief v3 §10.1 capsule
+      className="press hidden h-10 items-center gap-1.5 rounded-full bg-surface-3 pl-2.5 pr-3 text-[14px] font-semibold text-ink transition-colors hover:bg-fill min-[420px]:flex sm:pr-3.5"
+      aria-label={wallet.data != null ? `Wallet balance ${rupees(wallet.data)}` : "Wallet"}
+    >
+      <Icon name="wallet" size={18} />
+      {wallet.data != null ? <NumberRoll value={wallet.data} format={(v) => rupees(v)} /> : <span>Wallet</span>}
+    </Link>
+  );
+}
 
 export function HeaderActions() {
   const user = useAuth((s) => s.user);
@@ -98,6 +108,9 @@ export function HeaderActions() {
   const hydrated = useHydrated();
   const [menu, setMenu] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const signedIn = hydrated && !!token;
+  const wallet = useWalletBalance();
+  const unread = useUnreadCount();
 
   useEffect(() => {
     if (!menu) return;
@@ -113,21 +126,20 @@ export function HeaderActions() {
     };
   }, [menu]);
 
-  const signedIn = hydrated && !!token;
   const first = (user?.displayName as string | undefined) ?? (user?.name as string | undefined) ?? null;
   const n = hydrated ? count : 0;
 
   return (
     <div className="ml-auto flex items-center gap-1 sm:gap-1.5">
+      {signedIn ? <WalletCapsule /> : null}
       <div className="relative" ref={ref}>
         {signedIn ? (
           // slop-ok[rounded]: brief v3 §6.1 capsule icon button
-          <button onClick={() => setMenu((v) => !v)} className="press flex h-10 items-center gap-1.5 rounded-full px-2.5 text-[14px] font-semibold hover:bg-surface-3" aria-expanded={menu} aria-haspopup="menu" aria-label="Account menu">
-            <span className="grid h-8 w-8 place-items-center circle bg-brand-tint text-ink">
-              <Icon name="user" size={18} />
-            </span>
+          <button onClick={() => setMenu((v) => !v)} className="press relative flex h-10 items-center gap-1.5 rounded-full px-1.5 text-[14px] font-semibold hover:bg-surface-3 lg:px-2.5" aria-expanded={menu} aria-haspopup="menu" aria-label="Account menu">
+            <span className="grid h-8 w-8 place-items-center circle bg-brand text-[14px] font-bold text-ink">{first ? first.trim().charAt(0).toUpperCase() : <Icon name="user" size={18} />}</span>
             <span className="hidden max-w-[110px] truncate lg:inline">{first ? first.split(" ")[0] : "Account"}</span>
             <Icon name="chevronDown" size={12} strokeWidth={2.2} className="hidden lg:block" />
+            {unread.data ? <span className="absolute right-0.5 top-1 h-2.5 w-2.5 circle border-2 border-surface bg-bad lg:left-7 lg:right-auto" aria-hidden /> : null}
           </button>
         ) : (
           // slop-ok[rounded]: brief v3 §6.1 capsule text button
@@ -145,14 +157,29 @@ export function HeaderActions() {
               exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.12, ease: ease.in } }}
               style={{ transformOrigin: "top right" }}
               // slop-ok[rounded,shadow]: brief v3 §6.1 r-lg popover, §6.2 e2 floating layer
-              className="absolute right-0 top-12 z-50 w-60 overflow-hidden rounded-lg bg-surface p-1.5 text-[15px] text-ink shadow-[var(--shadow-e2)]"
+              className="no-scrollbar absolute right-0 top-12 z-50 max-h-[calc(100dvh-88px)] w-[300px] overflow-y-auto rounded-lg bg-surface p-1.5 text-[15px] text-ink shadow-[var(--shadow-e2)]"
             >
-              {first ? <p className="truncate px-3 pb-2 pt-1.5 text-[13px] text-ink-3">Signed in as <span className="font-semibold text-ink">{first}</span></p> : null}
-              {MENU.map(([href, label, icon]) => (
+              {/* slop-ok[rounded]: brief v3 §6.1 r-md row */}
+              <Link href="/account" role="menuitem" onClick={() => setMenu(false)} className="flex items-center gap-3 rounded-md px-3 py-2.5 hover:bg-surface-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center circle bg-brand text-[17px] font-bold text-ink">{(first ?? "K").trim().charAt(0).toUpperCase()}</span>
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold">{first ?? "Your profile"}</span>
+                  <span className="block text-[13px] text-ink-3">View profile</span>
+                </span>
+              </Link>
+              {/* slop-ok[rounded]: brief v3 §6.1 r-md row */}
+              <Link href="/account/wallet" role="menuitem" onClick={() => setMenu(false)} className="mx-1 my-1 flex items-center gap-3 rounded-md bg-brand-tint px-3 py-2.5 hover:bg-brand-tint/70">
+                <Icon name="wallet" size={18} />
+                <span className="flex-1 font-semibold">Wallet</span>
+                <span className="font-bold tabular-nums">{wallet.data != null ? rupees(wallet.data) : "..."}</span>
+              </Link>
+              <div className="mx-3 my-1 h-px bg-line-soft" />
+              {MENU_ITEMS.map((it) => (
                 // slop-ok[rounded]: brief v3 §6.1 r-sm menu row
-                <Link key={href} href={href} role="menuitem" onClick={() => setMenu(false)} className="flex h-11 items-center gap-3 rounded-sm px-3 hover:bg-surface-3">
-                  <Icon name={icon} size={18} className="text-ink-3" />
-                  {label}
+                <Link key={it.id} href={it.href!} role="menuitem" onClick={() => setMenu(false)} className="flex h-10 items-center gap-3 rounded-sm px-3 hover:bg-surface-3">
+                  <Icon name={it.icon} size={18} className="text-ink-3" />
+                  <span className="flex-1">{it.id === "support_chats" ? "Help and support" : it.title}</span>
+                  {it.id === "notifications" && unread.data ? <span className="grid h-5 min-w-5 place-items-center circle bg-bad px-1.5 text-[11px] font-bold text-surface">{unread.data > 99 ? "99+" : unread.data}</span> : null}
                 </Link>
               ))}
               <div className="mx-3 my-1 h-px bg-line-soft" />
@@ -163,7 +190,7 @@ export function HeaderActions() {
                   void logout();
                 }}
                 // slop-ok[rounded]: brief v3 §6.1 r-sm menu row
-                className="flex h-11 w-full items-center gap-3 rounded-sm px-3 text-left text-bad hover:bg-bad-ground"
+                className="flex h-10 w-full items-center gap-3 rounded-sm px-3 text-left text-bad hover:bg-bad-ground"
               >
                 <Icon name="logout" size={18} />
                 Log out

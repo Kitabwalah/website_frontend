@@ -90,7 +90,7 @@ export function ListingShell({
             <div className="no-scrollbar sticky top-[124px] max-h-[calc(100dvh-140px)] overflow-y-auto rounded-lg bg-surface px-5 pb-3 pt-4">{filters}</div>
           </aside>
 
-          <section className="min-w-0 flex-1" aria-label="Products">
+          <section className="min-w-0 flex-1" aria-label="Products" data-track-section="listing-grid">
             {/* Desktop results header: title + count left, segmented sort right */}
             <div className="mb-3 hidden items-end justify-between gap-4 lg:flex">
               <div className="min-w-0">

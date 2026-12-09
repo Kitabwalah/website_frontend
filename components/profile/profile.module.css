@@ -1,0 +1,257 @@
+/*
+ * Account and profile surfaces (brief v3 §6, §10.12, §11). Radii come from
+ * the token scale; transform and opacity only; every loop is off under
+ * reduced motion.
+ */
+
+.card { background: var(--color-surface); border-radius: var(--radius-lg); }
+.cardXl { background: var(--color-surface); border-radius: var(--radius-xl); }
+.r-lg { border-radius: var(--radius-lg); }
+.r-md { border-radius: var(--radius-md); }
+.r-xl { border-radius: var(--radius-xl); }
+
+/* ---------- Library card hero (app ReaderCard, cardGradient #3a2c20 → #241b13) ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  border-radius: var(--radius-xl);
+  isolation: isolate;
+  /* slop-ok[gradient]: brief v3 §4 app ReaderCard card gradient and gold light, the profile hero only */
+  background:
+    radial-gradient(90% 80% at 100% 0%, rgba(254, 209, 28, .26), rgba(254, 209, 28, 0) 60%), /* slop-ok[gradient]: brief v3 §4 app ReaderCard gradient, profile hero only */
+    linear-gradient(160deg, #3a2c20 0%, #2b2118 55%, #241b13 100%); /* slop-ok[gradient]: brief v3 §4 app ReaderCard gradient, profile hero only */
+}
+@media (min-width: 1024px) { .hero { border-radius: var(--radius-2xl); } }
+
+/* the card's ruled edge: a hairline and two punched holes, like a library card */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 1px;
+  background: rgba(254, 209, 28, .18);
+}
+.holes { position: absolute; top: 16px; right: 18px; display: flex; gap: 6px; z-index: 1; }
+/* slop-ok[rounded]: brief v3 §6.1 r-full capsules and circles */
+.holes > span { width: 8px; height: 8px; border-radius: 9999px; background: rgba(0, 0, 0, .35); }
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  overflow: hidden;
+  /* slop-ok[rounded]: brief v3 §6.1 r-full capsules and circles */
+  border-radius: 9999px;
+  background: var(--color-brand);
+  color: var(--color-ink);
+  font-weight: 800;
+  font-size: 30px;
+  outline: 4px solid rgba(254, 209, 28, .22);
+  outline-offset: 0;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.editBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  /* slop-ok[rounded]: brief v3 §6.1 r-full capsules and circles */
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, .22);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  transition: background-color .15s var(--ease-out), transform .15s var(--ease-out);
+}
+.editBtn:hover { background: rgba(255, 255, 255, .08); }
+.editBtn:active { transform: scale(.96); }
+
+.mascotWrap { position: absolute; right: 18px; bottom: -6px; z-index: 0; pointer-events: none; }
+/* slop-ok[infinite-loop]: APP_PARITY §2.3 mascot wave every 6 s, off under reduced motion */
+.wave { transform-origin: 60% 90%; animation: wave 6s var(--ease-standard) 1.2s infinite; }
+@keyframes wave {
+  0%, 88%, 100% { transform: rotate(0); }
+  90% { transform: rotate(8deg); }
+  93% { transform: rotate(-8deg); }
+  96% { transform: rotate(6deg); }
+}
+
+/* ---------- Quick tiles ---------- */
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 92px;
+  padding: 14px;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  transition: transform .15s var(--ease-out), background-color .15s;
+}
+.tile:hover { background: var(--color-surface-2); }
+.tile:active { transform: scale(.97); }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px 0 6px;
+  /* slop-ok[rounded]: brief v3 §6.1 r-full capsules and circles */
+  border-radius: 9999px;
+  background: var(--color-surface);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: transform .15s var(--ease-out), background-color .15s;
+}
+.chip:hover { background: var(--color-surface-2); }
+.chip:active { transform: scale(.97); }
+/* slop-ok[rounded]: brief v3 §6.1 r-full capsules and circles */
+.chipIcon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9999px; background: var(--color-brand-tint); }
+
+.stats {
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(254, 209, 28, .7);
+  background: var(--color-brand-tint-2);
+}
+
+/* ---------- Page art band (each account page opens with art) ---------- */
+.band {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 148px;
+  padding: 20px;
+  border-radius: var(--radius-xl);
+}
+.band img, .band svg { flex-shrink: 0; }
+@media (min-width: 768px) { .band { padding: 24px 28px; min-height: 172px; } }
+
+/* ---------- Wallet ---------- */
+.walletHero {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--color-brand);
+  color: var(--color-ink);
+}
+.amountChip {
+  height: 40px;
+  padding: 0 14px;
+  /* slop-ok[rounded]: brief v3 §6.1 r-full capsules and circles */
+  border-radius: 9999px;
+  background: var(--color-surface-3);
+  font-weight: 700;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  border: 1.5px solid transparent;
+  transition: border-color .15s, transform .15s var(--ease-out);
+}
+.amountChip[aria-pressed="true"] { border-color: var(--color-ink); }
+.amountChip:active { transform: scale(.96); }
+
+/* ---------- Gift cards ---------- */
+.giftCard {
+  position: relative;
+  aspect-ratio: 1330 / 752;
+  width: 100%;
+  max-width: 360px;
+}
+.giftCard img { width: 100%; height: 100%; object-fit: contain; }
+.giftAmount {
+  position: absolute;
+  left: 9%;
+  bottom: 13%;
+  font-weight: 800;
+  font-size: clamp(18px, 5vw, 26px);
+  color: #1a1a1a;
+  font-variant-numeric: tabular-nums;
+}
+.code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .12em;
+  font-weight: 700;
+}
+.codeBox {
+  border: 1.5px dashed var(--color-line-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+
+/* ---------- Coupons: ticket + scratch foil ---------- */
+.ticket {
+  position: relative;
+  overflow: hidden;
+  min-height: 188px;
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid #e6dccb;
+}
+.ticket::before, .ticket::after {
+  content: "";
+  position: absolute;
+  top: 58%;
+  width: 18px;
+  height: 18px;
+  /* slop-ok[rounded]: brief v3 §6.1 r-full capsules and circles */
+  border-radius: 9999px;
+  background: var(--color-page);
+  border: 1px solid #e6dccb;
+  transform: translateY(-50%);
+  z-index: 3;
+}
+.ticket::before { left: -10px; }
+.ticket::after { right: -10px; }
+.ticketUsed { opacity: .72; }
+.dash { border-top: 1.5px dashed var(--color-line); }
+.useBtn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  background: #ffde6a;
+  font-size: 13px;
+  font-weight: 700;
+}
+.foil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  touch-action: none;
+  cursor: grab;
+  width: 100%;
+  height: 100%;
+  transition: opacity .35s var(--ease-out);
+}
+.foilGone { opacity: 0; pointer-events: none; }
+.revealBtn {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  z-index: 4;
+  transform: translateX(-50%);
+  height: 30px;
+  padding: 0 12px;
+  /* slop-ok[rounded]: brief v3 §6.1 r-full capsules and circles */
+  border-radius: 9999px;
+  background: rgba(26, 26, 26, .82);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- Generic entrance (app FadeInView, 240ms, 8px) ---------- */
+.rise { animation: rise 260ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 40ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .wave, .rise { animation: none; }
+  .tile, .chip, .editBtn, .amountChip, .foil { transition: none; }
+}

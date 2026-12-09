@@ -23,7 +23,7 @@ export function ProductRail({ title, items, href, seeAllLabel = "See all", bleed
   if (!items.length) return null;
   const head = <SectionHeading title={title} action={href ? <SeeAll href={href} label={seeAllLabel} /> : undefined} />;
   return (
-    <section aria-label={title}>
+    <section aria-label={title} data-track-section={`home-rail-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
       {bleed ? <Container>{head}</Container> : head}
       <RailScroller label={title} bleed={bleed}>
         {items.map((p) => (

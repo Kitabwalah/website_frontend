@@ -17,7 +17,7 @@ export function CategoryShowcase({ name, href, poster, items, flip = false, qual
   if (!items.length) return null;
   const title = decodeEntities(name);
   return (
-    <section aria-label={title}>
+    <section aria-label={title} data-track-section={`home-category-${href.split("/").pop()}`}>
       <SectionHeading title={title} action={<SeeAll href={href} />} />
       {qualifier ? <p className="-mt-3 mb-4 text-[15px] text-ink-3">{qualifier}</p> : null}
       <div className="grid items-stretch gap-3 lg:grid-cols-12 lg:gap-5">

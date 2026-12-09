@@ -67,3 +67,23 @@ export function Magnifier(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+/** Desk calendar with a ringed date (exam countdown). */
+export function ExamCalendar(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 100 100" fill="none" aria-hidden {...props}>
+      <ellipse cx="50" cy="94" rx="38" ry="3.5" fill="var(--color-sale)" opacity=".12" />
+      <rect x="14" y="20" width="72" height="70" rx="10" fill="var(--color-surface)" />
+      <path d="M14 30a10 10 0 0 1 10-10h52a10 10 0 0 1 10 10v8H14z" fill="var(--color-sale)" />
+      <rect x="30" y="12" width="6" height="16" rx="3" fill="var(--color-ink)" opacity=".8" />
+      <rect x="64" y="12" width="6" height="16" rx="3" fill="var(--color-ink)" opacity=".8" />
+      <g fill="var(--color-sale)" opacity=".22">
+        <rect x="24" y="46" width="10" height="8" rx="2" /><rect x="40" y="46" width="10" height="8" rx="2" /><rect x="56" y="46" width="10" height="8" rx="2" />
+        <rect x="24" y="60" width="10" height="8" rx="2" /><rect x="40" y="60" width="10" height="8" rx="2" />
+        <rect x="24" y="74" width="10" height="8" rx="2" /><rect x="40" y="74" width="10" height="8" rx="2" /><rect x="56" y="74" width="10" height="8" rx="2" />
+      </g>
+      <circle cx="61" cy="64" r="9" stroke="var(--color-sale)" strokeWidth="3" />
+      <path d="M78 44l4-6M84 50l6-2M80 38l1-7" stroke="var(--color-brand)" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}

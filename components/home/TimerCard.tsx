@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useHydrated } from "@/lib/useHydrated";
 import { NumberRoll } from "@/components/motion/NumberRoll";
 import { ButtonLink } from "@/components/ui/Button";
+import { ExamCalendar } from "./ServiceArt";
 
 export interface TimerCardData {
   examTitle: string;
@@ -37,9 +38,12 @@ export function TimerCard({ card }: { card: TimerCardData }) {
       className="flex flex-col gap-5 rounded-xl bg-sale-ground p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
       aria-label={card.examTitle}
     >
-      <div>
+      <div className="flex items-center gap-4">
+        <ExamCalendar className="h-16 w-16 shrink-0 sm:h-20 sm:w-20" />
+        <div>
         <h2 className="text-[22px] font-bold leading-tight tracking-[-0.004em] text-ink sm:text-[28px]">{card.examTitle}</h2>
         {card.subtitle ? <p className="mt-1 text-[15px] text-ink-2">{card.subtitle}</p> : null}
+        </div>
       </div>
       <div className="flex flex-wrap items-center gap-4">
         <div>

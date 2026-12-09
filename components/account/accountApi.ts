@@ -24,7 +24,7 @@ export interface UserProfile {
 
 export const profileApi = {
   get: () => api<UserProfile>("/users/profile"),
-  update: (body: { firstName?: string; lastName?: string; displayName?: string }) => api<UserProfile>("/users/profile", { method: "PUT", body }),
+  update: (body: { firstName?: string; lastName?: string; displayName?: string; profilePicture?: string }) => api<UserProfile>("/users/profile", { method: "PUT", body }),
   changePhoneRequest: (phone: string) => api("/auth/change-phone/request", { method: "POST", body: { phone } }),
   changePhoneConfirm: (phone: string, otp: string) => api("/auth/change-phone/confirm", { method: "POST", body: { phone, otp } }),
   changeEmailRequest: (email: string) => api("/auth/change-email/request", { method: "POST", body: { email } }),
@@ -332,4 +332,91 @@ export const notificationsApi = {
   },
   markRead: (id: number) => api(`/notifications/${id}/read`, { method: "PATCH" }),
   markAllRead: () => api("/notifications/read-all", { method: "PATCH", query: { audience: "customer" } }),
+};
+
+/* --------------------------- Profile extras (app parity) --------------------------- */
+
+/** GET /donations?limit=1: only `totalBooksDonated` is read (the Profile stat). */
+export const donationsSummaryApi = {
+  total: async () => {
+    const d = await api<{ totalBooksDonated?: number | string }>("/donations", { query: { page: 1, limit: 1 } });
+    const n = Number(d?.totalBooksDonated);
+    return Number.isFinite(n) ? n : null;
+  },
+};
+
+/** GET /uploads/status: the photo picker shows only while the server can store an upload. */
+export const uploadStatusApi = {
+  available: async () => {
+    try {
+      const d = await api<{ available?: boolean }>("/uploads/status");
+      return d?.available === true;
+    } catch {
+      return false;
+    }
+  },
+};
+
+/** POST /uploads/images?purpose=profile, then PUT /users/profile { profilePicture }. */
+export async function uploadProfilePhoto(file: File): Promise<string> {
+  const fd = new FormData();
+  fd.append("file", file);
+  const d = await api<{ url: string }>("/uploads/images", { method: "POST", body: fd, query: { purpose: "profile" } });
+  return d.url;
+}
+
+/** POST /feedback { category: 'app', message, rating?, platform: 'web' } (signed-in customers). */
+export const feedbackApi = {
+  send: (rating: number, comment: string) => {
+    const text = comment.trim();
+    const hasRating = rating >= 1 && rating <= 5;
+    let message = text;
+    if (text.length < 3 && hasRating) message = text ? `Rated the app ${rating}/5: ${text}` : `Rated the app ${rating}/5`;
+    if (message.length < 3) throw new Error("Write a few words, or pick a rating.");
+    return api("/feedback", { method: "POST", body: { category: "app", message: message.slice(0, 5000), ...(hasRating ? { rating } : {}), platform: "web" } });
+  },
+};
+
+/** GET /auth/referral (null when the server has no route yet) and POST /auth/referral { code }. */
+export interface ReferralStatus {
+  enabled: boolean;
+  canApply: boolean;
+  reason: string | null;
+  applied: { code: string; programme: "user" | "reseller"; referrerName: string | null } | null;
+  rewards: { referrerRupees: number; newUserRupees: number; minOrderRupees: number };
+  myCode: string | null;
+}
+
+function normalizeReferralStatus(raw: unknown): ReferralStatus {
+  const r = (raw ?? {}) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const num = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+  return {
+    enabled: r.enabled !== false,
+    canApply: r.canApply === true,
+    reason: r.reason ?? null,
+    applied: r.applied?.code ? { code: String(r.applied.code), programme: r.applied.programme === "reseller" ? "reseller" : "user", referrerName: r.applied.referrerName ?? null } : null,
+    rewards: { referrerRupees: num(r.rewards?.referrerRupees), newUserRupees: num(r.rewards?.newUserRupees), minOrderRupees: num(r.rewards?.minOrderRupees) },
+    myCode: r.myCode ?? null,
+  };
+}
+
+export const referralCodeApi = {
+  status: async (): Promise<ReferralStatus | null> => {
+    try {
+      return normalizeReferralStatus(await api("/auth/referral"));
+    } catch (e) {
+      if ((e as { status?: number })?.status === 404) return null;
+      throw e;
+    }
+  },
+  apply: async (code: string) => normalizeReferralStatus(await api("/auth/referral", { method: "POST", body: { code: code.trim().toUpperCase() } })),
+};
+
+/** GET /notifications/unread-count (customer audience). */
+export const unreadApi = {
+  count: async () => {
+    const d = await api<{ count?: number; unreadCount?: number } | number>("/notifications/unread-count", { query: { audience: "customer" } });
+    if (typeof d === "number") return d;
+    return Number(d?.count ?? d?.unreadCount ?? 0) || 0;
+  },
 };

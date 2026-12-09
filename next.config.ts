@@ -32,6 +32,8 @@ const nextConfig: NextConfig = {
   // Separate build dirs let parallel workstreams build without clobbering each other.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
+  // proxy.ts handles old WordPress URLs (many end in "/") in one hop.
+  skipTrailingSlashRedirect: true,
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.kitabwalah.com" },
@@ -40,7 +42,16 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    // Long-lived caching for fingerprinted and static assets, so CDN edges absorb
+    // ad-driven traffic spikes; HTML/ISR caching is set by Next per route.
+    const immutable = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/_next/static/:path*", headers: immutable },
+      { source: "/illustrations/:path*", headers: immutable },
+      { source: "/brand/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }] },
+      { source: "/lottie/:path*", headers: immutable },
+    ];
   },
   async rewrites() {
     // Dev/preview API proxy, used only when NEXT_PUBLIC_API_PROXY=1 (see lib/config.ts).

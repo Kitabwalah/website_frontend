@@ -7,7 +7,6 @@ import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-quer
 import { errorMessage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
-import { SITE_URL } from "@/lib/config";
 import { cn, decodeEntities, formatDate, img, rupees, toNumber } from "@/lib/format";
 import { Button, EmptyState, Input } from "@/components/checkout/kit";
 import { Icon } from "@/components/ui/Icon";
@@ -16,18 +15,16 @@ import { Sheet } from "@/components/checkout/Sheet";
 import { AddressForm } from "@/components/checkout/AddressForm";
 import { addressApi, addressName, addressOneLine, type AddressView } from "@/components/checkout/commerce";
 import { ErrorPanel, ListSkeleton, PageTitle, Panel } from "./AccountShell";
+import { ART, Art } from "@/components/profile/art";
 import { Chip, LineThumb } from "./orderBits";
 import {
-  notificationsApi,
   profileApi,
-  referralsApi,
   RETURN_REASONS,
   RETURN_STATUS,
   returnsApi,
   reviewsApi,
   wishlistApi,
   type MyReview,
-  type NotificationPreferences,
   type ReturnView,
 } from "./accountApi";
 
@@ -56,7 +53,7 @@ export function Returns() {
       ) : !q.error ? (
         /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
         <div className="rounded-lg bg-surface">
-          <EmptyState icon={<Icon name="return" size={40} />} title="No return requests" body="To return something, open the delivered order and choose the item. Returns are open for 7 days after delivery." action={<Link href="/account/orders" className="text-[14px] font-semibold underline">Go to your orders</Link>} />
+          <EmptyState art={<Art {...ART.booksBox} height={140} className="mb-5" />} title="No return requests" body="To return a book, open the delivered order and pick the item. Returns are open for 7 days after delivery." action={<Link href="/account/orders" className="text-[15px] font-semibold text-link">Go to your orders</Link>} />
         </div>
       ) : null}
       {q.hasNextPage ? (
@@ -198,7 +195,7 @@ export function Wishlist() {
       ) : !q.error ? (
         /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
         <div className="rounded-lg bg-surface">
-          <EmptyState icon={<Icon name="heart" size={40} />} title="Your wishlist is empty" body="Tap the heart on any book to save it here." action={<Link href="/shop" className="text-[14px] font-semibold underline">Shop books</Link>} />
+          <EmptyState art={<Art {...ART.wishlist} height={150} className="mb-5" />} title="Your wishlist is empty" body="Tap the heart on any book to save it here." action={<Link href="/shop" className="text-[15px] font-semibold text-link">Shop books</Link>} />
         </div>
       ) : null}
     </div>
@@ -283,7 +280,7 @@ export function Addresses() {
       ) : !q.error ? (
         /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
         <div className="rounded-lg bg-surface">
-          <EmptyState icon={<Icon name="pin" size={40} />} title="No saved addresses" body="Save an address to check out faster." />
+          <EmptyState art={<Art {...ART.location} height={96} className="mb-5" />} title="No saved addresses" body="Save an address to check out faster." />
         </div>
       ) : null}
       {editing ? (
@@ -336,7 +333,7 @@ export function Reviews() {
       ) : !q.error ? (
         /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
         <div className="rounded-lg bg-surface">
-          <EmptyState icon={<Icon name="star" size={40} />} title="No reviews yet" body="Rate the books you bought from their product page." />
+          <EmptyState art={<Art {...ART.reviews} height={140} className="mb-5" />} title="No reviews yet" body="Rate the books you bought from their product page." />
         </div>
       ) : null}
       {editing ? <EditReview r={editing} onClose={() => setEditing(null)} onSaved={() => void q.refetch()} /> : null}
@@ -409,216 +406,6 @@ function EditReview({ r, onClose, onSaved }: { r: MyReview; onClose: () => void;
         </Button>
       </div>
     </Sheet>
-  );
-}
-
-/* -------------------------------- Referrals -------------------------------- */
-
-export function Referrals() {
-  const q = useQuery({ queryKey: ["referrals"], queryFn: referralsApi.summary });
-  const r = q.data;
-  // The server's own share message, with the same fallback as the app
-  const text = r ? r.shareMessage || `Join me on Kitabwalah. Use my code ${r.referralCode} when you sign up. ${SITE_URL}` : "";
-  const copy = async (v: string, what: string) => {
-    try {
-      await navigator.clipboard.writeText(v);
-      toast.ok(`${what} copied`);
-    } catch {
-      toast.info(v);
-    }
-  };
-  const share = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: "Kitabwalah", text });
-      } catch {
-        /* closed */
-      }
-    } else void copy(text, "Message");
-  };
-  return (
-    <div className="space-y-3">
-      <PageTitle title="Refer and earn" />
-      {q.error ? <ErrorPanel message={errorMessage(q.error)} onRetry={() => void q.refetch()} /> : null}
-      {q.isLoading || !r ? (
-        q.isLoading ? <ListSkeleton rows={2} /> : null
-      ) : (
-        <>
-          <Panel>
-            {toNumber(r.rewardPerReferral) > 0 ? (
-              <p className="text-[15px] text-ink-2">
-                Earn <span className="font-bold text-ink">{rupees(r.rewardPerReferral)}</span> in your wallet when a friend signs up with your code and places their first order.
-              </p>
-            ) : (
-              <p className="text-[15px] text-ink-2">Share your code with friends who buy books.</p>
-            )}
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="rounded-sm border border-dashed border-ink-3 bg-yellow-ground px-4 py-2 font-mono text-[20px] font-bold tracking-widest">{r.referralCode}</span>
-              <Button variant="secondary" onClick={() => copy(r.referralCode, "Code")}>
-                <Icon name="copy" size={16} /> Copy code
-              </Button>
-              <Button onClick={share}>
-                <Icon name="share" size={16} /> Share
-              </Button>
-              {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
-              <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-md border border-line px-4 text-sm font-semibold hover:border-ink-3">
-                <Icon name="whatsapp" size={16} /> WhatsApp
-              </a>
-            </div>
-          </Panel>
-          <div /* slop-ok[three-up]: form field or data grid, not a feature-card row */ className="grid grid-cols-3 gap-2">
-            {[
-              ["Friends joined", String(r.totalReferrals)],
-              ["Rewarded", String(r.rewardedReferrals)],
-              ["Total earned", rupees(r.totalEarned)],
-            ].map(([k, v]) => (
-              /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
-              <div key={k} className="rounded-lg bg-surface p-3">
-                <p className="text-[12px] text-ink-3">{k}</p>
-                <p className="text-[18px] font-bold tabular-nums">{v}</p>
-              </div>
-            ))}
-          </div>
-          {r.referrals.length ? (
-            <Panel>
-              <h2 className="mb-2 text-[17px] font-semibold">Your referrals</h2>
-              <ul className="divide-y divide-line">
-                {r.referrals.map((f, i) => (
-                  <li key={`${f.name}-${i}`} className="flex items-center justify-between py-2.5 text-[14px]">
-                    <span>
-                      <span className="font-semibold">{f.name}</span>
-                      <span className="block text-[12px] text-ink-3">Joined {formatDate(f.joinedAt)}</span>
-                    </span>
-                    {f.rewarded ? <Chip tone="ok">Earned {f.rewardEarned ? rupees(f.rewardEarned) : ""}</Chip> : <Chip>Waiting for first order</Chip>}
-                  </li>
-                ))}
-              </ul>
-            </Panel>
-          ) : null}
-        </>
-      )}
-    </div>
-  );
-}
-
-/* ------------------------------ Notifications ------------------------------ */
-
-export function Notifications() {
-  const router = useRouter();
-  const q = useInfiniteQuery({
-    queryKey: ["notifications"],
-    queryFn: ({ pageParam }) => notificationsApi.list(pageParam),
-    initialPageParam: 1,
-    getNextPageParam: (l, all) => (all.length < l.totalPages ? all.length + 1 : undefined),
-  });
-  const items = q.data?.pages.flatMap((p) => p.items) ?? [];
-  const unread = q.data?.pages[0]?.unreadCount ?? 0;
-  const open = async (n: (typeof items)[number]) => {
-    if (!n.isRead) void notificationsApi.markRead(n.id).then(() => q.refetch(), () => undefined);
-    if (n.data?.orderId) router.push(`/account/orders/${n.data.orderId}`);
-    else if (typeof n.data?.link === "string" && n.data.link.startsWith("/")) router.push(n.data.link);
-  };
-  return (
-    <div className="space-y-3">
-      <PageTitle
-        title="Notifications"
-        action={
-          unread > 0 ? (
-            <Button size="sm" variant="secondary" onClick={() => notificationsApi.markAllRead().then(() => q.refetch(), (e) => toast.error(errorMessage(e)))}>
-              Mark all as read
-            </Button>
-          ) : null
-        }
-      />
-      {q.error ? <ErrorPanel message={errorMessage(q.error)} onRetry={() => void q.refetch()} /> : null}
-      {q.isLoading ? (
-        <ListSkeleton />
-      ) : items.length ? (
-        /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
-        <ul className="divide-y divide-line rounded-lg bg-surface">
-          {items.map((n) => (
-            <li key={n.id}>
-              <button type="button" onClick={() => open(n)} className="flex w-full gap-3 px-4 py-3 text-left hover:bg-surface-2">
-                <span className={cn("mt-1.5 h-2 w-2 shrink-0 circle", n.isRead ? "bg-transparent" : "bg-brand-dark")} aria-hidden />
-                <span className="min-w-0 flex-1">
-                  <span className={cn("block text-[14px]", n.isRead ? "text-ink-2" : "font-bold text-ink")}>{n.title}</span>
-                  <span className="block text-[13px] text-ink-3">{n.body}</span>
-                  <span className="block text-[12px] text-ink-4">{formatDate(n.createdAt, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : !q.error ? (
-        /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
-        <div className="rounded-lg bg-surface">
-          <EmptyState icon={<Icon name="bell" size={40} />} title="No notifications" />
-        </div>
-      ) : null}
-      {q.hasNextPage ? (
-        <div className="text-center">
-          <Button variant="secondary" onClick={() => void q.fetchNextPage()} loading={q.isFetchingNextPage}>
-            Show more
-          </Button>
-        </div>
-      ) : null}
-      <Preferences />
-    </div>
-  );
-}
-
-const PREFS: { key: keyof NotificationPreferences; label: string; sub: string }[] = [
-  { key: "orderUpdates", label: "Order updates", sub: "Confirmation, shipping and delivery" },
-  { key: "promotions", label: "Offers and new arrivals", sub: "Deals, coupons and new books" },
-  { key: "whatsappEnabled", label: "WhatsApp", sub: "Messages on WhatsApp" },
-  { key: "smsEnabled", label: "SMS", sub: "Text messages" },
-  { key: "emailEnabled", label: "Email", sub: "Messages to your email" },
-  { key: "pushEnabled", label: "App notifications", sub: "Push notifications in the Kitabwalah app" },
-];
-
-function Preferences() {
-  const qc = useQueryClient();
-  const q = useQuery({ queryKey: ["prefs"], queryFn: profileApi.prefs });
-  const toggle = async (k: keyof NotificationPreferences, v: boolean) => {
-    const prev = q.data;
-    if (prev) qc.setQueryData(["prefs"], { ...prev, [k]: v });
-    try {
-      qc.setQueryData(["prefs"], await profileApi.updatePrefs({ [k]: v }));
-    } catch (e) {
-      if (prev) qc.setQueryData(["prefs"], prev);
-      toast.error(errorMessage(e));
-    }
-  };
-  return (
-    <Panel>
-      <h2 className="mb-1 text-[17px] font-semibold">Notification settings</h2>
-      {q.isLoading ? (
-        <ListSkeleton rows={2} />
-      ) : q.data ? (
-        <ul className="divide-y divide-line">
-          {PREFS.map((p) => (
-            <li key={p.key} className="flex items-center justify-between gap-3 py-3">
-              <span>
-                <span className="block text-[14px] font-semibold">{p.label}</span>
-                <span className="block text-[12px] text-ink-3">{p.sub}</span>
-              </span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={q.data[p.key]}
-                aria-label={p.label}
-                onClick={() => toggle(p.key, !q.data[p.key])}
-                className={cn("relative h-6 w-11 shrink-0 circle transition-colors duration-150", q.data[p.key] ? "bg-ok" : "bg-line-strong")}
-              >
-                <span className={cn("absolute top-0.5 h-5 w-5 circle bg-surface transition-[left] duration-150 ease-[var(--ease-out)]", q.data[p.key] ? "left-[22px]" : "left-0.5")} />
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : q.error ? (
-        <p className="text-[13px] text-bad">{errorMessage(q.error)}</p>
-      ) : null}
-    </Panel>
   );
 }
 

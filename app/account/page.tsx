@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Overview } from "@/components/account/Overview";
+import { ProfileScreen } from "@/components/profile/ProfileScreen";
 
 export const metadata: Metadata = { title: "Profile" };
 
 export default function Page() {
-  return <Overview />;
+  return <ProfileScreen />;
 }

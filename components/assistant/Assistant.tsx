@@ -21,7 +21,8 @@ import { Icon } from "@/components/ui/Icon";
 import { Honeypot, isBotSubmission } from "@/components/ui/primitives";
 import { accountApi, bookRequestsApi, deliveryApi, isPrintAvailable, supportApi } from "@/components/services/api";
 import { useStartedAt } from "@/components/services/ui";
-import { extractPincode, extractQuery, matchIntent, type Intent } from "./intents";
+import { extractPincode, extractQuery, extractRequestTitle, matchIntent, type Intent } from "./intents";
+import { trackLead, trackSearch, trackViewItemList } from "@/lib/analytics";
 import { Mascot } from "./Mascot";
 import { capsule, e2, e3, r20, r28, tailMine, tailTheirs } from "@/components/services/shape";
 import mo from "@/components/services/motion.module.css";
@@ -47,7 +48,7 @@ interface MiniOrder {
 }
 type Msg =
   | { id: string; from: "user"; text: string }
-  | { id: string; from: "bot"; kind: "text"; text: string; chips?: Chip[]; links?: LinkItem[] }
+  | { id: string; from: "bot"; kind: "text"; text: string; chips?: Chip[]; links?: LinkItem[]; art?: string }
   | { id: string; from: "bot"; kind: "products"; query: string; items: MiniProduct[]; total: number }
   | { id: string; from: "bot"; kind: "orders"; items: MiniOrder[] }
   | { id: string; from: "bot"; kind: "request-form"; title: string; done?: string }
@@ -80,7 +81,8 @@ const WELCOME: Msg = {
   id: "welcome",
   from: "bot",
   kind: "text",
-  text: "Hi, I am the Kitabwalah assistant. Type what you need, in English or Hinglish, or pick one of these.",
+  text: "Type a book name, or ask about orders, printing or delivery. English or Hinglish, both work.",
+  art: "/illustrations/books-box.webp",
   chips: HELP_CHIPS,
 };
 
@@ -123,7 +125,7 @@ export function Assistant() {
   const push = useCallback((...m: Msg[]) => setState((s) => ({ ...s, messages: [...s.messages, ...m] })), []);
   const setAwaiting = (a: Awaiting) => setState((s) => ({ ...s, awaiting: a }));
   const patch = (id: string, p: Partial<Msg>) => setState((s) => ({ ...s, messages: s.messages.map((m) => (m.id === id ? ({ ...m, ...p } as Msg) : m)) }));
-  const bot = (text: string, extra: { chips?: Chip[]; links?: LinkItem[] } = {}): Msg => ({ id: uid(), from: "bot", kind: "text", text, ...extra });
+  const bot = (text: string, extra: { chips?: Chip[]; links?: LinkItem[]; art?: string } = {}): Msg => ({ id: uid(), from: "bot", kind: "text", text, ...extra });
 
   // Scroll to the newest message.
   useEffect(() => {
@@ -138,12 +140,18 @@ export function Assistant() {
     setOpen(false);
     setTimeout(() => launcherRef.current?.focus(), 30);
   };
+  // Esc closes the panel wherever focus is, unless the login sheet opened from the chat is on top.
+  useEffect(() => {
+    if (!open) return;
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented || useAuth.getState().loginOpen) return;
+      setOpen(false);
+      setTimeout(() => launcherRef.current?.focus(), 30);
+    };
+    document.addEventListener("keydown", onEsc);
+    return () => document.removeEventListener("keydown", onEsc);
+  }, [open]);
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") {
-      e.stopPropagation();
-      close();
-      return;
-    }
     if (e.key !== "Tab" || !panelRef.current) return;
     const nodes = Array.from(panelRef.current.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]):not([tabindex="-1"]),textarea,select,[tabindex]:not([tabindex="-1"])')).filter((n) => n.offsetParent !== null);
     if (!nodes.length) return;
@@ -160,13 +168,21 @@ export function Assistant() {
 
   /* ---------------- Handlers ---------------- */
 
-  const runSearch = async (q: string) => {
+  /** `guess`: the text matched no intent, so a miss shows the help menu instead of "not found". */
+  const runSearch = async (q: string, guess = false) => {
     setAwaiting(null);
     setBusy(true);
     try {
-      const r = await api<{ items: ProductCard[]; total?: number }>("/catalog/search", { query: { q, limit: 4, city: city ?? undefined } });
+      const r = await api<{ items: ProductCard[]; total?: number }>("/catalog/search", { query: { q, limit: 4, city: city ?? undefined, deviceId: useAuth.getState().deviceId || undefined } });
       const items = (r?.items ?? []).slice(0, 4);
-      if (!items.length) {
+      trackSearch(q, r?.total ?? items.length, "assistant");
+      if (!items.length && guess) {
+        push(
+          bot(`I am not sure what you mean, and I found no books for "${q.slice(0, 60)}". I can help with these:`, {
+            chips: [{ label: "Request this book", action: { type: "request", title: q } }, ...HELP_CHIPS],
+          }),
+        );
+      } else if (!items.length) {
         push(
           bot(`I could not find "${q}" in the shop right now.`, {
             chips: [
@@ -185,9 +201,10 @@ export function Assistant() {
           total: r.total ?? items.length,
           items: items.map(({ id, title, slug, author, regularPrice, salePrice, effectivePrice, cityPrice, inStock, primaryImage, imageUrl }) => ({ id, title, slug, author, regularPrice, salePrice, effectivePrice, cityPrice, inStock, primaryImage, imageUrl })),
         });
+        trackViewItemList("Assistant", items);
       }
     } catch (e) {
-      push(bot(`Search is not responding: ${errorMessage(e)}`, { links: [{ href: `/search?q=${encodeURIComponent(q)}`, label: "Open the search page" }] }));
+      push(bot(`Search is not working right now: ${errorMessage(e)}`, { links: [{ href: `/search?q=${encodeURIComponent(q)}`, label: "Open the search page" }] }));
     } finally {
       setBusy(false);
     }
@@ -199,6 +216,8 @@ export function Assistant() {
     try {
       const s = await deliveryApi.check(pin);
       const lines = [s.message || (s.deliverable ? `We deliver to ${pin}.` : `We do not deliver to ${pin} yet.`)];
+      const cod = (s as { codAvailable?: boolean }).codAvailable;
+      if (s.deliverable && typeof cod === "boolean") lines.push(cod ? "Cash on delivery is available." : "Cash on delivery is not available here; pay online.");
       if (s.deliverable) lines.push(isPrintAvailable(s) ? "Printing is delivered here too." : "Printing is not available for this pincode yet.");
       push(bot(lines.join(" "), { chips: [{ label: "Check another pincode", action: { type: "intent", intent: "delivery" } }], links: s.deliverable ? [{ href: "/shop", label: "Shop books" }] : undefined }));
     } catch (e) {
@@ -241,19 +260,20 @@ export function Assistant() {
         const q = extractQuery(raw);
         if (q.length >= 2) return runSearch(q);
         setAwaiting("search");
-        return push(bot("Which book are you looking for? Type the title, author, class or exam."));
+        return push(bot("Which book? Type the title, author, class or exam."));
       }
       case "request_book": {
         if (needsLogin("request_book", "Log in to request a book.")) return;
-        const q = extractQuery(raw);
-        return push(bot("Tell us the book and we will look for it. Our team replies with a price in your account."), { id: uid(), from: "bot", kind: "request-form", title: q });
+        const q = extractRequestTitle(raw);
+        return push(bot("Tell us the book. Our team finds it and replies with a price in your account."), { id: uid(), from: "bot", kind: "request-form", title: q });
       }
       case "track_order":
         if (needsLogin("track_order", "Log in to see your orders.")) return;
         return loadOrders();
       case "print":
         return push(
-          bot("Upload a PDF or DOCX file (up to 50 MB), choose colour or black and white, paper size, sides, binding and copies, and you see the price before you pay. We print and deliver to your address. Printing is available for selected pincodes.", {
+          bot("Upload a PDF or DOCX (up to 50 MB). Pick colour or black and white, paper size, sides, binding and copies. You see the price before you pay, and we deliver the prints. Printing works in selected pincodes only.", {
+            art: "/illustrations/printer.webp",
             links: [
               { href: "/print", label: "Print documents" },
               { href: "/print/orders", label: "My print orders" },
@@ -263,7 +283,7 @@ export function Assistant() {
         );
       case "sell_donate":
         return push(
-          bot("You can sell used books as a verified reseller (KYC with PAN or Aadhaar, then list books with real photos), or donate books and we pick them up from your address.", {
+          bot("Sell: become a verified reseller (KYC with PAN or Aadhaar), then list your books with real photos. Donate: we pick the books up from your address.", {
             links: [
               { href: "/used-books/sell", label: "Sell your books" },
               { href: "/used-books/sell?tab=donate", label: "Donate books" },
@@ -286,7 +306,7 @@ export function Assistant() {
         const pin = extractPincode(raw);
         if (pin) return checkPincode(pin);
         setAwaiting("pincode");
-        return push(bot("Type your 6-digit pincode and I will check delivery there."));
+        return push(bot("Type your 6-digit pincode and I will check delivery there.", { art: "/illustrations/location.webp" }));
       }
       case "human": {
         const links: LinkItem[] = [{ href: "/contact", label: "Contact page" }];
@@ -329,12 +349,10 @@ export function Assistant() {
       return runSearch(q);
     }
     if (intent) return handleIntent(intent, t);
+    // No intent: most people just type a title ("harry potter"), so look it up.
     const q = extractQuery(t);
-    push(
-      bot("I am not sure what you mean. I can help with these:", {
-        chips: [...(q.length >= 2 ? [{ label: `Search the shop for "${q.slice(0, 40)}"`, action: { type: "search", q } as Action }] : []), ...HELP_CHIPS],
-      }),
-    );
+    if (q.length >= 2) return runSearch(q, true);
+    push(bot("I am not sure what you mean. I can help with these:", { chips: HELP_CHIPS }));
   };
 
   // After a login from the chat, continue what the customer asked for.
@@ -357,15 +375,15 @@ export function Assistant() {
         type="button"
         onClick={() => (open ? close() : setOpen(true))}
         aria-expanded={open}
-        aria-controls="kw-assistant"
+        aria-controls={open ? "kw-assistant" : undefined}
+        aria-label={open ? "Close Ask Kitabwalah" : "Ask Kitabwalah"}
         className={cn(
           capsule, e2, pathname.startsWith("/product/") && "max-md:hidden", "fixed bottom-[calc(var(--kw-bottom-ui,76px)+12px)] md:bottom-6 right-3 z-40 flex h-14 items-center gap-2 bg-brand pl-2 pr-2 text-[15px] font-semibold text-brand-ink transition-[background-color,transform] duration-150 hover:bg-brand-dark active:scale-[.96] md:bottom-6 md:right-6 md:pr-5", mo.vars,
           open && "max-md:hidden",
         )}
       >
         <span className={cn("circle grid h-11 w-11 place-items-center overflow-hidden bg-surface", !open && mo.wave)}><Mascot size={36} /></span>
-        <span className="hidden md:inline">{open ? "Close" : "Ask Kitabwalah"}</span>
-        <span className="sr-only md:hidden">Ask Kitabwalah</span>
+        <span className="hidden md:inline" aria-hidden="true">{open ? "Close" : "Ask Kitabwalah"}</span>
       </button>
 
       {open ? (
@@ -384,7 +402,7 @@ export function Assistant() {
               <h2 id={titleId} className="text-[17px] font-semibold text-ink">
                 Ask Kitabwalah
               </h2>
-              <p className="text-[12px] text-ink-3">Answers from our shop and your account</p>
+              <p className="text-[12px] text-ink-3">Books, orders, printing, delivery</p>
             </div>
             <button
               type="button"
@@ -480,9 +498,14 @@ function MessageView({
         <div className="space-y-2">
           {shell(
             <>
+              {m.art ? (
+                <span className="float-right -mr-1 -mt-1 mb-1 ml-2 block h-16 w-16">
+                  <Image src={m.art} alt="" width={64} height={64} className="h-16 w-16 object-contain" />
+                </span>
+              ) : null}
               <p className="whitespace-pre-line">{m.text}</p>
               {m.links?.length ? (
-                <ul className="mt-2 space-y-1">
+                <ul className="clear-both mt-2 space-y-1">
                   {m.links.map((l) => (
                     <li key={l.href}>
                       <Link href={l.href} target={l.external ? "_blank" : undefined} rel={l.external ? "noopener" : undefined} className="inline-flex items-center gap-1 font-semibold text-link hover:underline">
@@ -509,7 +532,7 @@ function MessageView({
     case "products":
       return shell(
         <>
-          <p className="mb-2">Here is what I found for &ldquo;{m.query}&rdquo;:</p>
+          <p className="mb-2">Results for &ldquo;{m.query}&rdquo;:</p>
           <ul className="space-y-2">
             {m.items.map((p) => {
               const src = productImage(p, "thumbnail");
@@ -615,7 +638,10 @@ function RequestForm({ id, title, onPatch }: { id: string; title: string; onPatc
       onSubmit={async (e) => {
         e.preventDefault();
         const form = e.currentTarget;
-        if (isBotSubmission(form, started.current)) return;
+        if (isBotSubmission(form)) return;
+        // Very fast submits are held back to the 1.5 s floor instead of being dropped without a word.
+        const wait = 1500 - (Date.now() - started.current);
+        if (wait > 0) await new Promise((r) => setTimeout(r, wait));
         const d = new FormData(form);
         const t = String(d.get("title") ?? "").trim();
         if (t.length < 2) return setErr("Enter the book name.");
@@ -627,6 +653,7 @@ function RequestForm({ id, title, onPatch }: { id: string; title: string; onPatc
           const pin = useLocation.getState().pincode;
           const r = await bookRequestsApi.create({ title: t.slice(0, 300), quantity: 1, ...(author ? { author: author.slice(0, 200) } : {}), ...(notes ? { notes: notes.slice(0, 2000) } : {}), ...(pin ? { pincode: pin } : {}), searchQuery: title.slice(0, 200) || undefined });
           onPatch(id, { done: `Request #${r.id} sent. We will reply in your account.|/book-request?id=${r.id}` });
+          trackLead("book_request", { source: "assistant" });
         } catch (e2) {
           setErr(errorMessage(e2, "Could not send the request."));
         } finally {
@@ -665,7 +692,10 @@ function TicketForm({ id, onPatch }: { id: string; onPatch: (id: string, p: Part
       onSubmit={async (e) => {
         e.preventDefault();
         const form = e.currentTarget;
-        if (isBotSubmission(form, started.current)) return;
+        if (isBotSubmission(form)) return;
+        // Very fast submits are held back to the 1.5 s floor instead of being dropped without a word.
+        const wait = 1500 - (Date.now() - started.current);
+        if (wait > 0) await new Promise((r) => setTimeout(r, wait));
         const d = new FormData(form);
         const subject = String(d.get("subject") ?? "").trim();
         const message = String(d.get("message") ?? "").trim();
@@ -676,6 +706,7 @@ function TicketForm({ id, onPatch }: { id: string; onPatch: (id: string, p: Part
         try {
           const t = await supportApi.create({ subject: subject.slice(0, 200), message: message.slice(0, 5000) });
           onPatch(id, { done: `Conversation #${t.id} started. Our team replies in Help and support.|/support/${t.id}` });
+          trackLead("support_ticket", { source: "assistant" });
         } catch (e2) {
           setErr(errorMessage(e2, "Could not start the conversation."));
         } finally {

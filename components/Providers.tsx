@@ -6,6 +6,8 @@ import { LocationPicker } from "@/components/layout/LocationPicker";
 import { Toaster } from "@/components/ui/Toast";
 import { CartSync } from "@/components/cart/CartSync";
 import { MotionProvider } from "@/components/motion/MotionProvider";
+import { AppPromo } from "@/components/app-promo/AppPromo";
+import { LocationNudge } from "@/components/app-promo/LocationNudge";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [client] = useState(
@@ -20,6 +22,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
         {children}
         <LoginModal />
         <LocationPicker />
+        <LocationNudge />
+        <AppPromo />
         <CartSync />
         <Toaster />
       </MotionProvider>
