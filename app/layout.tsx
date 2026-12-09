@@ -11,14 +11,10 @@ import { SocialProof } from "@/components/social-proof/SocialProof";
 import { getCategoryTree } from "@/lib/catalog";
 import { GA_ID, SITE_NAME, SITE_URL } from "@/lib/config";
 
-// Brief v2 type system: General Sans (Indian Type Foundry, FFL) for headings,
-// prices and UI labels; Hind (OFL) for text, with Devanagari for Hindi titles.
+// Brief v3 type system: Reddit Sans (OFL, variable 400-700) for all Latin text,
+// Mukta (OFL) for Devanagari, loaded only when a Hindi glyph appears.
 const display = localFont({
-  src: [
-    { path: "./fonts/GeneralSans-Medium.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/GeneralSans-Semibold.woff2", weight: "600", style: "normal" },
-    { path: "./fonts/GeneralSans-Bold.woff2", weight: "700", style: "normal" },
-  ],
+  src: [{ path: "./fonts/RedditSans-400-700.woff2", weight: "400 700", style: "normal" }],
   variable: "--font-gs",
   display: "swap",
   adjustFontFallback: "Arial",
@@ -26,13 +22,15 @@ const display = localFont({
 
 const text = localFont({
   src: [
-    { path: "./fonts/Hind-Regular.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/Hind-SemiBold.woff2", weight: "600", style: "normal" },
-    { path: "./fonts/Hind-Bold.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/Mukta-Deva-Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/Mukta-Deva-SemiBold.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/Mukta-Deva-Bold.woff2", weight: "700", style: "normal" },
   ],
   variable: "--font-hind",
   display: "swap",
-  adjustFontFallback: "Arial",
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [{ prop: "unicode-range", value: "U+0900-097F, U+1CD0-1CFF, U+A8E0-A8FF, U+200C-200D, U+25CC" }],
 });
 
 export const metadata: Metadata = {
@@ -53,7 +51,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#16181d",
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
 };

@@ -193,7 +193,7 @@ function Inner() {
         aria-controls={listId}
         aria-autocomplete="list"
         aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
-        className="h-11 w-full rounded-sm border border-ink/15 bg-surface pl-11 pr-10 text-[14px] text-ink placeholder:text-ink-4 outline-none focus:border-ink-2 [&::-webkit-search-cancel-button]:hidden"
+        className="h-11 w-full rounded-md border border-transparent bg-surface-3 pl-11 pr-10 text-[14px] text-ink placeholder:text-ink-4 outline-none focus:border-brand-focus focus:bg-surface [&::-webkit-search-cancel-button]:hidden"
         autoComplete="off"
         enterKeyHint="search"
         maxLength={255}
@@ -206,7 +206,7 @@ function Inner() {
       ) : null}
 
       {showPanel ? (
-        <div className="absolute inset-x-0 top-[calc(100%+4px)] z-[70] max-h-[70dvh] overflow-y-auto rounded-sm border border-line-strong bg-surface py-1.5 text-ink">
+        <div className="absolute inset-x-0 top-[calc(100%+4px)] z-[70] max-h-[70dvh] overflow-y-auto rounded-lg border border-line bg-surface py-1.5 text-ink shadow-[var(--shadow-e2)]">
           {!typing && options.length ? (
             <div className="flex items-center justify-between px-3 pb-1 pt-0.5 text-[12px] font-bold text-ink-3">
               Recent searches

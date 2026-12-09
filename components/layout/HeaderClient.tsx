@@ -12,10 +12,10 @@ export function LocationButton() {
   const open = useLocation((s) => s.openPicker);
   const hydrated = useHydrated();
   return (
-    <button onClick={open} className="flex min-w-0 max-w-[180px] items-center gap-1.5 text-left lg:max-w-[220px]" aria-label="Choose delivery location">
-      <Icon name="pin" size={20} className="shrink-0 text-brand" />
+    <button onClick={open} className="flex min-w-0 max-w-[190px] items-center gap-1.5 rounded-full bg-surface-3 py-1.5 pl-2.5 pr-3 text-left transition-colors hover:bg-line lg:max-w-[240px]" aria-label="Choose delivery location">
+      <Icon name="pin" size={20} className="shrink-0 text-ink" />
       <span className="min-w-0 leading-tight">
-        <span className="block text-[11px] text-surface/65">Delivering to</span>
+        <span className="block text-[11px] text-ink-3">Delivering to</span>
         <span className="flex items-center gap-0.5 text-[13px] font-bold">
           <span className="truncate">{hydrated && label ? label : "Select location"}</span>
           <Icon name="chevronDown" size={14} className="shrink-0" />
@@ -51,13 +51,13 @@ export function HeaderActions() {
     <div className="ml-auto flex items-center gap-1 sm:gap-2">
       <div className="relative" ref={ref}>
         {signedIn ? (
-          <button onClick={() => setMenu((m) => !m)} className="flex h-10 items-center gap-1.5 rounded-sm px-2 text-[13px] font-bold hover:bg-surface/10" aria-expanded={menu} aria-haspopup="menu">
+          <button onClick={() => setMenu((m) => !m)} className="flex h-10 items-center gap-1.5 rounded-sm px-2 text-[13px] font-bold hover:bg-surface-3" aria-expanded={menu} aria-haspopup="menu">
             <Icon name="user" />
             <span className="hidden max-w-[110px] truncate lg:inline">{first ? first.split(" ")[0] : "Account"}</span>
             <Icon name="chevronDown" size={14} className="hidden lg:block" />
           </button>
         ) : (
-          <button onClick={() => openLogin()} aria-label="Log in or sign up" className="flex h-10 items-center gap-1.5 rounded-sm px-2 text-[13px] font-bold hover:bg-surface/10">
+          <button onClick={() => openLogin()} aria-label="Log in or sign up" className="flex h-10 items-center gap-1.5 rounded-sm px-2 text-[13px] font-bold hover:bg-surface-3">
             <Icon name="user" />
             <span className="hidden lg:inline">Login</span>
           </button>
@@ -92,10 +92,10 @@ export function HeaderActions() {
           </div>
         ) : null}
       </div>
-      <Link href="/account/wishlist" className="hidden h-10 items-center rounded-sm px-2 hover:bg-surface/10 sm:flex" aria-label="Wishlist">
+      <Link href="/account/wishlist" className="hidden h-10 items-center rounded-sm px-2 hover:bg-surface-3 sm:flex" aria-label="Wishlist">
         <Icon name="heart" />
       </Link>
-      <Link href="/cart" className="flex h-10 items-center gap-2 rounded-sm bg-brand px-3 text-[13px] font-bold text-brand-ink hover:bg-brand-dark" aria-label={`Cart, ${hydrated ? count : 0} items`}>
+      <Link href="/cart" className="flex h-10 items-center gap-2 rounded-full bg-brand px-4 text-[14px] font-bold text-brand-ink hover:bg-brand-dark" aria-label={`Cart, ${hydrated ? count : 0} items`}>
         <Icon name="cart" size={19} />
         <span className="tabular-nums">{hydrated && count > 0 ? count : <span className="hidden sm:inline">Cart</span>}</span>
       </Link>
