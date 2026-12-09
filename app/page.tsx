@@ -12,6 +12,9 @@ import { Container } from "@/components/ui/primitives";
 import type { Banner, HomePayload, ProductCard } from "@/lib/types";
 import { CategoryGrid } from "@/components/home/CategoryGrid";
 import { ProductRail } from "@/components/home/ProductRail";
+import { TabbedRail } from "@/components/home/TabbedRail";
+import { HomeTicker } from "@/components/home/HomeTicker";
+import { Parallax } from "@/components/motion/Parallax";
 import { BrandTiles } from "@/components/home/BrandTiles";
 import { TimerCard, type TimerCardData } from "@/components/home/TimerCard";
 import { Shortcuts } from "@/components/home/Shortcuts";
@@ -78,7 +81,10 @@ export default async function Home() {
       <JsonLd data={[organizationLd(), websiteLd()]} />
       <h1 className="sr-only">Kitabwalah: books, school books, exam prep, stationery and printing</h1>
       {/* The app's yellow wash behind the header and hero (brief v3 §5.8, §10.1). */}
-      <div aria-hidden className="home-wash pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px]" />
+      <Parallax className="pointer-events-none absolute inset-x-0 -top-[60px] -z-10 h-[580px]" by={60}>
+        <div aria-hidden className="home-wash h-full" />
+      </Parallax>
+      <HomeTicker />
       <div className="space-y-10 pb-6 pt-4 md:space-y-14 md:pt-8">
         <Container>
           <HeroCarousel posters={[...(home?.banners.top ?? []), ...catPosters.map((c) => ({ ...c.poster, resolvedSlug: c.poster.resolvedSlug || c.cat.slug }))]} label="Top offers" />
@@ -93,9 +99,16 @@ export default async function Home() {
           </Container>
         ) : null}
         <ProductRail bleed title="Picked for you" items={pinnedProducts} />
-        <ProductRail bleed title="Bestsellers" items={feeds?.bestSellers.items ?? []} href="/shop" />
+        <TabbedRail
+          title="Shop the best"
+          tabs={[
+            { key: "best", label: "Bestsellers", items: feeds?.bestSellers.items ?? [], href: "/shop" },
+            { key: "new", label: "New", items: feeds?.newArrivals.items ?? [], href: "/shop?sort=newest" },
+            { key: "deals", label: "Deals", items: deals, href: "/shop?sort=discount" },
+            { key: "trending", label: "Trending", items: feeds?.trending.items ?? [], href: "/shop" },
+          ]}
+        />
         {showcase(showcases.slice(0, 3))}
-        <ProductRail bleed title="Today's deals" items={deals} href="/shop?sort=discount" />
         {/* Admin "middle" banners fill the ad slots, one each, in order. */}
         {middle[0] ? (
           <Container>
@@ -108,14 +121,12 @@ export default async function Home() {
             <BrandTiles tiles={home.brandTiles} />
           </Container>
         ) : null}
-        <ProductRail bleed title="Trending now" items={feeds?.trending.items ?? []} href="/shop" />
         {showcase(showcases.slice(6, 9))}
         {middle[1] ? (
           <Container>
             <AdSlot placement="middle" slot={1} initial={middle} />
           </Container>
         ) : null}
-        <ProductRail bleed title="New arrivals" items={feeds?.newArrivals.items ?? []} href="/shop?sort=newest" />
         {showcase(showcases.slice(9))}
         <ProductRail bleed title="Featured" items={feeds?.featured.items ?? []} href="/shop" />
         {middle[2] ? (

@@ -33,6 +33,7 @@ export function Header({ categories }: { categories: Category[] }) {
             <NavLink href="/print" tone="print">Print</NavLink>
             <NavLink href="/used-books" tone="used">Used books</NavLink>
             <NavLink href="/same-day" tone="sameday">Same day</NavLink>
+            <NavLink href="/business" tone="business">For business</NavLink>
           </Container>
         </nav>
       }
@@ -58,6 +59,7 @@ const TONES = {
   print: "text-print-deep hover:bg-print-tint",
   used: "text-used-deep hover:bg-used-tint",
   sameday: "text-sameday-deep hover:bg-sameday-tint",
+  business: "bg-brand-tint text-ink hover:bg-brand-tint-2",
 } as const;
 
 /** Category strip item. Services carry their own hue on hover (brief v3 §5.4). */

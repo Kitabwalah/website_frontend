@@ -14,7 +14,7 @@ export function ChipLinks({ title, links, art }: { title: string; links: { href:
           {links.map((l) => (
             <li key={l.href}>
               {/* slop-ok[rounded]: brief v3 §6.1 chips are capsules */}
-              <Link href={l.href} prefetch={false} className="press inline-flex h-9 items-center rounded-full bg-surface px-4 text-[14px] font-medium text-ink-2 transition-colors hover:bg-brand-tint hover:text-ink">
+              <Link href={l.href} prefetch={false} className="press inline-flex hover:-translate-y-0.5 h-9 items-center rounded-full bg-surface px-4 text-[14px] font-medium text-ink-2 transition-colors hover:bg-brand-tint hover:text-ink">
                 {decodeEntities(l.label)}
               </Link>
             </li>

@@ -53,7 +53,7 @@ export default function ContactPage() {
               <li><Link href="/track-order" className="hover:underline">Track an order</Link></li>
               <li><Link href="/support?view=report" className="hover:underline">Report a problem with an order</Link></li>
               <li><Link href="/faq" className="hover:underline">FAQs</Link></li>
-              <li><Link href="/enterprise" className="hover:underline">Bulk and school orders</Link></li>
+              <li><Link href="/business/enterprise" className="hover:underline">Bulk and school orders</Link></li>
             </ul>
           </div>
         </aside>

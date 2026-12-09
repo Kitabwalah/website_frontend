@@ -11,7 +11,7 @@
  */
 import Image from "next/image";
 import Link from "next/link";
-import { useReducedMotion } from "motion/react";
+import { m, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Banner } from "@/lib/types";
 import { Icon } from "@/components/ui/Icon";
@@ -27,9 +27,15 @@ type Slide = { kind: "poster"; banner: Banner } | { kind: "sameday" };
 
 function PosterSlide({ b, priority }: { b: Banner; priority: boolean }) {
   const href = actionHref(b);
+  // Art drifts a few px against the scroll; the poster edge never moves.
+  const reduce = useReducedMotion();
+  const { scrollY } = useScroll();
+  const y = useTransform(scrollY, [0, 400], [0, reduce ? 0 : 14]);
   const img = (
-    <span className="relative block h-full w-full" style={{ backgroundColor: b.colors?.sides || undefined }}>
-      <Image src={b.imageUrl} alt={b.title || "Offer"} fill sizes="(max-width: 768px) calc(100vw - 32px), 1216px" className="object-contain" priority={priority} />
+    <span className="relative block h-full w-full overflow-hidden" style={{ backgroundColor: b.colors?.sides || undefined }}>
+      <m.span className="absolute inset-0 block origin-center scale-[1.03]" style={{ y }}>
+        <Image src={b.imageUrl} alt={b.title || "Offer"} fill sizes="(max-width: 768px) calc(100vw - 32px), 1216px" className="object-contain" priority={priority} />
+      </m.span>
     </span>
   );
   if (!href) return img;

@@ -80,8 +80,8 @@ export const PROFILE_SECTIONS: ProfileSection[] = [
     items: [
       { id: "reseller_hub", title: "Sell used books", icon: "recycle", tint: "used", href: "/sell" },
       { id: "become_seller", title: "Become a seller", icon: "store", tint: "brand", href: CONTACT.vendorPortal, external: true },
-      { id: "enterprise", title: "Kitabwalah Enterprise", icon: "grid", tint: "print", href: "/enterprise" },
-      { id: "advertise", title: "Advertise your brand", icon: "mail", tint: "sameday", href: "/advertise" },
+      { id: "enterprise", title: "Kitabwalah Enterprise", icon: "grid", tint: "print", href: "/business/enterprise" },
+      { id: "advertise", title: "Advertise your brand", icon: "mail", tint: "sameday", href: "/business/advertise" },
       { id: "gst_details", title: "GST details", icon: "doc", tint: "slate", href: "/account/billing", nav: true },
     ],
   },

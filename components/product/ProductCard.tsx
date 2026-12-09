@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { ProductCard as P } from "@/lib/types";
+import type { ImageVersions, ProductCard as P } from "@/lib/types";
 import { cn, decodeEntities, discountPercent, productImage, isUsed, rupees, sellingPrice, toNumber } from "@/lib/format";
 import { AddToCartButton } from "./AddToCartButton";
 import { CardHeart } from "./CardHeart";
@@ -29,6 +29,9 @@ export function ProductCard({ p, priority = false, layout = "grid" }: { p: P; pr
   const sp = sellingPrice(p);
   const rating = p.averageRating ? Number(p.averageRating) : 0;
   const deva = DEVANAGARI.test(title);
+  // Second photo for the hover swap, only when the API sends one (detail-style `images`).
+  const extra = (p as { images?: { isPrimary?: boolean; displayOrder?: number; versions?: ImageVersions }[] }).images;
+  const alt = extra?.filter((i) => !i.isPrimary).sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0))[0]?.versions?.medium ?? null;
 
   return (
     <article className={cn("h-full", layout === "rail" && RAIL_W)}>
@@ -51,6 +54,9 @@ export function ProductCard({ p, priority = false, layout = "grid" }: { p: P; pr
                 <Icon name="book" size={36} />
               </span>
             )}
+            {alt && src ? (
+              <Image src={alt} alt="" fill sizes="184px" loading="lazy" className="hidden object-contain bg-surface-2 p-2 opacity-0 transition-opacity duration-300 group-hover:opacity-100 [@media(hover:hover)]:block" aria-hidden />
+            ) : null}
           </Link>
           {isUsed(p) ? (
             // slop-ok[rounded]: brief v3 §6.1 r-xs badge

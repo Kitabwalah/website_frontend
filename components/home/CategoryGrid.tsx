@@ -33,7 +33,7 @@ function Plate({ t }: { t: Tile }) {
         className={cn("lift relative block aspect-square w-full overflow-hidden rounded-lg md:h-[120px] md:w-[120px] md:rounded-xl", tintFor(t.id))}
       >
         {t.imageUrl ? (
-          <Image src={t.imageUrl} alt="" fill sizes="(max-width: 768px) 22vw, 120px" className="object-cover" />
+          <Image src={t.imageUrl} alt="" fill sizes="(max-width: 768px) 22vw, 120px" className="object-cover transition-transform duration-300 ease-[var(--ease-apple-out)] group-hover:scale-[1.05]" />
         ) : (
           <span className="absolute inset-0 grid place-items-center font-display text-[28px] font-bold text-ink/30" aria-hidden>
             {title.charAt(0)}

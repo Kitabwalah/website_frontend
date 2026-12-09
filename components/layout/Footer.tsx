@@ -21,7 +21,9 @@ const company: [string, string][] = [
   ["/blog", "Blog"],
   ["/sell", "Sell on Kitabwalah"],
   ["/stores", "Stores"],
-  ["/enterprise", "Bulk and school orders"],
+  ["/business", "For business"],
+  ["/business/schools", "School solutions"],
+  ["/business/advertise", "Advertise with us"],
   ["/certificate-verification", "Certificate verification"],
 ];
 const services: [string, string][] = [
