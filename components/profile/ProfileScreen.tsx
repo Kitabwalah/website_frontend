@@ -1,4 +1,5 @@
 "use client";
+import { SectionBoundary } from "@/components/ui/SectionBoundary";
 /**
  * /account: the app's Profile screen on the web (screens/ProfileWithLogin).
  * Library-card hero, quick tiles, quick stats (only numbers the API gives),
@@ -78,7 +79,8 @@ export function ProfileScreen() {
       <h1 className="sr-only">Your profile</h1>
       {profile.error && !p ? <ErrorPanel message={errorMessage(profile.error)} onRetry={() => void profile.refetch()} /> : null}
 
-      <Hero
+<SectionBoundary name="hero">
+            <Hero
         loading={profile.isLoading}
         name={displayName(p, (user?.displayName as string | undefined) ?? user?.name ?? null)}
         phone={p?.phone ?? (user?.phone as string | undefined) ?? null}
@@ -88,8 +90,10 @@ export function ProfileScreen() {
         onEdit={p ? () => setSheet("edit") : undefined}
       />
 
+      </SectionBoundary>
       {/* Quick tiles (app QuickTiles + wallet balance) */}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4" /* slop-ok[three-up]: data tiles, not feature cards */>
+<SectionBoundary name="tiles">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4" /* slop-ok[three-up]: data tiles, not feature cards */>
         <Tile href="/account/wallet" icon="wallet" tint="brand" label="Wallet" i={1}>
           {wallet.data != null ? <NumberRoll value={wallet.data} format={(n) => rupees(n)} /> : wallet.isLoading ? <Skeleton className="h-6 w-16 rounded-xs" /> : null}
         </Tile>
@@ -101,8 +105,10 @@ export function ProfileScreen() {
         </Tile>
         <Tile href="/support" icon="chat" tint="ok" label="Support" i={4} />
       </div>
+      </SectionBoundary>
 
-      {stats.length ? (
+<SectionBoundary name="stats">
+            {stats.length ? (
         <section className={cn("flex items-center gap-4 p-4", s.stats, s.rise)} style={{ ["--i" as string]: 5 }}>
           <div className="min-w-0 flex-1">
             <h2 className="text-[17px] font-bold text-ink">Quick stats</h2>
@@ -118,19 +124,22 @@ export function ProfileScreen() {
           <Art {...ART.booksBox} height={84} className="hidden shrink-0 sm:block" />
         </section>
       ) : null}
+      </SectionBoundary>
 
-      {refStatus.data?.enabled && refStatus.data.canApply ? (
+<SectionBoundary name="referral">
+            {refStatus.data?.enabled && refStatus.data.canApply ? (
         <Link href="/account/referrals" className={cn("flex items-center gap-3 p-4 transition-colors hover:bg-surface-2", s.card)}>
           <IconTile icon="gift" tint="sameday" size={40} />
           <span className="min-w-0 flex-1">
             <span className="block text-[16px] font-semibold text-ink">Got a friend&apos;s referral code?</span>
             <span className="block text-[13px] text-ink-3">
-              {refStatus.data.rewards.newUserRupees > 0 ? `Add it before your first order and get ${rupees(refStatus.data.rewards.newUserRupees)} in your wallet.` : "Add it before your first order."}
+              {(refStatus.data.rewards?.newUserRupees ?? 0) > 0 ? `Add it before your first order and get ${rupees(refStatus.data.rewards.newUserRupees)} in your wallet.` : "Add it before your first order."}
             </span>
           </span>
           <Icon name="chevronRight" size={16} className="text-ink-4" />
         </Link>
       ) : null}
+      </SectionBoundary>
 
       {/* Quick actions (app QuickActions) */}
       <div className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
@@ -141,7 +150,8 @@ export function ProfileScreen() {
       </div>
 
       {/* Grouped settings */}
-      <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
+<SectionBoundary name="settings">
+            <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
         {PROFILE_SECTIONS.map((sec) => (
           <section key={sec.id} className={cn(NAV_COVERED.has(sec.id) && "lg:hidden")}>
             <div className="mb-2 flex items-end justify-between px-1">
@@ -151,7 +161,7 @@ export function ProfileScreen() {
               {sec.id === "help_support" ? (
                 <div className="flex items-center gap-3 border-b border-line-soft bg-brand-tint-2 px-4 py-3">
                   <WavingMascot size={44} />
-                  <p className="text-[14px] text-ink-2">Stuck on an order? Ask us, we reply within a day.</p>
+                  <p className="text-[14px] text-ink-2">Stuck on an order? Ask us here.</p>
                 </div>
               ) : null}
               {sec.items.map((it) => {
@@ -176,6 +186,7 @@ export function ProfileScreen() {
           </section>
         ))}
       </div>
+      </SectionBoundary>
 
       <footer className="border-t border-line pb-2 pt-8 text-center">
         <p className="text-[18px] font-bold text-ink/35">Kitabwalah.com</p>

@@ -1,4 +1,5 @@
 "use client";
+import { SectionBoundary } from "@/components/ui/SectionBoundary";
 /**
  * Account layout: login gate, a left nav on desktop (grouped like the app's
  * Profile sections, with the live wallet balance), and a single column on
@@ -71,7 +72,7 @@ export function AccountShell({ children }: { children: ReactNode }) {
               <Icon name="chevronLeft" size={22} strokeWidth={2.25} /> Profile
             </Link>
           ) : null}
-          {children}
+          <SectionBoundary name="account-page">{children}</SectionBoundary>
         </div>
       </div>
     </Container>
