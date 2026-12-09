@@ -5,6 +5,9 @@ import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { MobileNav } from "@/components/layout/MobileNav";
+import { Assistant } from "@/components/assistant/Assistant";
+import { SocialProof } from "@/components/social-proof/SocialProof";
 import { getCategoryTree } from "@/lib/catalog";
 import { GA_ID, SITE_NAME, SITE_URL } from "@/lib/config";
 
@@ -56,6 +59,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             {children}
           </main>
           <Footer categories={categories} />
+          <MobileNav />
+          <Assistant />
+          <SocialProof />
         </Providers>
         {GA_ID ? (
           <>

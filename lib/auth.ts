@@ -64,7 +64,11 @@ export const useAuth = create<AuthState>()(
     {
       name: "kw-auth",
       partialize: (s) => ({ token: s.token, user: s.user, deviceId: s.deviceId }),
-      onRehydrateStorage: () => () => useAuth.setState({ hydrated: true }),
+      // Rehydration from localStorage runs during create(), before `useAuth` is
+      // assigned, so defer the flag to the next microtask.
+      onRehydrateStorage: () => () => {
+        queueMicrotask(() => useAuth.setState({ hydrated: true }));
+      },
     },
   ),
 );

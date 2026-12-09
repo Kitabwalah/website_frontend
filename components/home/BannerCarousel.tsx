@@ -1,0 +1,76 @@
+"use client";
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import type { Banner } from "@/lib/types";
+import { Icon } from "@/components/ui/Icon";
+import { cn } from "@/lib/format";
+import { actionHref } from "./links";
+
+/** Swipe / arrow carousel. Never autoplays (design brief). */
+export function BannerCarousel({ banners, priority = false, label = "Offers" }: { banners: Banner[]; priority?: boolean; label?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const onScroll = () => setIndex(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)));
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => el.removeEventListener("scroll", onScroll);
+  }, []);
+
+  if (!banners.length) return null;
+  const go = (i: number) => {
+    const el = ref.current;
+    if (!el) return;
+    const n = (i + banners.length) % banners.length;
+    el.scrollTo({ left: n * el.clientWidth, behavior: "smooth" });
+  };
+
+  return (
+    <section aria-roledescription="carousel" aria-label={label} className="group relative overflow-hidden rounded-lg">
+      <div ref={ref} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto">
+        {banners.map((b, i) => {
+          const href = actionHref(b);
+          const external = href?.startsWith("http");
+          const body = (
+            <div className="flex w-full justify-center" style={{ backgroundColor: b.colors?.sides || undefined }}>
+              <div className="relative aspect-[2/1] w-full max-w-[760px]">
+                <Image src={b.imageUrl} alt={b.title || "Offer"} fill sizes="(max-width: 800px) 100vw, 760px" className="object-cover" priority={priority && i === 0} />
+              </div>
+            </div>
+          );
+          return (
+            <div key={b.id} className="w-full shrink-0 snap-start" aria-roledescription="slide" aria-label={`${i + 1} of ${banners.length}`}>
+              {href ? (
+                external ? (
+                  <a href={href} target="_blank" rel="noopener noreferrer" className="block">{body}</a>
+                ) : (
+                  <Link href={href} className="block">{body}</Link>
+                )
+              ) : (
+                body
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {banners.length > 1 ? (
+        <>
+          <button type="button" onClick={() => go(index - 1)} aria-label="Previous banner" className="absolute left-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface text-ink opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 md:grid">
+            <Icon name="chevronLeft" />
+          </button>
+          <button type="button" onClick={() => go(index + 1)} aria-label="Next banner" className="absolute right-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface text-ink opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 md:grid">
+            <Icon name="chevronRight" />
+          </button>
+          <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1.5">
+            {banners.map((b, i) => (
+              <button key={b.id} type="button" onClick={() => go(i)} aria-label={`Show banner ${i + 1}`} aria-current={i === index ? "true" : undefined} className={cn("h-1.5 rounded-full transition-[width] duration-200", i === index ? "w-5 bg-ink" : "w-1.5 bg-ink/30")} />
+            ))}
+          </div>
+        </>
+      ) : null}
+    </section>
+  );
+}

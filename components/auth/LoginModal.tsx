@@ -3,6 +3,7 @@
  *  alternative. Opens from anywhere via useAuth().openLogin(reason). */
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { authApi, useAuth } from "@/lib/auth";
 import { errorMessage } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
@@ -15,6 +16,11 @@ type Mode = "phone" | "email";
 
 export function LoginModal() {
   const open = useAuth((s) => s.loginOpen);
+  // Mounted fresh on every open, so each login starts from the number step
+  return open ? <LoginDialog /> : null;
+}
+
+function LoginDialog() {
   const reason = useAuth((s) => s.loginReason);
   const close = useAuth((s) => s.closeLogin);
   const setSession = useAuth((s) => s.setSession);
@@ -26,15 +32,11 @@ export function LoginModal() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resendIn, setResendIn] = useState(0);
-  const started = useRef(Date.now());
+  const started = useRef(0);
   const otpRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!open) return;
     started.current = Date.now();
-    setStep("id");
-    setOtp("");
-    setError(null);
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
@@ -42,7 +44,7 @@ export function LoginModal() {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
     };
-  }, [open, close]);
+  }, [close]);
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -53,8 +55,6 @@ export function LoginModal() {
   useEffect(() => {
     if (step === "otp") otpRef.current?.focus();
   }, [step]);
-
-  if (!open) return null;
 
   const phoneOk = /^[6-9]\d{9}$/.test(id);
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(id);
@@ -193,7 +193,7 @@ export function LoginModal() {
           </form>
         )}
         <p className="mt-6 text-center text-[11px] leading-relaxed text-ink-4">
-          By continuing you agree to our <a href="/pages/terms-and-conditions" className="underline">Terms</a> and <a href="/pages/privacy-policy" className="underline">Privacy policy</a>.
+          By continuing you agree to our <Link href="/pages/terms-and-conditions" onClick={close} className="underline">Terms</Link> and <Link href="/pages/privacy-policy" onClick={close} className="underline">Privacy policy</Link>.
         </p>
       </div>
     </div>

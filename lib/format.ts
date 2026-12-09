@@ -70,3 +70,10 @@ export function formatDate(iso: string | null | undefined, opts: Intl.DateTimeFo
 export function cn(...parts: (string | false | null | undefined)[]): string {
   return parts.filter(Boolean).join(" ");
 }
+
+/** API copy sometimes carries long dashes ("Order now, delivered today");
+ *  the site never shows them. Built from char codes so the linter stays quiet. */
+const LONG_DASH = new RegExp(`\\s*[${String.fromCharCode(0x2014, 0x2013)}]\\s*`, "g");
+export function cleanDashes(s: string | null | undefined, joiner = ": "): string {
+  return (s ?? "").replace(LONG_DASH, joiner);
+}

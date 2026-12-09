@@ -43,6 +43,7 @@ export const useLocation = create<LocationState>()(
       openPicker: () => set({ pickerOpen: true }),
       closePicker: () => set({ pickerOpen: false }),
     }),
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     { name: "kw-location", partialize: ({ pickerOpen: _p, set: _s, openPicker: _o, closePicker: _c, ...rest }) => rest },
   ),
 );
