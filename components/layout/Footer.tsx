@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import Link from "next/link";
 import Image from "next/image";
 import type { Category } from "@/lib/types";
@@ -38,7 +39,7 @@ export function Footer({ categories }: { categories: Category[] }) {
       <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-12 lg:py-16">
         <div className="lg:col-span-4">
           <Link href="/" className="flex items-center gap-2 text-surface">
-            <Image src="/brand/kitabwalah-logo-dark-bg.svg" alt="Kitabwalah" width={150} height={41} className="h-[40px] w-auto" unoptimized />
+            <Image src={asset("/brand/kitabwalah-logo-dark-bg.svg")} alt="Kitabwalah" width={150} height={41} className="h-[40px] w-auto" unoptimized />
           </Link>
           <p className="mt-4 max-w-xs text-[14px] leading-relaxed">New and used books, stationery and printing, delivered from shops in Bihar.</p>
           <div className="mt-5">

@@ -1,4 +1,5 @@
 "use client";
+import { asset } from "@/lib/assets";
 /**
  * The Used Books tab: search, category pills, condition and price filters,
  * sort, and a grid of buyable books (GET /usedbooks/books). The first page is
@@ -147,7 +148,7 @@ export function UsedBooksBrowser({ categories, initial }: { categories: UsedCate
       ) : !query.isFetching && acc.length === 0 ? (
         <div className={cn(r20, "mt-3 bg-surface")}>
           <Empty
-            art={<Image src="/illustrations/print/books-box.webp" alt="" width={735} height={671} className="h-auto w-[160px]" />}
+            art={<Image src={asset("/illustrations/print/books-box.webp")} alt="" width={735} height={671} className="h-auto w-[160px]" />}
             title="No used books match"
             body="Try fewer filters, or request the book and we will look for it."
             action={<Link href="/book-request" className={primaryCta("h-11 px-5 text-[16px] shadow-none")}>Request a book</Link>}

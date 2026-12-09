@@ -1,4 +1,5 @@
 "use client";
+import { asset } from "@/lib/assets";
 /** Delivery location sheet ("Delivering to ..."). Nothing is pre-selected;
  *  the customer picks one of three ways:
  *   - a saved address when signed in (GET /users/addresses), listed first
@@ -248,7 +249,7 @@ function PickerBody({ onDone }: { onDone: () => void }) {
     <div className="space-y-5">
       {!hasPincode ? (
         <div className="relative -mx-1 aspect-[999/358] overflow-hidden">
-          <Image src="/illustrations/location.webp" alt="" fill sizes="(max-width: 768px) 92vw, 480px" className="object-contain" />
+          <Image src={asset("/illustrations/location.webp")} alt="" fill sizes="(max-width: 768px) 92vw, 480px" className="object-contain" />
         </div>
       ) : null}
       {!hasPincode ? <p className="-mt-2 px-1 text-[15px] leading-[21px] text-ink-2">Set where we deliver to see prices, delivery and same-day options for your area.</p> : null}

@@ -1,4 +1,5 @@
 "use client";
+import { asset } from "@/lib/assets";
 /**
  * /account/wallet (app WalletScreen): balance with a rolling number, top-up
  * through Razorpay (POST /users/wallet/topup → verify, polling
@@ -144,7 +145,7 @@ export function WalletPage() {
         </div>
         <div className="relative shrink-0">
           {celebrate ? (
-            <Lottie key={celebrate} src="/illustrations/lottie/green-tick.json" className="h-[120px] w-[120px]" label="Money added" />
+            <Lottie key={celebrate} src={asset("/illustrations/lottie/green-tick.json")} className="h-[120px] w-[120px]" label="Money added" />
           ) : (
             <WalletArt className="h-[96px] w-auto sm:h-[128px]" />
           )}

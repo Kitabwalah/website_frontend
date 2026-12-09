@@ -1,4 +1,5 @@
 "use client";
+import { asset } from "@/lib/assets";
 /**
  * Gift cards, as in the app (screens/GiftCard/*):
  * - GiftCardBuy: /gift-cards. Amount, recipient, review, Razorpay, then the
@@ -275,7 +276,7 @@ function GiftIssued({ card, recipient, message, onAgain }: { card: Issued; recip
   };
   return (
     <div className={cn(s.cardXl, "mx-auto max-w-xl px-5 py-8 text-center sm:px-8")}>
-      <Lottie src="/illustrations/lottie/green-tick.json" className="mx-auto h-[96px] w-[96px]" label="Gift card ready" />
+      <Lottie src={asset("/illustrations/lottie/green-tick.json")} className="mx-auto h-[96px] w-[96px]" label="Gift card ready" />
       <h1 className="mt-2 text-[28px] font-bold text-ink">Gift card ready</h1>
       <p className="mt-1 text-[15px] text-ink-2">
         Your {rupees(card.amount)} Kitabwalah gift card is issued{recipient ? `. Share the code with ${recipient}.` : "."}
@@ -358,7 +359,7 @@ export function RedeemForm({ onDone }: { onDone?: (r: { amount: string; walletBa
   if (done) {
     return (
       <div className="text-center">
-        <Lottie src="/illustrations/lottie/green-tick.json" className="mx-auto h-[88px] w-[88px]" label="Redeemed" />
+        <Lottie src={asset("/illustrations/lottie/green-tick.json")} className="mx-auto h-[88px] w-[88px]" label="Redeemed" />
         <p className="mt-2 text-[20px] font-bold text-ink">{done.already ? "Already added" : `${rupees(done.amount)} added`}</p>
         <p className="mt-1 text-[15px] text-ink-2">Wallet balance is now {rupees(done.walletBalance)}.</p>
         <ButtonLink href="/account/wallet" variant="secondary" className="mt-4">

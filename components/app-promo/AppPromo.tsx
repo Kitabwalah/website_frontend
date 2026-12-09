@@ -1,4 +1,5 @@
 "use client";
+import { asset } from "@/lib/assets";
 /**
  * "Get the app" pop-up. Shows shortly after the site opens: a bottom card on
  * phones (above the tab bar), a corner card on desktop with a QR code for the
@@ -97,7 +98,7 @@ export function AppPromo() {
           </button>
           <div className="flex items-center gap-3 pr-7">
             {/* slop-ok[rounded]: app icon, Android adaptive icon corner */}
-            <Image src="/brand/kicon.png" alt="" width={52} height={52} className="h-[52px] w-[52px] shrink-0 rounded-[14px]" />
+            <Image src={asset("/brand/kicon.png")} alt="" width={52} height={52} className="h-[52px] w-[52px] shrink-0 rounded-[14px]" />
             <div className="min-w-0">
               <h2 id="app-promo-title" className="text-[17px] font-semibold leading-[22px] text-ink">
                 Kitabwalah on your phone
@@ -137,7 +138,7 @@ export function AppPromo() {
             </div>
           )}
           {/* The mascot peeks over the top edge. */}
-          <Image src="/illustrations/books-box.webp" alt="" width={735} height={671} className="pointer-events-none absolute -top-[34px] right-12 h-[72px] w-auto [clip-path:inset(0_0_52%_0)] md:right-14" aria-hidden />
+          <Image src={asset("/illustrations/books-box.webp")} alt="" width={735} height={671} className="pointer-events-none absolute -top-[34px] right-12 h-[72px] w-auto [clip-path:inset(0_0_52%_0)] md:right-14" aria-hidden />
         </m.aside>
       ) : null}
     </AnimatePresence>

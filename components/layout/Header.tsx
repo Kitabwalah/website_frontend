@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import Link from "next/link";
 import Image from "next/image";
 import type { Category } from "@/lib/types";
@@ -38,7 +39,7 @@ export function Header({ categories }: { categories: Category[] }) {
     >
       <Container className="flex h-14 items-center gap-2.5 sm:gap-4 md:h-16">
         <Link href="/" className="press flex shrink-0 items-center" aria-label="Kitabwalah home">
-          <Image src="/brand/kitabwalah-logo-light-bg.svg" alt="Kitabwalah" width={150} height={41} className="h-[30px] w-auto md:h-[36px]" priority unoptimized />
+          <Image src={asset("/brand/kitabwalah-logo-light-bg.svg")} alt="Kitabwalah" width={150} height={41} className="h-[30px] w-auto md:h-[36px]" priority unoptimized />
         </Link>
         <LocationButton />
         <div className="hidden min-w-0 max-w-[640px] flex-1 md:block">

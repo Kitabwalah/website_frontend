@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import { Lottie } from "@/components/motion/Lottie";
 import { Reveal } from "@/components/motion/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
@@ -20,7 +21,7 @@ export function AppBlock() {
             Get it on Google Play
           </ButtonLink>
         </div>
-        <Lottie src="/illustrations/lottie/welcome.json" loop className="mx-auto aspect-[322/369] w-[180px] sm:w-[240px]" />
+        <Lottie src={asset("/illustrations/lottie/welcome.json")} loop className="mx-auto aspect-[322/369] w-[180px] sm:w-[240px]" />
       </section>
     </Reveal>
   );

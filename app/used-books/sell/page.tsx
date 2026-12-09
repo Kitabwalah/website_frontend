@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/primitives";
 import { ServiceHero } from "@/components/services/ui";
@@ -14,7 +15,7 @@ export default async function SellUsedBooksPage({ searchParams }: { searchParams
   const { tab } = await searchParams;
   return (
     <>
-      <ServiceHero tone="used" compact title="Sell or donate your books" intro="Turn books you have finished with into money, or pass them on to students who need them." art={<Image src="/illustrations/print/books-box.webp" alt="" width={735} height={671} priority className="h-[180px] w-auto" />} />
+      <ServiceHero tone="used" compact title="Sell or donate your books" intro="Turn books you have finished with into money, or pass them on to students who need them." art={<Image src={asset("/illustrations/print/books-box.webp")} alt="" width={735} height={671} priority className="h-[180px] w-auto" />} />
       <Container className="py-6 md:py-8">
         <SellDonate initialTab={tab === "donate" ? "donate" : "sell"} />
       </Container>

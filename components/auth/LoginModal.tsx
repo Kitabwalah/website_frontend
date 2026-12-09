@@ -1,4 +1,5 @@
 "use client";
+import { asset } from "@/lib/assets";
 /** Phone OTP login (WhatsApp then SMS, same as the app), with email OTP as the
  *  alternative. Opens from anywhere via useAuth().openLogin(reason). */
 import { useEffect, useRef, useState } from "react";
@@ -91,7 +92,7 @@ function LoginDialog() {
           {/* slop-ok[rounded,shadow]: brief v3 §6.1 iOS radius scale; v3 §6.2 elevation (floating layer, control thumb, cta glow or plate hover) */}
           <span className="grid h-16 w-16 place-items-center rounded-xl bg-brand shadow-[var(--shadow-cta)]">
             {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
-            <Image src="/brand/kicon.png" alt="" width={44} height={44} className="rounded-md" />
+            <Image src={asset("/brand/kicon.png")} alt="" width={44} height={44} className="rounded-md" />
           </span>
           <p id="login-title" className="mt-4 max-w-[320px] text-[15px] leading-[22px] text-ink-2">
             {step === "id" ? reason ?? "Use the same account as the Kitabwalah app." : `Sent to ${mode === "phone" ? `+91 ${id}` : id}`}

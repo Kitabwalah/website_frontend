@@ -1,4 +1,5 @@
 "use client";
+import { asset } from "@/lib/assets";
 /**
  * My print orders (GET /print/orders): status chips, a progress track built
  * from the order's real status, line details, a short-lived file link and the
@@ -43,7 +44,7 @@ export function PrintOrders() {
     <div className={cn("space-y-4", m.vars)}>
       {placed ? (
         <section className={cn(r20, "flex flex-col items-center bg-surface px-6 py-8 text-center", m.rise)} aria-live="polite">
-          <Lottie src="/lottie/green-tick.json" className="h-24 w-24" label="Order placed" />
+          <Lottie src={asset("/lottie/green-tick.json")} className="h-24 w-24" label="Order placed" />
           <h2 className="mt-2 text-[28px] font-bold leading-[34px] tracking-[-0.008em] text-ink">Print order placed</h2>
           <p className="mt-1.5 max-w-[46ch] text-[15px] leading-[22px] text-ink-2">
             {placedOrder ? `${placedOrder.printOrderNumber}. ` : ""}We will update its status here as the shop prints and sends it.
@@ -60,7 +61,7 @@ export function PrintOrders() {
       ) : !q.data?.items.length ? (
         <div className={cn(r20, "bg-surface")}>
           <Empty
-            art={<Image src="/illustrations/print/books-box.webp" alt="" width={735} height={671} className="h-auto w-[200px]" />}
+            art={<Image src={asset("/illustrations/print/books-box.webp")} alt="" width={735} height={671} className="h-auto w-[200px]" />}
             title="No print orders yet"
             body="Upload a PDF or DOCX and we print and deliver it."
             action={

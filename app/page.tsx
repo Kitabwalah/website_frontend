@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 /** Home: one GET /catalog/home call, server-rendered with ISR. Every section
  *  hides itself when the API sends nothing for it. */
 import type { Metadata } from "next";
@@ -129,7 +130,7 @@ export default async function Home() {
           {!home ? (
             // slop-ok[rounded]: brief v3 §6.1 r-lg card
             <div className="rounded-lg bg-surface p-6 text-center text-ink-2">
-              <Image src="/illustrations/books-box.webp" alt="" width={735} height={671} className="mx-auto mb-3 h-28 w-auto" />
+              <Image src={asset("/illustrations/books-box.webp")} alt="" width={735} height={671} className="mx-auto mb-3 h-28 w-auto" />
               <p>The shop could not load right now. Please refresh in a moment.</p>
             </div>
           ) : null}
@@ -141,5 +142,5 @@ export default async function Home() {
 
 function ExamGrid({ exams }: { exams: HomePayload["exams"] }) {
   if (!exams.length) return null;
-  return <ChipLinks title="Books by exam" art={<Image src="/illustrations/books-box.webp" alt="" fill sizes="210px" className="object-contain" />} links={exams.map((e) => ({ href: `/exams/${e.slug}`, label: e.name }))} />;
+  return <ChipLinks title="Books by exam" art={<Image src={asset("/illustrations/books-box.webp")} alt="" fill sizes="210px" className="object-contain" />} links={exams.map((e) => ({ href: `/exams/${e.slug}`, label: e.name }))} />;
 }

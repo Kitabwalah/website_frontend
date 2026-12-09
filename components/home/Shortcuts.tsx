@@ -1,4 +1,5 @@
 "use client";
+import { asset } from "@/lib/assets";
 /**
  * The four service tiles (brief v3 §10.4): each a small poster in its own hue
  * (§5.4) with the app's art, Apple's card hover, and the home page's one
@@ -55,11 +56,11 @@ function Art({ tone, p, still }: { tone: Tone; p: MotionValue<number>; still: bo
           <span className="absolute inset-x-[18%] top-[22%] h-[6%] circle bg-print/30" />
           <span className="absolute inset-x-[18%] top-[40%] h-[6%] w-1/2 circle bg-print/20" />
         </m.span>
-        <Image src="/illustrations/printer.webp" alt="" fill sizes="(max-width: 768px) 120px, 190px" className="object-contain object-bottom" />
+        <Image src={asset("/illustrations/printer.webp")} alt="" fill sizes="(max-width: 768px) 120px, 190px" className="object-contain object-bottom" />
       </div>
     );
   } else if (tone === "used") {
-    body = <Image src="/illustrations/books-box.webp" alt="" fill sizes="(max-width: 768px) 110px, 170px" className="object-contain object-bottom" />;
+    body = <Image src={asset("/illustrations/books-box.webp")} alt="" fill sizes="(max-width: 768px) 110px, 170px" className="object-contain object-bottom" />;
   } else if (tone === "sameday") {
     body = (
       <div className="relative flex h-full w-full items-end text-sameday-deep">

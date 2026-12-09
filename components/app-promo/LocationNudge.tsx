@@ -1,4 +1,5 @@
 "use client";
+import { asset } from "@/lib/assets";
 /**
  * First-visit location prompt. With no delivery location saved, a small card
  * hangs under the header's "Delivering to" capsule and offers to detect the
@@ -128,7 +129,7 @@ export function LocationNudge() {
             {/* The app's location mascot, cropped to the boy with the pin. */}
             {/* slop-ok[rounded]: brief v3 §6.1 r-md art plate */}
             <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-md bg-brand-tint">
-              <Image src="/illustrations/location.webp" alt="" width={999} height={358} sizes="168px" className="absolute left-[-52px] top-[2px] h-auto w-[168px] max-w-none" />
+              <Image src={asset("/illustrations/location.webp")} alt="" width={999} height={358} sizes="168px" className="absolute left-[-52px] top-[2px] h-auto w-[168px] max-w-none" />
             </div>
             <div className="min-w-0 flex-1 pr-5">
               <h2 id="loc-nudge-title" className="text-[16px] font-semibold leading-[21px] text-ink">

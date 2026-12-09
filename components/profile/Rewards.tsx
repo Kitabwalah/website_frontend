@@ -1,4 +1,5 @@
 "use client";
+import { asset } from "@/lib/assets";
 /**
  * Refer and earn (app ReferEarnScreen: GET /users/referrals, plus
  * GET/POST /auth/referral to add a friend's code before the first order) and
@@ -53,7 +54,7 @@ export function ReferralsPage() {
       <PageBand
         title="Refer and earn"
         sub={reward > 0 ? `Get ${rupees(reward)} in your wallet when a friend signs up with your code and places their first order.` : "Share your code with friends who buy books."}
-        art={<Lottie src="/illustrations/lottie/welcome.json" loop className="h-[150px] w-[132px]" label="" />}
+        art={<Lottie src={asset("/illustrations/lottie/welcome.json")} loop className="h-[150px] w-[132px]" label="" />}
         tone="sameday"
       />
       {q.error ? <ErrorPanel message={errorMessage(q.error)} onRetry={() => void q.refetch()} /> : null}

@@ -1,4 +1,5 @@
 "use client";
+import { asset } from "@/lib/assets";
 /**
  * Print store, same flow as the app's PrintStoreScreen + SelectPaymentMethod
  * (PRINT context): check the pincode (printEnabled), upload PDF/DOCX
@@ -299,7 +300,7 @@ export function PrintStore() {
                 )}
               >
                 <span className={cn("relative block shrink-0 transition-transform duration-300", dragOver ? "-translate-y-1.5" : "")} style={{ transitionTimingFunction: "var(--spring-snappy)" }}>
-                  <Image src="/illustrations/print/print-van.webp" alt="" width={669} height={646} className={cn(hasFiles || uploading.length ? "h-20 w-auto" : "h-28 w-auto sm:h-32", m.driveIn)} priority />
+                  <Image src={asset("/illustrations/print/print-van.webp")} alt="" width={669} height={646} className={cn(hasFiles || uploading.length ? "h-20 w-auto" : "h-28 w-auto sm:h-32", m.driveIn)} priority />
                 </span>
                 <div className={cn("min-w-0", hasFiles || uploading.length ? "mt-2 sm:ml-5 sm:mt-0 sm:flex-1" : "mt-3")}>
                   {!ready ? (
@@ -612,7 +613,7 @@ function PrintHero({ startingRate }: { startingRate: string | null }) {
                   </div>
                 </div>
               ))}
-              <Image src="/illustrations/print/print-machine.webp" alt="" width={630} height={546} priority className={cn("absolute bottom-0 left-1/2 z-10 h-auto w-[232px] -translate-x-1/2", m.artIn)} />
+              <Image src={asset("/illustrations/print/print-machine.webp")} alt="" width={630} height={546} priority className={cn("absolute bottom-0 left-1/2 z-10 h-auto w-[232px] -translate-x-1/2", m.artIn)} />
             </div>
           </div>
         </div>
@@ -724,7 +725,7 @@ function Availability({
         </div>
       ) : (
         <div className={cn(r16, "mt-3 flex flex-col items-center gap-4 bg-surface-2 p-5 text-center sm:flex-row sm:text-left", m.fadeIn)}>
-          <Image src="/illustrations/print/print-not-available.webp" alt="" width={592} height={392} className="h-auto w-[180px] shrink-0" />
+          <Image src={asset("/illustrations/print/print-not-available.webp")} alt="" width={592} height={392} className="h-auto w-[180px] shrink-0" />
           <div className="min-w-0">
             <p className="text-[17px] font-semibold text-ink">Sorry, we do not print for {pin} yet</p>
             <p className="mt-1 text-[14px] text-ink-2">We are working on expanding our delivery network. Try another pincode.</p>

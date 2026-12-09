@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -41,7 +42,7 @@ export default async function UsedBooksPage() {
             </Link>
           </>
         }
-        art={<Image src="/illustrations/print/books-box.webp" alt="" width={735} height={671} priority className="h-[220px] w-auto" />}
+        art={<Image src={asset("/illustrations/print/books-box.webp")} alt="" width={735} height={671} priority className="h-[220px] w-auto" />}
       />
       <div className="mx-auto w-full max-w-[var(--container-site)] px-4 md:px-6 xl:px-8">
         <UsedBooksBrowser categories={cats} initial={first} />

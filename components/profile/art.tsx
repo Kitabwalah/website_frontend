@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 /**
  * Account artwork. Raster art is the app's own (public/illustrations/**);
  * the small SVGs are drawn in the same flat style as components/services/art
@@ -91,16 +92,16 @@ export function Art({ src, w, h, height, className, priority }: { src: string; w
 }
 
 export const ART = {
-  giftHero: { src: "/illustrations/account/gift-hero.webp", w: 1505, h: 959 },
-  giftCard: { src: "/illustrations/account/gift-card.webp", w: 1330, h: 752 },
-  noGiftCards: { src: "/illustrations/account/no-gift-cards.png", w: 412, h: 489 },
-  emptyOrders: { src: "/illustrations/account/empty-orders.webp", w: 735, h: 671 },
-  wishlist: { src: "/illustrations/account/wishlist-hero.webp", w: 1505, h: 959 },
-  reviews: { src: "/illustrations/no-reviews.png", w: 663, h: 468 },
-  location: { src: "/illustrations/location.webp", w: 1005, h: 358 },
-  booksBox: { src: "/illustrations/books-box.webp", w: 735, h: 671 },
-  signUp: { src: "/illustrations/sign-up.webp", w: 781, h: 490 },
-  payment: { src: "/illustrations/payment-pending.webp", w: 1054, h: 809 },
+  giftHero: { src: asset("/illustrations/account/gift-hero.webp"), w: 1505, h: 959 },
+  giftCard: { src: asset("/illustrations/account/gift-card.webp"), w: 1330, h: 752 },
+  noGiftCards: { src: asset("/illustrations/account/no-gift-cards.png"), w: 412, h: 489 },
+  emptyOrders: { src: asset("/illustrations/account/empty-orders.webp"), w: 735, h: 671 },
+  wishlist: { src: asset("/illustrations/account/wishlist-hero.webp"), w: 1505, h: 959 },
+  reviews: { src: asset("/illustrations/no-reviews.png"), w: 663, h: 468 },
+  location: { src: asset("/illustrations/location.webp"), w: 1005, h: 358 },
+  booksBox: { src: asset("/illustrations/books-box.webp"), w: 735, h: 671 },
+  signUp: { src: asset("/illustrations/sign-up.webp"), w: 781, h: 490 },
+  payment: { src: asset("/illustrations/payment-pending.webp"), w: 1054, h: 809 },
 } as const;
 
 /** Mascot that blinks (Mascot's own CSS) and waves every 6s; still under reduced motion. */

@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 /** Metadata + JSON-LD builders for catalogue pages. Server-only by usage. */
 import type { Metadata } from "next";
 import { SITE_NAME, SITE_URL } from "./config";
@@ -9,7 +10,7 @@ export function absoluteUrl(path: string): string {
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
-export const DEFAULT_OG_IMAGE = "/brand/kicon.png";
+export const DEFAULT_OG_IMAGE = asset("/brand/kicon.png");
 
 /** One place to build page metadata so every page has title, description,
  *  canonical and OG/Twitter cards. */

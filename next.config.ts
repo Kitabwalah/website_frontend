@@ -10,7 +10,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://images.kitabwalah.com https://*.amazonaws.com https://www.google-analytics.com https://*.razorpay.com",
   "font-src 'self' data:",
-  `connect-src 'self' ${API} https://*.razorpay.com https://www.google-analytics.com https://*.analytics.google.com https://nominatim.openstreetmap.org`,
+  `connect-src 'self' ${API} https://images.kitabwalah.com https://*.razorpay.com https://www.google-analytics.com https://*.analytics.google.com https://nominatim.openstreetmap.org`,
   "frame-src https://api.razorpay.com https://checkout.razorpay.com https://*.razorpay.com https://challenges.cloudflare.com https://www.google.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",

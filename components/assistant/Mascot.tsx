@@ -1,3 +1,4 @@
+import { asset } from "@/lib/assets";
 /**
  * The Kitabwalah mascot from the app (assets/CharacterAIChatLite): three
  * raster layers with the two eyes drawn as vectors between them, same draw
@@ -12,7 +13,7 @@ export function Mascot({ size = 36, className }: { size?: number; className?: st
   const w = (size * 31) / 36;
   const layer = (i: number) => (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={`/brand/mascot/CharacterAIChat_L${i}.webp`} alt="" width={w} height={size} className="absolute inset-0 h-full w-full object-contain" draggable={false} />
+    <img src={asset(`/brand/mascot/CharacterAIChat_L${i}.webp`)} alt="" width={w} height={size} className="absolute inset-0 h-full w-full object-contain" draggable={false} />
   );
   return (
     <span className={`relative inline-block shrink-0 ${className ?? ""}`} style={{ width: w, height: size }} aria-hidden>

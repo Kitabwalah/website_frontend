@@ -1,4 +1,5 @@
 "use client";
+import { asset } from "@/lib/assets";
 /**
  * "Ask Kitabwalah": a guided assistant on every page. No paid LLM: typed text
  * is matched to intents (English + Hinglish, see intents.ts) and every answer
@@ -82,7 +83,7 @@ const WELCOME: Msg = {
   from: "bot",
   kind: "text",
   text: "Type a book name, or ask about orders, printing or delivery. English or Hinglish, both work.",
-  art: "/illustrations/books-box.webp",
+  art: asset("/illustrations/books-box.webp"),
   chips: HELP_CHIPS,
 };
 
@@ -273,7 +274,7 @@ export function Assistant() {
       case "print":
         return push(
           bot("Upload a PDF or DOCX (up to 50 MB). Pick colour or black and white, paper size, sides, binding and copies. You see the price before you pay, and we deliver the prints. Printing works in selected pincodes only.", {
-            art: "/illustrations/printer.webp",
+            art: asset("/illustrations/printer.webp"),
             links: [
               { href: "/print", label: "Print documents" },
               { href: "/print/orders", label: "My print orders" },
@@ -306,7 +307,7 @@ export function Assistant() {
         const pin = extractPincode(raw);
         if (pin) return checkPincode(pin);
         setAwaiting("pincode");
-        return push(bot("Type your 6-digit pincode and I will check delivery there.", { art: "/illustrations/location.webp" }));
+        return push(bot("Type your 6-digit pincode and I will check delivery there.", { art: asset("/illustrations/location.webp") }));
       }
       case "human": {
         const links: LinkItem[] = [{ href: "/contact", label: "Contact page" }];
