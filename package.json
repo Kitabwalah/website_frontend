@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "prebuild": "node -e \"require('fs').writeFileSync('.deployment-id', (process.env.AWS_COMMIT_ID || Date.now().toString(36)).slice(0, 12))\""
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",

@@ -1,4 +1,14 @@
 import type { NextConfig } from "next";
+import { existsSync, readFileSync } from "node:fs";
+
+// One id per build (written by the prebuild script, or the commit on Amplify).
+// With it, a tab still running an older build does a full reload on its next
+// navigation instead of loading chunks that no longer exist ("module factory
+// is not available").
+const deploymentId =
+  process.env.NEXT_DEPLOYMENT_ID ||
+  process.env.AWS_COMMIT_ID?.slice(0, 12) ||
+  (existsSync(".deployment-id") ? readFileSync(".deployment-id", "utf8").trim() : undefined);
 
 const API = process.env.NEXT_PUBLIC_API_BASE ?? "https://api.kitabwalah.com";
 
@@ -29,6 +39,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  deploymentId,
   // Separate build dirs let parallel workstreams build without clobbering each other.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,

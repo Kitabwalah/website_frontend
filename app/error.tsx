@@ -9,9 +9,11 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
     console.error(error);
     // After a new deploy, an open tab asks for old JS chunks that no longer exist.
     // Reload once to pick up the new build instead of showing an error.
-    const stale = /ChunkLoadError|Loading chunk|Failed to load chunk|Failed to fetch dynamically imported module|Importing a module script failed/i.test(`${error?.name} ${error?.message}`);
-    if (stale && typeof window !== "undefined" && !sessionStorage.getItem("kw-chunk-reload")) {
-      sessionStorage.setItem("kw-chunk-reload", "1");
+    const stale = /ChunkLoadError|Loading chunk|Failed to load chunk|Failed to fetch dynamically imported module|Importing a module script failed|module factory is not available|was instantiated because it was required/i.test(`${error?.name} ${error?.message}`);
+    // At most one automatic reload every 30 s, so a real bug can never loop.
+    const last = typeof window !== "undefined" ? Number(sessionStorage.getItem("kw-chunk-reload") || 0) : 0;
+    if (stale && typeof window !== "undefined" && Date.now() - last > 30_000) {
+      sessionStorage.setItem("kw-chunk-reload", String(Date.now()));
       window.location.reload();
     }
   }, [error]);
