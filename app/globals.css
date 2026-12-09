@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+/*
+ * Kitabwalah web tokens. Source of truth: docs/DESIGN_BRIEF.md.
+ * Brand colours and the house font come from the app (app/frontend/DESIGN.md).
+ * Use these semantic tokens only; never raw Tailwind palette classes.
+ */
+@theme {
+  --font-sans: var(--font-open-sans), system-ui, sans-serif;
+
+  /* Grounds */
+  --color-page: #f4f6fb;        /* app pageGrey */
+  --color-surface: #fffefa;     /* cards, inputs: warm off-white, never #fff */
+  --color-surface-2: #f9f8f3;   /* banner sides, quiet panels */
+  --color-yellow-ground: #fff6d1; /* header band, highlight rows */
+
+  /* Ink */
+  --color-ink: #1a1a1a;
+  --color-ink-2: #243f5e;       /* secondary text (app secondaryText) */
+  --color-ink-3: #5d6b7c;       /* meta, captions */
+  --color-ink-4: #8a94a3;       /* placeholders, disabled */
+
+  /* Lines */
+  --color-line: #e2e8f0;
+  --color-line-strong: #cbd5e1;
+
+  /* Brand + action */
+  --color-brand: #fed11c;       /* the one action colour: primary buttons, Add */
+  --color-brand-dark: #eab308;
+  --color-brand-ink: #1a1a1a;   /* text on yellow is always dark */
+
+  /* Status */
+  --color-ok: #0c7a2c;          /* discount %, in stock, delivery promise */
+  --color-ok-ground: #e9f6ec;
+  --color-bad: #c8322a;
+  --color-bad-ground: #fdecea;
+  --color-warn: #a15c00;
+  --color-warn-ground: #fff4e0;
+  --color-star: #d99a00;
+
+  /* Radius: e-commerce density, kept tight (see brief) */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-move: cubic-bezier(.65, 0, .35, 1);
+
+  /* Layout */
+  --container-site: 1320px;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink-2);
+  outline-offset: 2px;
+}
+
+/* Skeleton: breathing opacity, no shimmer gradient. */
+@keyframes kw-breathe {
+  0%, 100% { opacity: .55; }
+  50% { opacity: 1; }
+}
+.skeleton {
+  background: var(--color-line);
+  border-radius: var(--radius-sm);
+  animation: kw-breathe 1.4s var(--ease-move) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Rich text from the catalogue (product descriptions, policy pages). */
+.prose-kw { color: var(--color-ink-2); line-height: 1.7; }
+.prose-kw h1, .prose-kw h2, .prose-kw h3 { color: var(--color-ink); font-weight: 700; margin: 1.2em 0 .5em; }
+.prose-kw h2 { font-size: 1.15rem; }
+.prose-kw h3 { font-size: 1rem; }
+.prose-kw p { margin: .6em 0; }
+.prose-kw ul { list-style: disc; padding-left: 1.25rem; margin: .6em 0; }
+.prose-kw ol { list-style: decimal; padding-left: 1.25rem; margin: .6em 0; }
+.prose-kw a { text-decoration: underline; text-underline-offset: 2px; }
+.prose-kw table { width: 100%; border-collapse: collapse; margin: .8em 0; }
+.prose-kw td, .prose-kw th { border: 1px solid var(--color-line); padding: .4rem .6rem; text-align: left; }
+
+/* Hide scrollbars on horizontal rails, keep them scrollable. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
