@@ -119,7 +119,7 @@ function PickerBody({ onDone }: { onDone: () => void }) {
             value={pin}
             onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
             placeholder="6-digit pincode"
-            className="h-11 min-w-0 flex-1 rounded-md border border-line-strong bg-surface px-3 text-[15px] outline-none focus:border-ink-2"
+            className="h-11 min-w-0 flex-1 rounded-sm border border-line-strong bg-surface px-3 text-[15px] outline-none focus:border-ink-2"
           />
           <Button type="submit" disabled={!valid} loading={busy === "pin"}>
             Check
@@ -127,7 +127,7 @@ function PickerBody({ onDone }: { onDone: () => void }) {
         </div>
       </form>
 
-      <button type="button" onClick={useGeo} disabled={busy !== null} className="flex w-full items-center gap-3 rounded-md border border-line-strong px-3 py-3 text-left hover:border-ink-3 disabled:opacity-60">
+      <button type="button" onClick={useGeo} disabled={busy !== null} className="flex w-full items-center gap-3 rounded-sm border border-line-strong px-3 py-3 text-left hover:border-ink-3 disabled:opacity-60">
         <Icon name="pin" size={20} className="text-ink-2" />
         <span>
           <span className="block text-[14px] font-bold text-ink">{busy === "geo" ? "Finding your location..." : "Use my current location"}</span>
@@ -135,7 +135,7 @@ function PickerBody({ onDone }: { onDone: () => void }) {
         </span>
       </button>
 
-      {msg ? <p className={cn("rounded-md px-3 py-2 text-[13px]", msg.tone === "bad" ? "bg-bad-ground text-bad" : "bg-ok-ground text-ok")}>{msg.text}</p> : null}
+      {msg ? <p className={cn("rounded-sm px-3 py-2 text-[13px]", msg.tone === "bad" ? "bg-bad-ground text-bad" : "bg-ok-ground text-ok")}>{msg.text}</p> : null}
 
       <div>
         <h3 className="mb-2 text-[14px] font-bold text-ink">Saved addresses</h3>
@@ -145,8 +145,8 @@ function PickerBody({ onDone }: { onDone: () => void }) {
           </button>
         ) : addresses.isLoading ? (
           <div className="space-y-2">
-            <div className="skeleton h-14 rounded-md" />
-            <div className="skeleton h-14 rounded-md" />
+            <div className="skeleton h-14 rounded-sm" />
+            <div className="skeleton h-14 rounded-sm" />
           </div>
         ) : addresses.data?.length ? (
           <ul className="space-y-2">
@@ -156,7 +156,7 @@ function PickerBody({ onDone }: { onDone: () => void }) {
                   type="button"
                   onClick={() => pickAddress(a)}
                   disabled={busy !== null}
-                  className={cn("w-full rounded-md border px-3 py-2.5 text-left hover:border-ink-3 disabled:opacity-60", currentAddressId === a.id ? "border-ink" : "border-line")}
+                  className={cn("w-full rounded-sm border px-3 py-2.5 text-left hover:border-ink-3 disabled:opacity-60", currentAddressId === a.id ? "border-ink" : "border-line")}
                 >
                   <span className="flex items-center gap-2 text-[14px] font-bold text-ink">
                     {a.label || addressName(a) || "Address"}

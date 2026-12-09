@@ -193,20 +193,20 @@ function Inner() {
         aria-controls={listId}
         aria-autocomplete="list"
         aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
-        className="h-11 w-full rounded-md border border-ink/15 bg-surface pl-11 pr-10 text-[14px] text-ink placeholder:text-ink-4 outline-none focus:border-ink-2 [&::-webkit-search-cancel-button]:hidden"
+        className="h-11 w-full rounded-sm border border-ink/15 bg-surface pl-11 pr-10 text-[14px] text-ink placeholder:text-ink-4 outline-none focus:border-ink-2 [&::-webkit-search-cancel-button]:hidden"
         autoComplete="off"
         enterKeyHint="search"
         maxLength={255}
       />
       <Icon name="search" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3" />
       {q ? (
-        <button type="button" aria-label="Clear search" onClick={() => { setQ(""); setActive(-1); inputRef.current?.focus(); }} className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-md text-ink-3 hover:bg-surface-2">
+        <button type="button" aria-label="Clear search" onClick={() => { setQ(""); setActive(-1); inputRef.current?.focus(); }} className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-sm text-ink-3 hover:bg-surface-2">
           <Icon name="close" size={16} />
         </button>
       ) : null}
 
       {showPanel ? (
-        <div className="absolute inset-x-0 top-[calc(100%+4px)] z-[70] max-h-[70dvh] overflow-y-auto rounded-lg border border-line-strong bg-surface py-1.5">
+        <div className="absolute inset-x-0 top-[calc(100%+4px)] z-[70] max-h-[70dvh] overflow-y-auto rounded-sm border border-line-strong bg-surface py-1.5 text-ink">
           {!typing && options.length ? (
             <div className="flex items-center justify-between px-3 pb-1 pt-0.5 text-[12px] font-bold text-ink-3">
               Recent searches
@@ -256,7 +256,7 @@ function Inner() {
 
 export function SearchBox() {
   return (
-    <Suspense fallback={<div className="h-11 w-full rounded-md bg-surface" />}>
+    <Suspense fallback={<div className="h-11 w-full rounded-sm bg-surface" />}>
       <Inner />
     </Suspense>
   );

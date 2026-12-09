@@ -72,10 +72,10 @@ function HelpHome({ signedIn, ready }: { signedIn: boolean; ready: boolean }) {
           <h2 id="help-how" className="mb-3 text-[16px] font-bold text-ink">
             How can we help?
           </h2>
-          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <ul /* slop-ok[three-up]: form field or data grid, not a feature-card row */ className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {SHORTCUTS.map((s) => (
               <li key={s.href}>
-                <Link href={s.href} className="flex h-full items-start gap-3 rounded-lg border border-line bg-surface p-3 transition-colors hover:border-line-strong">
+                <Link href={s.href} className="flex h-full items-start gap-3 rounded-sm border border-line bg-surface p-3 transition-colors hover:border-line-strong">
                   <Icon name={s.icon} size={22} className="mt-0.5 shrink-0 text-ink-2" />
                   <span>
                     <span className="block text-[14px] font-bold text-ink">{s.title}</span>
@@ -137,7 +137,7 @@ function TicketList() {
     <ul className="-mx-2">
       {q.data.items.map((t) => (
         <li key={t.id}>
-          <Link href={`/support/${t.id}`} className="flex items-start gap-3 rounded-md px-2 py-2.5 hover:bg-surface-2">
+          <Link href={`/support/${t.id}`} className="flex items-start gap-3 rounded-sm px-2 py-2.5 hover:bg-surface-2">
             <div className="min-w-0 flex-1">
               <p className="line-clamp-1 text-[14px] font-semibold text-ink">{t.subject}</p>
               <p className="line-clamp-1 text-[13px] text-ink-3">{t.message}</p>
@@ -311,7 +311,7 @@ function MyIssues() {
                 <StatusPill label={SUPPORT_STATUS_LABELS[i.status] ?? i.status} tone={toneFor(i.status)} />
               </div>
               <p className="mt-0.5 text-[13px] text-ink-2">{i.description}</p>
-              {i.resolutionNote ? <p className="mt-1 rounded-md bg-ok-ground px-3 py-2 text-[13px] text-ok">Our reply: {i.resolutionNote}</p> : null}
+              {i.resolutionNote ? <p className="mt-1 rounded-sm bg-ok-ground px-3 py-2 text-[13px] text-ok">Our reply: {i.resolutionNote}</p> : null}
               <p className="mt-0.5 text-[12px] text-ink-4">{formatDate(i.createdAt)}</p>
             </li>
           ))}

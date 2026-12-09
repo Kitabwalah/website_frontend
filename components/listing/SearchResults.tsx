@@ -83,7 +83,7 @@ export function SearchResults({ categories }: { categories: { slug: string; name
   if (q.length < 2) {
     return (
       <Container className="py-6">
-        <div className="rounded-lg border border-line bg-surface">
+        <div className="rounded-sm border border-line bg-surface">
           <EmptyState icon={<Icon name="search" size={36} />} title="Search the shop" body="Type at least two letters: a title, author, publisher, ISBN or subject." />
         </div>
       </Container>

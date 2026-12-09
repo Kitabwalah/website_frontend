@@ -40,10 +40,10 @@ export function DeliveryOptions({ promise, quote, loading }: { promise: Delivery
     if (option === "same_day" && promise && !sameDay) set({ deliveryOption: "standard" });
   }, [option, promise, sameDay, set]);
 
-  if (loading) return <div className="skeleton h-16 rounded-md" />;
+  if (loading) return <div className="skeleton h-16 rounded-sm" />;
   if (!promise) return null;
   if (!promise.deliverable) {
-    return <p className="rounded-md bg-bad-ground px-3 py-2 text-[13px] text-bad">{promise.reason || "We do not deliver to this pincode yet."}</p>;
+    return <p className="rounded-sm bg-bad-ground px-3 py-2 text-[13px] text-bad">{promise.reason || "We do not deliver to this pincode yet."}</p>;
   }
 
   const quoted = quote?.delivery?.option ?? null;
@@ -78,10 +78,10 @@ export function DeliveryOptions({ promise, quote, loading }: { promise: Delivery
             role="radio"
             aria-checked={on}
             onClick={() => set({ deliveryOption: r.key })}
-            className={cn("flex w-full items-center gap-3 rounded-md border px-3 py-2.5 text-left", on ? "border-ink bg-surface" : "border-line hover:border-ink-3")}
+            className={cn("flex w-full items-center gap-3 rounded-sm border px-3 py-2.5 text-left", on ? "border-ink bg-surface" : "border-line hover:border-ink-3")}
           >
-            <span className={cn("grid h-4 w-4 shrink-0 place-items-center rounded-full border-2", on ? "border-ink" : "border-line-strong")} aria-hidden>
-              {on ? <span className="h-2 w-2 rounded-full bg-ink" /> : null}
+            <span className={cn("grid h-4 w-4 shrink-0 place-items-center circle border-2", on ? "border-ink" : "border-line-strong")} aria-hidden>
+              {on ? <span className="h-2 w-2 circle bg-ink" /> : null}
             </span>
             <Icon name={r.key === "same_day" ? "bolt" : "truck"} size={18} className="shrink-0 text-ink-2" />
             <span className="min-w-0 flex-1">

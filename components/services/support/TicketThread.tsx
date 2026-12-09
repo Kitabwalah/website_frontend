@@ -40,7 +40,7 @@ export function TicketThread({ id }: { id: number }) {
       <Link href="/support" className="mb-3 inline-flex items-center gap-1 text-[13px] font-semibold text-ink-2 hover:underline">
         <Icon name="chevronLeft" size={16} /> Help and support
       </Link>
-      <div className="rounded-lg border border-line bg-surface">
+      <div className="rounded-sm border border-line bg-surface">
         <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line p-4">
           <div>
             <h1 className="text-lg font-bold text-ink">{t.subject}</h1>
@@ -66,7 +66,7 @@ export function TicketThread({ id }: { id: number }) {
           ))}
           <div ref={endRef} />
         </ol>
-        {t.resolutionNote ? <p className="mx-4 mb-4 rounded-md bg-ok-ground px-3 py-2 text-[13px] text-ok">Resolution: {t.resolutionNote}</p> : null}
+        {t.resolutionNote ? <p className="mx-4 mb-4 rounded-sm bg-ok-ground px-3 py-2 text-[13px] text-ok">Resolution: {t.resolutionNote}</p> : null}
         {closed ? (
           <p className="border-t border-line p-4 text-[13px] text-ink-3">
             This conversation is closed. <Link href="/support?view=new" className="font-semibold underline underline-offset-2">Start a new one</Link> if you still need help.
@@ -99,7 +99,7 @@ export function TicketThread({ id }: { id: number }) {
               maxLength={5000}
               rows={3}
               placeholder={t.status === "resolved" ? "Reply to reopen this conversation" : "Write a reply"}
-              className="w-full rounded-md border border-line-strong bg-surface px-3 py-2.5 text-[15px] outline-none focus:border-ink-2"
+              className="w-full rounded-sm border border-line-strong bg-surface px-3 py-2.5 text-[15px] outline-none focus:border-ink-2"
             />
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
               <button
@@ -134,7 +134,7 @@ export function TicketThread({ id }: { id: number }) {
 function Bubble({ mine, author, body, at }: { mine: boolean; author: string; body: string; at: string }) {
   return (
     <li className={cn("flex", mine ? "justify-end" : "justify-start")}>
-      <div className={cn("max-w-[85%] rounded-md px-3 py-2", mine ? "bg-yellow-ground" : "bg-surface-2")}>
+      <div className={cn("max-w-[85%] rounded-sm px-3 py-2", mine ? "bg-yellow-ground" : "bg-surface-2")}>
         <p className="text-[12px] font-bold text-ink-2">{author}</p>
         <p className="whitespace-pre-line text-[14px] text-ink">{body}</p>
         <p className="mt-0.5 text-[11px] text-ink-4">{timeAgo(at)}</p>

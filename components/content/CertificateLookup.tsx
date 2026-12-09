@@ -84,7 +84,7 @@ export function CertificateLookup() {
           autoComplete="off"
           spellCheck={false}
           maxLength={64}
-          className="h-12 min-w-0 flex-1 rounded-md border border-line-strong bg-surface px-3 text-[16px] uppercase tracking-normal text-ink placeholder:normal-case placeholder:text-ink-4 outline-none focus:border-ink-2"
+          className="h-12 min-w-0 flex-1 rounded-sm border border-line-strong bg-surface px-3 text-[16px] uppercase tracking-normal text-ink placeholder:normal-case placeholder:text-ink-4 outline-none focus:border-ink-2"
         />
         <Button type="submit" size="lg" loading={state.kind === "loading"} disabled={!clean(code)}>
           Verify
@@ -93,7 +93,7 @@ export function CertificateLookup() {
 
       <div className="mt-5" aria-live="polite">
         {state.kind === "found" ? (
-          <section className="rounded-lg border border-ok bg-surface">
+          <section className="rounded-sm border border-ok bg-surface">
             <header className="flex items-center gap-2 border-b border-line bg-ok-ground px-4 py-3 text-ok">
               <Icon name="certificate" size={22} />
               <h2 className="text-[16px] font-bold">Certificate verified</h2>
@@ -119,12 +119,12 @@ export function CertificateLookup() {
             </dl>
           </section>
         ) : state.kind === "missing" ? (
-          <div className="rounded-lg border border-bad/40 bg-bad-ground px-4 py-3 text-[14px] text-bad" role="alert">
+          <div className="rounded-sm border border-bad/40 bg-bad-ground px-4 py-3 text-[14px] text-bad" role="alert">
             <p className="font-bold">No certificate found for {state.code}</p>
             <p className="mt-0.5">Check the number printed on the certificate and try again. If it still does not match, email contact@kitabwalah.com with a photo of the certificate.</p>
           </div>
         ) : state.kind === "error" ? (
-          <p className="rounded-md bg-bad-ground px-4 py-3 text-[14px] text-bad" role="alert">
+          <p className="rounded-sm bg-bad-ground px-4 py-3 text-[14px] text-bad" role="alert">
             {state.message}
           </p>
         ) : null}

@@ -113,7 +113,7 @@ export function SocialProof() {
       className={`fixed bottom-[76px] left-3 z-30 w-[min(340px,calc(100vw-96px))] transition-[opacity,transform] duration-200 ease-[var(--ease-out)] motion-reduce:transition-none md:bottom-5 md:left-5 ${visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0"}`}
       aria-hidden={!visible}
     >
-      <div className="relative flex items-center gap-3 rounded-lg border border-line-strong bg-surface p-2.5 pr-8">
+      <div className="relative flex items-center gap-3 rounded-sm border border-line-strong bg-surface p-2.5 pr-8">
         <div className="relative h-14 w-11 shrink-0 overflow-hidden rounded-xs bg-surface-2">
           {current.imageUrl && imageHostOk(current.imageUrl) ? <Image src={current.imageUrl} alt="" fill sizes="44px" className="object-contain" /> : <Icon name="book" size={22} className="absolute inset-0 m-auto text-ink-4" />}
         </div>

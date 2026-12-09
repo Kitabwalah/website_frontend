@@ -18,7 +18,7 @@ export function WriteReview({ productId }: { productId: number }) {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
 
-  if (done) return <p className="rounded-md bg-ok-ground p-3 text-[13px] font-semibold text-ok">Thanks. Your review will show here once it is approved.</p>;
+  if (done) return <p className="rounded-sm bg-ok-ground p-3 text-[13px] font-semibold text-ok">Thanks. Your review will show here once it is approved.</p>;
 
   if (!open) {
     return (
@@ -31,7 +31,7 @@ export function WriteReview({ productId }: { productId: number }) {
 
   return (
     <form
-      className="space-y-3 rounded-lg border border-line p-3"
+      className="space-y-3 rounded-sm border border-line p-3"
       onSubmit={async (e) => {
         e.preventDefault();
         if (!rating) return toast.error("Choose a star rating.");
@@ -61,7 +61,7 @@ export function WriteReview({ productId }: { productId: number }) {
               onMouseEnter={() => setHover(n)}
               aria-label={`${n} star${n > 1 ? "s" : ""}`}
               aria-pressed={rating === n}
-              className={cn("grid h-9 w-9 place-items-center rounded-md", (hover || rating) >= n ? "text-star" : "text-line-strong")}
+              className={cn("grid h-9 w-9 place-items-center rounded-sm", (hover || rating) >= n ? "text-star" : "text-line-strong")}
             >
               <Icon name="star" size={26} fill="currentColor" />
             </button>
@@ -70,11 +70,11 @@ export function WriteReview({ productId }: { productId: number }) {
       </fieldset>
       <label className="block">
         <span className="mb-1 block text-[13px] font-semibold text-ink-2">Title (optional)</span>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={255} className="h-10 w-full rounded-md border border-line-strong bg-surface px-3 text-[14px] outline-none focus:border-ink-2" />
+        <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={255} className="h-10 w-full rounded-sm border border-line-strong bg-surface px-3 text-[14px] outline-none focus:border-ink-2" />
       </label>
       <label className="block">
         <span className="mb-1 block text-[13px] font-semibold text-ink-2">Review (optional)</span>
-        <textarea value={content} onChange={(e) => setContent(e.target.value)} maxLength={5000} rows={4} className="w-full rounded-md border border-line-strong bg-surface p-3 text-[14px] outline-none focus:border-ink-2" />
+        <textarea value={content} onChange={(e) => setContent(e.target.value)} maxLength={5000} rows={4} className="w-full rounded-sm border border-line-strong bg-surface p-3 text-[14px] outline-none focus:border-ink-2" />
       </label>
       <div className="flex gap-2">
         <Button type="submit" loading={busy}>Submit review</Button>

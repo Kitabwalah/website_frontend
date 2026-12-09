@@ -38,16 +38,16 @@ export function MobileSheets({ filters, sort, sortLabel, filterCount }: { filter
         </button>
         <button type="button" onClick={() => setOpen("filter")} className="flex h-11 items-center justify-center gap-1.5">
           <Icon name="filter" size={16} />
-          Filter{filterCount > 0 ? <span className="rounded-full bg-ink px-1.5 text-[11px] leading-[18px] text-surface">{filterCount}</span> : null}
+          Filter{filterCount > 0 ? <span className="circle bg-ink px-1.5 text-[11px] leading-[18px] text-surface">{filterCount}</span> : null}
         </button>
       </div>
       {open ? (
         <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label={open === "sort" ? "Sort products" : "Filter products"}>
           <button type="button" aria-label="Close" className="absolute inset-0 bg-ink/50" onClick={() => setOpen(null)} />
-          <div className="absolute inset-x-0 bottom-0 flex max-h-[85dvh] flex-col rounded-t-lg bg-surface">
+          <div className="absolute inset-x-0 bottom-0 flex max-h-[85dvh] flex-col rounded-t-sm bg-surface">
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <h2 className="text-[15px] font-extrabold">{open === "sort" ? "Sort by" : "Filter"}</h2>
-              <button type="button" onClick={() => setOpen(null)} aria-label="Close" className="grid h-9 w-9 place-items-center rounded-md hover:bg-surface-2">
+              <button type="button" onClick={() => setOpen(null)} aria-label="Close" className="grid h-9 w-9 place-items-center rounded-sm hover:bg-surface-2">
                 <Icon name="close" size={18} />
               </button>
             </div>

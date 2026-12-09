@@ -30,7 +30,7 @@ export function PrintOrders() {
       ) : q.isError ? (
         <ErrorNote text={errorMessage(q.error, "Could not load your print orders.")} onRetry={() => q.refetch()} />
       ) : !q.data?.items.length ? (
-        <div className="rounded-lg border border-line bg-surface">
+        <div className="rounded-sm border border-line bg-surface">
           <EmptyState icon={<Icon name="printer" size={40} />} title="No print orders yet" body="Upload a PDF or DOCX and we print and deliver it." action={<ButtonLink href="/print">Print documents</ButtonLink>} />
         </div>
       ) : (
@@ -70,7 +70,7 @@ function OrderCard({ o, highlight }: { o: PrintOrder; highlight: boolean }) {
     }
   };
   return (
-    <article className={`rounded-lg border bg-surface ${highlight ? "border-ink" : "border-line"}`}>
+    <article className={`rounded-sm border bg-surface ${highlight ? "border-ink" : "border-line"}`}>
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 p-4 text-left" aria-expanded={open}>
         <div className="min-w-0 flex-1">
           <p className="font-bold text-ink">{o.printOrderNumber}</p>

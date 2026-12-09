@@ -63,7 +63,7 @@ export default async function ExamPage({ params, searchParams }: { params: Param
       }
       bottom={
         html ? (
-          <section className="rounded-lg border border-line bg-surface p-4">
+          <section className="rounded-sm border border-line bg-surface p-4">
             <h2 className="mb-2 text-[16px] font-extrabold text-ink">About {name}</h2>
             <div className="prose-kw text-[14px]" dangerouslySetInnerHTML={{ __html: html }} />
           </section>

@@ -148,7 +148,7 @@ export function AddressForm({ initial, onSaved, onCancel, submitLabel = "Save ad
 
   return (
     <form onSubmit={submit} className="space-y-3" noValidate>
-      <button type="button" onClick={locate} disabled={locating} className="flex w-full items-center gap-2 rounded-md border border-line-strong px-3 py-2.5 text-left text-[14px] font-semibold text-ink-2 hover:border-ink-3 disabled:opacity-60">
+      <button type="button" onClick={locate} disabled={locating} className="flex w-full items-center gap-2 rounded-sm border border-line-strong px-3 py-2.5 text-left text-[14px] font-semibold text-ink-2 hover:border-ink-3 disabled:opacity-60">
         <Icon name="pin" size={18} />
         {locating ? "Finding your location..." : "Use my current location"}
       </button>
@@ -159,7 +159,7 @@ export function AddressForm({ initial, onSaved, onCancel, submitLabel = "Save ad
       <Input label="Mobile number" name="phone" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={f.phone} onChange={(e) => up("phone", e.target.value.replace(/\D/g, ""))} error={errors.phone} hint="The courier calls this number" />
       <Input label="House no., building, floor" name="addressLine1" autoComplete="address-line1" value={f.addressLine1} onChange={(e) => up("addressLine1", e.target.value)} error={errors.addressLine1} />
       <Input label="Area, street, landmark (optional)" name="addressLine2" autoComplete="address-line2" value={f.addressLine2} onChange={(e) => up("addressLine2", e.target.value)} />
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div /* slop-ok[three-up]: form field or data grid, not a feature-card row */ className="grid gap-3 sm:grid-cols-3">
         <Input
           label="Pincode"
           name="pincode"
@@ -183,7 +183,7 @@ export function AddressForm({ initial, onSaved, onCancel, submitLabel = "Save ad
               type="button"
               aria-pressed={f.label === l}
               onClick={() => up("label", f.label === l ? "" : l)}
-              className={cn("h-9 rounded-md border px-3 text-[13px] font-semibold", f.label === l ? "border-ink bg-ink text-surface" : "border-line-strong text-ink-2 hover:border-ink-3")}
+              className={cn("h-9 rounded-sm border px-3 text-[13px] font-semibold", f.label === l ? "border-ink bg-ink text-surface" : "border-line-strong text-ink-2 hover:border-ink-3")}
             >
               {l}
             </button>
@@ -194,7 +194,7 @@ export function AddressForm({ initial, onSaved, onCancel, submitLabel = "Save ad
         <input type="checkbox" checked={f.isDefault} onChange={(e) => up("isDefault", e.target.checked)} className="h-4 w-4 accent-[var(--color-ink)]" />
         Make this my default address
       </label>
-      {formError ? <p className="rounded-md bg-bad-ground px-3 py-2 text-[13px] text-bad">{formError}</p> : null}
+      {formError ? <p className="rounded-sm bg-bad-ground px-3 py-2 text-[13px] text-bad">{formError}</p> : null}
       <div className="flex gap-2 pt-1">
         <Button type="submit" loading={busy} className="flex-1 sm:flex-none">
           {submitLabel}

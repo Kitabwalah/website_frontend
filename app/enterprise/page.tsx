@@ -34,7 +34,7 @@ export default function EnterprisePage() {
             <a href="tel:+919431831461" className="flex items-center gap-2 text-ink hover:underline"><Icon name="phone" size={18} className="text-ink-3" /> +91 94318 31461</a>
           </div>
         </div>
-        <section className="rounded-lg border border-line bg-surface p-5 sm:p-6 lg:col-span-7">
+        <section className="rounded-sm border border-line bg-surface p-5 sm:p-6 lg:col-span-7">
           <h2 className="mb-4 text-[17px] font-bold text-ink">Send a bulk order inquiry</h2>
           <LeadForm
             type="enterprise"

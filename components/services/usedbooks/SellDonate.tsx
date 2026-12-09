@@ -28,7 +28,7 @@ export function SellDonate({ initialTab }: { initialTab: Tab }) {
   const [tab, setTab] = useState<Tab>(initialTab);
   return (
     <div>
-      <div className="mb-5 inline-flex rounded-md border border-line-strong bg-surface p-1" role="tablist" aria-label="Sell or donate">
+      <div className="mb-5 inline-flex rounded-sm border border-line-strong bg-surface p-1" role="tablist" aria-label="Sell or donate">
         {(
           [
             ["sell", "Sell your books"],
@@ -212,7 +212,7 @@ function ListBookForm() {
           <Chips name="condition" label="Condition" value={condition} onChange={setCondition} options={(Object.keys(CONDITION_LABELS) as BookCondition[]).map((c) => ({ value: c, label: CONDITION_LABELS[c], hint: CONDITION_HINTS[c] }))} />
           {errors.condition ? <p className="mt-1 text-[12px] text-bad">{errors.condition}</p> : null}
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div /* slop-ok[three-up]: form field or data grid, not a feature-card row */ className="grid gap-4 sm:grid-cols-3">
           <Input label="MRP (₹)" name="price" inputMode="decimal" error={errors.price} />
           <Input label="Your price (₹)" name="sellingPrice" inputMode="decimal" error={errors.sellingPrice} hint="What the buyer pays" />
           <Input label="Copies" name="stock" inputMode="numeric" error={errors.stock} />
@@ -411,7 +411,7 @@ function DonateForm() {
         }}
       >
         <Honeypot />
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div /* slop-ok[three-up]: form field or data grid, not a feature-card row */ className="grid gap-4 sm:grid-cols-3">
           <Input label="Number of books" name="booksCount" inputMode="numeric" error={errors.booksCount} />
           <div className="sm:col-span-2">
             <Input label="Name" name="name" maxLength={200} defaultValue={user?.name ?? ""} error={errors.name} />

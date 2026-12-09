@@ -39,13 +39,13 @@ export default async function StaticPage({ params }: { params: Promise<{ slug: s
   return (
     <Container className="py-6">
       <div className="grid gap-6 lg:grid-cols-12">
-        <article className="rounded-lg bg-surface p-5 sm:p-8 lg:col-span-9">
+        <article className="rounded-sm bg-surface p-5 sm:p-8 lg:col-span-9">
           <h1 className="text-2xl font-extrabold text-ink sm:text-[28px]">{p.title}</h1>
           {p.updatedAt ? <p className="mt-1 text-[13px] text-ink-3">Updated {formatDate(p.updatedAt)}</p> : null}
           <Prose html={p.html} className="mt-4" />
         </article>
         <nav className="lg:col-span-3" aria-label="Help pages">
-          <ul className="rounded-lg border border-line bg-surface py-1 text-[14px]">
+          <ul className="rounded-sm border border-line bg-surface py-1 text-[14px]">
             {RELATED.map(([href, label]) => (
               <li key={href}>
                 <Link href={href} aria-current={href === `/pages/${slug}` ? "page" : undefined} className="block px-4 py-2 text-ink-2 hover:bg-surface-2 aria-[current=page]:font-bold aria-[current=page]:text-ink">

@@ -33,7 +33,7 @@ export function Toaster() {
           key={t.id}
           onClick={() => drop(t.id)}
           className={cn(
-            "pointer-events-auto max-w-md rounded-md px-4 py-2.5 text-left text-sm font-semibold",
+            "pointer-events-auto max-w-md rounded-sm px-4 py-2.5 text-left text-sm font-semibold",
             t.kind === "error" ? "bg-bad text-surface" : t.kind === "ok" ? "bg-ink text-surface" : "bg-ink-2 text-surface",
           )}
         >

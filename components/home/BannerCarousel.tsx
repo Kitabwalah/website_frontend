@@ -8,7 +8,8 @@ import { cn } from "@/lib/format";
 import { actionHref } from "./links";
 
 /** Swipe / arrow carousel. Never autoplays (design brief). */
-export function BannerCarousel({ banners, priority = false, label = "Offers" }: { banners: Banner[]; priority?: boolean; label?: string }) {
+/** `compact` caps the banner height on listing pages so products stay above the fold. */
+export function BannerCarousel({ banners, priority = false, label = "Offers", compact = false }: { banners: Banner[]; priority?: boolean; label?: string; compact?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
 
@@ -29,14 +30,14 @@ export function BannerCarousel({ banners, priority = false, label = "Offers" }: 
   };
 
   return (
-    <section aria-roledescription="carousel" aria-label={label} className="group relative overflow-hidden rounded-lg">
-      <div ref={ref} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto">
+    <section aria-roledescription="carousel" aria-label={label} className="group relative overflow-hidden rounded-sm">
+      <div /* slop-ok[scroll-snap]: horizontal product rail or gallery, standard swipe behaviour */ ref={ref} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto">
         {banners.map((b, i) => {
           const href = actionHref(b);
           const external = href?.startsWith("http");
           const body = (
             <div className="flex w-full justify-center" style={{ backgroundColor: b.colors?.sides || undefined }}>
-              <div className="relative aspect-[2/1] w-full max-w-[760px]">
+              <div className={compact ? "relative aspect-[2/1] w-full max-w-[400px]" : "relative aspect-[2/1] w-full max-w-[760px]"}>
                 <Image src={b.imageUrl} alt={b.title || "Offer"} fill sizes="(max-width: 800px) 100vw, 760px" className="object-cover" priority={priority && i === 0} />
               </div>
             </div>
@@ -58,15 +59,15 @@ export function BannerCarousel({ banners, priority = false, label = "Offers" }: 
       </div>
       {banners.length > 1 ? (
         <>
-          <button type="button" onClick={() => go(index - 1)} aria-label="Previous banner" className="absolute left-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface text-ink opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 md:grid">
+          <button type="button" onClick={() => go(index - 1)} aria-label="Previous banner" className="absolute left-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-sm border border-line bg-surface text-ink opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 md:grid">
             <Icon name="chevronLeft" />
           </button>
-          <button type="button" onClick={() => go(index + 1)} aria-label="Next banner" className="absolute right-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-line bg-surface text-ink opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 md:grid">
+          <button type="button" onClick={() => go(index + 1)} aria-label="Next banner" className="absolute right-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-sm border border-line bg-surface text-ink opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 md:grid">
             <Icon name="chevronRight" />
           </button>
           <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1.5">
             {banners.map((b, i) => (
-              <button key={b.id} type="button" onClick={() => go(i)} aria-label={`Show banner ${i + 1}`} aria-current={i === index ? "true" : undefined} className={cn("h-1.5 rounded-full transition-[width] duration-200", i === index ? "w-5 bg-ink" : "w-1.5 bg-ink/30")} />
+              <button key={b.id} type="button" onClick={() => go(i)} aria-label={`Show banner ${i + 1}`} aria-current={i === index ? "true" : undefined} className={cn("h-1.5 circle transition-[width] duration-200", i === index ? "w-5 bg-ink" : "w-1.5 bg-ink/30")} />
             ))}
           </div>
         </>

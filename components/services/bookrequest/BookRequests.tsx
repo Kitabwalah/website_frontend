@@ -107,7 +107,7 @@ function RequestForm({ signedIn }: { signedIn: boolean }) {
           <Input label="Author or brand" name="author" maxLength={200} />
           <Input label="Publisher" name="publisher" maxLength={200} />
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div /* slop-ok[three-up]: form field or data grid, not a feature-card row */ className="grid gap-4 sm:grid-cols-3">
           <Input label="ISBN (optional)" name="isbn" maxLength={20} error={errors.isbn} />
           <Input label="Edition" name="edition" maxLength={100} placeholder="For example: 2024" />
           <Input label="Language" name="language" maxLength={50} />
@@ -123,7 +123,7 @@ function RequestForm({ signedIn }: { signedIn: boolean }) {
             { value: "any", label: "Either is fine" },
           ]}
         />
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div /* slop-ok[three-up]: form field or data grid, not a feature-card row */ className="grid gap-4 sm:grid-cols-3">
           <Input label="Quantity" name="quantity" inputMode="numeric" placeholder="1" error={errors.quantity} />
           <Input label="Budget per piece (₹)" name="budget" inputMode="decimal" placeholder="Optional" error={errors.budget} />
           <Input label="Delivery pincode" name="pincode" inputMode="numeric" maxLength={6} defaultValue={pin ?? ""} error={errors.pincode} />
@@ -194,7 +194,7 @@ function MyRequests({ activeId }: { activeId: number | null }) {
         <ul className="-mx-2">
           {q.data.items.map((r) => (
             <li key={r.id}>
-              <Link href={`/book-request?id=${r.id}`} className={cn("flex items-start gap-3 rounded-md px-2 py-2.5 hover:bg-surface-2", activeId === r.id && "bg-yellow-ground")}>
+              <Link href={`/book-request?id=${r.id}`} className={cn("flex items-start gap-3 rounded-sm px-2 py-2.5 hover:bg-surface-2", activeId === r.id && "bg-yellow-ground")}>
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-1 text-[14px] font-semibold text-ink">{r.title}</p>
                   <p className="text-[12px] text-ink-3">
@@ -260,7 +260,7 @@ function RequestDetail({ id }: { id: number }) {
         </div>
         <StatusPill label={r.statusLabel || r.status} tone={toneFor(r.status)} />
       </div>
-      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[13px] sm:grid-cols-3">
+      <dl /* slop-ok[three-up]: form field or data grid, not a feature-card row */ className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[13px] sm:grid-cols-3">
         {facts.filter(([, v]) => v !== null && v !== "").map(([k, v]) => (
           <div key={k}>
             <dt className="text-ink-3">{k}</dt>
@@ -271,7 +271,7 @@ function RequestDetail({ id }: { id: number }) {
       {r.notes ? <p className="mt-2 text-[13px] text-ink-2">Notes: {r.notes}</p> : null}
 
       {r.offer && r.status === "offered" ? (
-        <div className="mt-4 rounded-md border border-ink bg-yellow-ground p-3">
+        <div className="mt-4 rounded-sm border border-ink bg-yellow-ground p-3">
           <p className="text-[15px] font-bold text-ink">We found it for {rupees(r.offer.price)}</p>
           <p className="text-[13px] text-ink-2">
             {r.offer.etaDays ? `Delivery in about ${r.offer.etaDays} days. ` : ""}
@@ -299,7 +299,7 @@ function RequestDetail({ id }: { id: number }) {
         </div>
       ) : null}
       {r.product && r.status === "listed" ? (
-        <div className="mt-4 flex items-center gap-3 rounded-md border border-line p-3">
+        <div className="mt-4 flex items-center gap-3 rounded-sm border border-line p-3">
           {r.product.image ? (
             <div className="relative h-16 w-12 shrink-0 overflow-hidden rounded-xs bg-surface-2">
               <Image src={r.product.image} alt="" fill sizes="48px" className="object-contain" />
@@ -319,7 +319,7 @@ function RequestDetail({ id }: { id: number }) {
       <ul className="mt-2 space-y-2">
         {(r.messages ?? []).length === 0 ? <li className="text-[13px] text-ink-3">No messages yet. Our team will reply here.</li> : null}
         {(r.messages ?? []).map((m) => (
-          <li key={m.id} className={cn("max-w-[85%] rounded-md px-3 py-2 text-[14px]", m.sender === "user" ? "ml-auto bg-yellow-ground text-ink" : m.sender === "system" ? "mx-auto bg-surface-2 text-center text-[12px] text-ink-3" : "bg-surface-2 text-ink")}>
+          <li key={m.id} className={cn("max-w-[85%] rounded-sm px-3 py-2 text-[14px]", m.sender === "user" ? "ml-auto bg-yellow-ground text-ink" : m.sender === "system" ? "mx-auto bg-surface-2 text-center text-[12px] text-ink-3" : "bg-surface-2 text-ink")}>
             {m.sender === "admin" ? <span className="block text-[12px] font-bold text-ink-2">Kitabwalah</span> : null}
             <span className="whitespace-pre-line">{m.body}</span>
             <span className="mt-0.5 block text-[11px] text-ink-4">{timeAgo(m.createdAt)}</span>
@@ -342,7 +342,7 @@ function RequestDetail({ id }: { id: number }) {
           <label htmlFor="br-msg" className="sr-only">
             Message
           </label>
-          <input id="br-msg" value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} placeholder="Write a message" className="h-11 min-w-0 flex-1 rounded-md border border-line-strong bg-surface px-3 text-[15px] outline-none focus:border-ink-2" />
+          <input id="br-msg" value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} placeholder="Write a message" className="h-11 min-w-0 flex-1 rounded-sm border border-line-strong bg-surface px-3 text-[15px] outline-none focus:border-ink-2" />
           <Button type="submit" loading={busy === "send"} disabled={!text.trim()}>
             Send
           </Button>

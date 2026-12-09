@@ -33,7 +33,7 @@ export function ReviewItem({ r }: { r: Review }) {
         <span>{formatDate(r.createdAt)}</span>
       </p>
       {reply ? (
-        <div className="mt-2 rounded-md bg-surface-2 p-2.5 text-[13px] text-ink-2">
+        <div className="mt-2 rounded-sm bg-surface-2 p-2.5 text-[13px] text-ink-2">
           <span className="font-bold text-ink">Seller reply: </span>
           {reply}
         </div>

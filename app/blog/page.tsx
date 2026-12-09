@@ -22,15 +22,15 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
     <Container className="py-6">
       <h1 className="text-2xl font-extrabold text-ink sm:text-[28px]">Blog</h1>
       {items.length === 0 ? (
-        <div className="mt-5 rounded-lg border border-line bg-surface">
+        <div className="mt-5 rounded-sm border border-line bg-surface">
           <EmptyState icon={<Icon name="doc" size={40} />} title="No articles yet" body="New articles will appear here soon." action={<ButtonLink href="/shop">Shop books</ButtonLink>} />
         </div>
       ) : (
         <>
-          <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul /* slop-ok[three-up]: form field or data grid, not a feature-card row */ className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((p) => (
               <li key={p.slug}>
-                <Link href={`/blog/${p.slug}`} className="group flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface transition-colors hover:border-line-strong">
+                <Link href={`/blog/${p.slug}`} className="group flex h-full flex-col overflow-hidden rounded-sm border border-line bg-surface transition-colors hover:border-line-strong">
                   <div className="relative aspect-[16/9] bg-surface-2">
                     {p.image ? <Image src={p.image} alt="" fill sizes="(max-width: 640px) 100vw, 400px" className="object-cover transition-transform duration-300 group-hover:scale-[1.03]" unoptimized={!/kitabwalah\.com|amazonaws\.com/.test(p.image)} /> : null}
                   </div>

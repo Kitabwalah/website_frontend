@@ -35,7 +35,7 @@ export function UsedBookCard({ b, priority }: { b: Card; priority?: boolean }) {
   const inStock = b.inStock !== false && b.stockQuantity > 0;
   const low = stockLabel(b.stockQuantity);
   return (
-    <article className="group flex h-full flex-col rounded-lg border border-line bg-surface p-2.5 transition-colors hover:border-line-strong">
+    <article className="group flex h-full flex-col rounded-sm border border-line bg-surface p-2.5 transition-colors hover:border-line-strong">
       <Link href={usedHref(b.slug)} prefetch={false} className="relative block aspect-[3/4] overflow-hidden rounded-sm bg-surface-2">
         {src ? (
           <Image src={src} alt={title} fill sizes="(max-width: 640px) 45vw, 200px" className="object-contain p-1.5 transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-[1.03]" priority={priority} />

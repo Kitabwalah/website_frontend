@@ -6,7 +6,7 @@ type Variant = "primary" | "secondary" | "ghost" | "dark" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 font-semibold rounded-md transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out)] active:translate-y-px disabled:opacity-50 disabled:pointer-events-none select-none whitespace-nowrap";
+  "inline-flex items-center justify-center gap-2 font-semibold rounded-sm transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out)] active:translate-y-px disabled:opacity-50 disabled:pointer-events-none select-none whitespace-nowrap";
 
 const variants: Record<Variant, string> = {
   primary: "bg-brand text-brand-ink hover:bg-brand-dark",
@@ -36,7 +36,7 @@ export function Button({
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: Size; loading?: boolean }) {
   return (
     <button className={buttonClass(variant, size, className)} disabled={loading || rest.disabled} aria-busy={loading || undefined} {...rest}>
-      {loading ? <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent" aria-hidden /> : null}
+      {loading ? <span className="inline-block h-4 w-4 animate-spin circle border-2 border-current border-r-transparent" aria-hidden /> : null}
       {children}
     </button>
   );

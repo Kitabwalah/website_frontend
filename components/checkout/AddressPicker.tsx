@@ -110,10 +110,10 @@ export function AddressChooser({ open, onClose, addresses, selectedId, startWith
               key={a.id}
               type="button"
               onClick={() => choose(a)}
-              className={cn("flex w-full items-start gap-3 rounded-md border px-3 py-3 text-left hover:border-ink-3", selectedId === a.id ? "border-ink" : "border-line")}
+              className={cn("flex w-full items-start gap-3 rounded-sm border px-3 py-3 text-left hover:border-ink-3", selectedId === a.id ? "border-ink" : "border-line")}
             >
-              <span className={cn("mt-1 grid h-4 w-4 shrink-0 place-items-center rounded-full border-2", selectedId === a.id ? "border-ink" : "border-line-strong")} aria-hidden>
-                {selectedId === a.id ? <span className="h-2 w-2 rounded-full bg-ink" /> : null}
+              <span className={cn("mt-1 grid h-4 w-4 shrink-0 place-items-center circle border-2", selectedId === a.id ? "border-ink" : "border-line-strong")} aria-hidden>
+                {selectedId === a.id ? <span className="h-2 w-2 circle bg-ink" /> : null}
               </span>
               <span className="min-w-0">
                 <span className="flex flex-wrap items-center gap-2 text-[14px] font-bold text-ink">
@@ -125,7 +125,7 @@ export function AddressChooser({ open, onClose, addresses, selectedId, startWith
               </span>
             </button>
           ))}
-          <button type="button" onClick={() => setAdding(true)} className="flex w-full items-center gap-2 rounded-md border border-dashed border-line-strong px-3 py-3 text-[14px] font-semibold text-ink-2 hover:border-ink-3">
+          <button type="button" onClick={() => setAdding(true)} className="flex w-full items-center gap-2 rounded-sm border border-dashed border-line-strong px-3 py-3 text-[14px] font-semibold text-ink-2 hover:border-ink-3">
             <Icon name="plus" size={18} /> Add a new address
           </button>
         </div>

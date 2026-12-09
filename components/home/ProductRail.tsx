@@ -8,7 +8,7 @@ import { RailScroller } from "./Rail";
 export function ProductRail({ title, items, href, seeAllLabel = "See all" }: { title: string; items: P[]; href?: string; seeAllLabel?: string }) {
   if (!items.length) return null;
   return (
-    <section className="rounded-lg bg-surface p-3 sm:p-4" aria-label={title}>
+    <section className="rounded-sm bg-surface p-3 sm:p-4" aria-label={title}>
       <div className="mb-3 flex items-end justify-between gap-4">
         <h2 className="text-[17px] font-extrabold leading-tight text-ink sm:text-xl">{title}</h2>
         {href ? (

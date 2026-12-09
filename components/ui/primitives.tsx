@@ -7,7 +7,7 @@ export function Container({ className, ...rest }: HTMLAttributes<HTMLDivElement>
 
 /** White-ish card on the grey page, the app's surface pattern. No shadow. */
 export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-lg bg-surface", className)} {...rest} />;
+  return <div className={cn("rounded-sm bg-surface", className)} {...rest} />;
 }
 
 export function SectionHeading({ title, action, className }: { title: string; action?: ReactNode; className?: string }) {
@@ -31,7 +31,7 @@ export function Input({ className, label, error, hint, id, ...rest }: InputHTMLA
       <input
         id={inputId}
         className={cn(
-          "h-11 w-full rounded-md border bg-surface px-3 text-[15px] text-ink placeholder:text-ink-4 outline-none transition-colors focus:border-ink-2",
+          "h-11 w-full rounded-sm border bg-surface px-3 text-[15px] text-ink placeholder:text-ink-4 outline-none transition-colors focus:border-ink-2",
           error ? "border-bad" : "border-line-strong",
           className,
         )}

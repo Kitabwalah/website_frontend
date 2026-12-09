@@ -57,7 +57,7 @@ export function SameDay() {
 
   if (!pincode) {
     return (
-      <div className="rounded-lg border border-line bg-surface p-5">
+      <div className="rounded-sm border border-line bg-surface p-5">
         <h2 className="text-[16px] font-extrabold text-ink">Enter your pincode</h2>
         <p className="mt-1 text-[13px] text-ink-3">Same-day delivery depends on where you are. Tell us your pincode to see what can reach you today.</p>
         <form
@@ -67,7 +67,7 @@ export function SameDay() {
             if (/^\d{6}$/.test(draft)) setLoc({ pincode: draft, label: draft });
           }}
         >
-          <input value={draft} onChange={(e) => setDraft(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" placeholder="6-digit pincode" aria-label="Pincode" className="h-10 flex-1 rounded-md border border-line-strong bg-surface px-3 text-[14px] outline-none focus:border-ink-2" />
+          <input value={draft} onChange={(e) => setDraft(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" placeholder="6-digit pincode" aria-label="Pincode" className="h-10 flex-1 rounded-sm border border-line-strong bg-surface px-3 text-[14px] outline-none focus:border-ink-2" />
           <Button type="submit" disabled={draft.length !== 6}>Check</Button>
         </form>
         <button type="button" onClick={openPicker} className="mt-2 text-[13px] font-semibold text-ink-2 underline">Choose a saved address</button>
@@ -80,7 +80,7 @@ export function SameDay() {
 
   if (!available) {
     return (
-      <div className="rounded-lg border border-line bg-surface">
+      <div className="rounded-sm border border-line bg-surface">
         <EmptyState
           icon={<Icon name="bolt" size={36} />}
           title={`Same-day delivery is not available at ${pincode}`}
@@ -95,7 +95,7 @@ export function SameDay() {
   const categories = cats.data ?? [];
   return (
     <div className="space-y-3">
-      <div className="flex flex-col gap-1 rounded-lg border border-ok/30 bg-ok-ground p-3 text-[13px] text-ok sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-1 rounded-sm border border-ok/30 bg-ok-ground p-3 text-[13px] text-ok sm:flex-row sm:items-center sm:justify-between">
         <span className="flex items-center gap-2 font-bold">
           <Icon name="bolt" size={18} />
           {cleanDashes(d.message)}
@@ -117,7 +117,7 @@ export function SameDay() {
             type="button"
             aria-selected={tab === c.slug}
             onClick={() => setTab(c.slug)}
-            className={cn("h-9 shrink-0 rounded-md border px-3 text-[13px] font-semibold", tab === c.slug ? "border-ink bg-ink text-surface" : "border-line-strong bg-surface text-ink-2 hover:border-ink-3")}
+            className={cn("h-9 shrink-0 rounded-sm border px-3 text-[13px] font-semibold", tab === c.slug ? "border-ink bg-ink text-surface" : "border-line-strong bg-surface text-ink-2 hover:border-ink-3")}
           >
             {decodeEntities(c.name)} <span className="opacity-70">({c.count})</span>
           </button>
@@ -153,7 +153,7 @@ function CategoryGroup({ pincode, cat, onAll }: { pincode: string; cat: { slug: 
   const items = q.data?.items ?? [];
   if (!q.isLoading && !items.length) return null;
   return (
-    <section className="rounded-lg bg-surface p-3 sm:p-4" aria-label={decodeEntities(cat.name)}>
+    <section className="rounded-sm bg-surface p-3 sm:p-4" aria-label={decodeEntities(cat.name)}>
       <div className="mb-3 flex items-end justify-between">
         <h2 className="text-[17px] font-extrabold text-ink">{decodeEntities(cat.name)}</h2>
         {cat.count > items.length ? (

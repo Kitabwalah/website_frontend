@@ -44,7 +44,7 @@ export function Orders() {
             type="button"
             onClick={() => setStatus(f.value)}
             aria-pressed={status === f.value}
-            className={cn("h-9 shrink-0 rounded-md border px-3 text-[13px] font-semibold", status === f.value ? "border-ink bg-ink text-surface" : "border-line-strong bg-surface text-ink-2 hover:border-ink-3")}
+            className={cn("h-9 shrink-0 rounded-sm border px-3 text-[13px] font-semibold", status === f.value ? "border-ink bg-ink text-surface" : "border-line-strong bg-surface text-ink-2 hover:border-ink-3")}
           >
             {f.label}
           </button>
@@ -54,14 +54,14 @@ export function Orders() {
       {q.isLoading ? (
         <ListSkeleton rows={4} />
       ) : orders.length === 0 && !q.error ? (
-        <div className="rounded-lg bg-surface">
+        <div className="rounded-sm bg-surface">
           <EmptyState icon={<Icon name="box" size={44} />} title={status ? "No orders with this status" : "No orders yet"} body={status ? undefined : "Orders you place on the website or the app show up here."} action={status ? undefined : <ButtonLink href="/shop">Shop books</ButtonLink>} />
         </div>
       ) : (
         <ul className="space-y-2">
           {orders.map((o) => (
             <li key={`${o.source ?? "k"}-${o.id}`}>
-              <Link href={`/account/orders/${o.id}${o.source === "usedbooks" ? "?source=usedbooks" : ""}`} className="block rounded-lg border border-transparent bg-surface p-4 hover:border-line-strong">
+              <Link href={`/account/orders/${o.id}${o.source === "usedbooks" ? "?source=usedbooks" : ""}`} className="block rounded-sm border border-transparent bg-surface p-4 hover:border-line-strong">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="text-[14px] font-bold">{o.orderNumber}</p>

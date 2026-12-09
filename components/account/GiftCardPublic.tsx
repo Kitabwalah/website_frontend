@@ -12,7 +12,7 @@ export function RedeemGiftCardPanel() {
   const token = useAuth((s) => s.token);
   const openLogin = useAuth((s) => s.openLogin);
   return (
-    <section className="h-fit rounded-lg bg-surface p-5">
+    <section className="h-fit rounded-sm bg-surface p-5">
       <h2 className="text-[16px] font-extrabold">Got a gift card?</h2>
       <p className="mt-1 text-[13px] text-ink-3">Redeem the code to add the balance to your wallet.</p>
       <div className="mt-3">

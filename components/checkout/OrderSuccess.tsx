@@ -34,14 +34,14 @@ export function OrderSuccess({ id }: { id: string }) {
   if (!hydrated || (token && q.isLoading)) {
     return (
       <Container className="py-8">
-        <Skeleton className="mx-auto h-80 max-w-2xl rounded-lg" />
+        <Skeleton className="mx-auto h-80 max-w-2xl rounded-sm" />
       </Container>
     );
   }
   if (!token) {
     return (
       <Container className="py-8">
-        <div className="mx-auto max-w-lg rounded-lg bg-surface">
+        <div className="mx-auto max-w-lg rounded-sm bg-surface">
           <EmptyState title="Log in to see this order" action={<Button onClick={() => openLogin()}>Log in</Button>} />
         </div>
       </Container>
@@ -50,7 +50,7 @@ export function OrderSuccess({ id }: { id: string }) {
   if (q.error || !o) {
     return (
       <Container className="py-8">
-        <div className="mx-auto max-w-lg rounded-lg bg-surface">
+        <div className="mx-auto max-w-lg rounded-sm bg-surface">
           <EmptyState title="We could not load this order" body={q.error ? errorMessage(q.error) : undefined} action={<ButtonLink href="/account/orders">See your orders</ButtonLink>} />
         </div>
       </Container>
@@ -75,13 +75,13 @@ export function OrderSuccess({ id }: { id: string }) {
   return (
     <Container className="py-6">
       <div className="mx-auto max-w-2xl space-y-3">
-        <section className="rounded-lg bg-surface p-6 text-center">
+        <section className="rounded-sm bg-surface p-6 text-center">
           {unpaidOnline ? (
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-warn-ground text-warn">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-sm bg-warn-ground text-warn">
               <Icon name="clock" size={30} />
             </span>
           ) : (
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-ok text-surface">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-sm bg-ok text-surface">
               <Icon name="check" size={30} strokeWidth={2.5} />
             </span>
           )}
@@ -116,16 +116,16 @@ export function OrderSuccess({ id }: { id: string }) {
           </div>
         </section>
 
-        <section className="rounded-lg bg-surface p-4">
+        <section className="rounded-sm bg-surface p-4">
           <h2 className="text-[15px] font-extrabold">{orderHeadline(o)}</h2>
           <OrderLines items={o.items} />
         </section>
         <div className="grid gap-3 sm:grid-cols-2">
-          <section className="rounded-lg bg-surface p-4">
+          <section className="rounded-sm bg-surface p-4">
             <h2 className="mb-2 text-[15px] font-extrabold">Delivery address</h2>
             <AddressBlock a={o.shippingAddress} />
           </section>
-          <section className="rounded-lg bg-surface p-4">
+          <section className="rounded-sm bg-surface p-4">
             <h2 className="mb-2 text-[15px] font-extrabold">Payment summary</h2>
             <OrderTotals o={o} />
           </section>

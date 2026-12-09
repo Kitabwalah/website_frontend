@@ -67,7 +67,7 @@ export default async function Home() {
         <ProductRail title="Featured" items={feeds?.featured.items ?? []} href="/shop" />
         <ExamGrid exams={home?.exams ?? []} />
         <ChipLinks title="Popular categories" links={[...pinnedCats.map((c) => ({ href: `/product-category/${c.slug}`, label: c.name })), ...subcats]} />
-        {!home ? <p className="rounded-lg bg-surface p-6 text-center text-ink-3">The shop could not load right now. Please refresh in a moment.</p> : null}
+        {!home ? <p className="rounded-sm bg-surface p-6 text-center text-ink-3">The shop could not load right now. Please refresh in a moment.</p> : null}
       </Container>
     </>
   );

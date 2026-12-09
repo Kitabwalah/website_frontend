@@ -34,7 +34,7 @@ export function BuyNowButton({ product, className }: { product: Snap; className?
           setBusy(false);
         }
       }}
-      className={cn("inline-flex h-11 items-center justify-center gap-2 rounded-md bg-brand px-6 text-[15px] font-bold text-brand-ink transition-[background-color,transform] hover:bg-brand-dark active:translate-y-px disabled:opacity-60", className)}
+      className={cn("inline-flex h-11 items-center justify-center gap-2 rounded-sm bg-brand px-6 text-[15px] font-bold text-brand-ink transition-[background-color,transform] hover:bg-brand-dark active:translate-y-px disabled:opacity-60", className)}
     >
       <Icon name="bolt" size={18} />
       Buy now

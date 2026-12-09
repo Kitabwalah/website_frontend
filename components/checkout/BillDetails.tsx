@@ -43,9 +43,9 @@ export function BillDetails({
   const partial = quote?.payment?.partialCod;
 
   return (
-    <section className={cn("rounded-lg bg-surface p-4", loading && "opacity-70 transition-opacity")} aria-busy={loading || undefined}>
+    <section className={cn("rounded-sm bg-surface p-4", loading && "opacity-70 transition-opacity")} aria-busy={loading || undefined}>
       <h2 className="mb-1 text-[15px] font-extrabold">Bill details</h2>
-      {error ? <p className="my-2 rounded-md bg-bad-ground px-3 py-2 text-[13px] text-bad">{error}</p> : null}
+      {error ? <p className="my-2 rounded-sm bg-bad-ground px-3 py-2 text-[13px] text-bad">{error}</p> : null}
       <Row label="Item total" value={s ? rupees(s.itemsSubtotal) : cartSubtotal != null ? rupees(cartSubtotal) : "..."} />
       <Row
         label="Delivery fee"
@@ -61,7 +61,7 @@ export function BillDetails({
       </div>
       {showPayable && s && walletApplied > 0 ? <Row label="Paid from wallet" value={`-${rupees(walletApplied)}`} tone="ok" /> : null}
       {showPayable && s && partial ? (
-        <div className="mt-2 rounded-md bg-surface-2 px-3 py-2 text-[13px]">
+        <div className="mt-2 rounded-sm bg-surface-2 px-3 py-2 text-[13px]">
           <Row label="Pay now online (advance)" value={rupees(partial.advance)} />
           <Row label="Pay on delivery" value={rupees(partial.dueOnDelivery)} />
         </div>

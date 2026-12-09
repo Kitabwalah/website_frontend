@@ -62,10 +62,10 @@ export function ListingShell({
       <Breadcrumbs crumbs={crumbs} className="mb-3" />
       <div className="flex gap-4">
         <aside className="hidden w-[248px] shrink-0 lg:block" aria-label="Filters">
-          <div className="sticky top-[124px] max-h-[calc(100dvh-140px)] overflow-y-auto rounded-lg border border-line bg-surface p-4">{filters}</div>
+          <div className="sticky top-[124px] max-h-[calc(100dvh-140px)] overflow-y-auto rounded-sm border border-line bg-surface p-4">{filters}</div>
         </aside>
         <section className="min-w-0 flex-1">
-          <div className="rounded-lg border border-line bg-surface px-3 pt-3 sm:px-4">
+          <div className="rounded-sm border border-line bg-surface px-3 pt-3 sm:px-4">
             <h1 className="text-[18px] font-extrabold leading-tight text-ink sm:text-[22px]">{title}</h1>
             <p className="mt-1 text-[13px] text-ink-3">
               {data === null ? "Could not load products right now." : total ? `Showing ${from.toLocaleString("en-IN")} to ${to.toLocaleString("en-IN")} of ${total.toLocaleString("en-IN")} products` : "No products match."}
@@ -96,7 +96,7 @@ export function ListingShell({
                 <JsonLd data={itemListLd(items, from - 1)} />
               </>
             ) : (
-              <div className="rounded-lg border border-line bg-surface">
+              <div className="rounded-sm border border-line bg-surface">
                 <EmptyState
                   icon={<Icon name="search" size={36} />}
                   title={emptyTitle && data !== null && !hasFilters(sp) ? emptyTitle : data === null ? "Products did not load" : hasFilters(sp) ? "No products match these filters" : "Nothing here yet"}

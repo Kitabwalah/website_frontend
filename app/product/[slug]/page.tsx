@@ -120,7 +120,7 @@ export default async function ProductPage({ params }: { params: Params }) {
       <Container className="pb-24 pt-3 md:pb-8">
         <Breadcrumbs crumbs={crumbs} className="mb-3" />
 
-        <div className="grid gap-4 rounded-lg bg-surface p-3 sm:p-4 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-8 lg:p-6">
+        <div className="grid gap-4 rounded-sm bg-surface p-3 sm:p-4 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-8 lg:p-6">
           <div className="md:sticky md:top-[124px] md:self-start">
             <Gallery images={images} title={title} badge={used ? "Used" : null} />
           </div>
@@ -193,7 +193,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
             <div className="mt-4 grid gap-3 lg:grid-cols-2">
               <PincodeCheck productId={p.id} />
-              <div className="rounded-lg border border-line p-3 text-[13px]">
+              <div className="rounded-sm border border-line p-3 text-[13px]">
                 <div className="flex items-center gap-2 font-bold text-ink">
                   <Icon name="store" size={18} />
                   Sold by
@@ -219,7 +219,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
             <section className="mt-6" aria-labelledby="specs">
               <h2 id="specs" className="mb-2 text-[17px] font-extrabold text-ink">Product details</h2>
-              <div className="overflow-hidden rounded-lg border border-line">
+              <div className="overflow-hidden rounded-sm border border-line">
                 <Specs p={p} />
               </div>
             </section>
@@ -233,7 +233,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           </div>
         </div>
 
-        <section id="reviews" className="mt-3 scroll-mt-32 rounded-lg bg-surface p-3 sm:p-4 lg:p-6" aria-labelledby="reviews-h">
+        <section id="reviews" className="mt-3 scroll-mt-32 rounded-sm bg-surface p-3 sm:p-4 lg:p-6" aria-labelledby="reviews-h">
           <h2 id="reviews-h" className="text-[17px] font-extrabold text-ink sm:text-xl">Ratings and reviews</h2>
           <div className="mt-3 grid gap-6 md:grid-cols-[280px_minmax(0,1fr)]">
             <div>
@@ -254,7 +254,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                       return (
                         <li key={s} className="flex items-center gap-2 text-[12px] text-ink-3">
                           <span className="w-6 tabular-nums">{s}★</span>
-                          <span className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2">
+                          <span className="h-2 flex-1 overflow-hidden circle bg-surface-2">
                             <span className={s >= 3 ? "block h-full bg-ok" : s === 2 ? "block h-full bg-warn" : "block h-full bg-bad"} style={{ width: `${pct}%` }} />
                           </span>
                           <span className="w-8 text-right tabular-nums">{n}</span>

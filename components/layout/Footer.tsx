@@ -38,14 +38,14 @@ export function Footer({ categories }: { categories: Category[] }) {
       <Container className="grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <Link href="/" className="flex items-center gap-2 text-surface">
-            <Image src="/brand/kicon.png" alt="" width={34} height={34} className="rounded-md" />
-            <span className="text-lg font-extrabold">Kitabwalah</span>
+            <Image src="/brand/kicon.png" alt="" width={34} height={34} className="rounded-sm" />
+            <span className="font-display text-[20px] font-bold leading-none"><span className="text-surface">kitab</span><span className="text-brand">walah</span></span>
           </Link>
           <p className="mt-3 max-w-xs leading-relaxed">New and used books, stationery and printing, delivered from shops in Bihar.</p>
           <div className="mt-5">
             <NewsletterForm />
           </div>
-          <a href={PLAY_STORE_URL} target="_blank" rel="noopener" className="mt-5 inline-flex items-center gap-2 rounded-md border border-surface/25 px-3 py-2 font-semibold text-surface hover:border-surface/60">
+          <a href={PLAY_STORE_URL} target="_blank" rel="noopener" className="mt-5 inline-flex items-center gap-2 rounded-sm border border-surface/25 px-3 py-2 font-semibold text-surface hover:border-surface/60">
             Get the Android app
           </a>
         </div>

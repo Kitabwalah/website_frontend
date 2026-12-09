@@ -6,26 +6,30 @@
  * Use these semantic tokens only; never raw Tailwind palette classes.
  */
 @theme {
-  --font-sans: var(--font-open-sans), system-ui, sans-serif;
+  --font-sans: var(--font-hind), "Hind", Arial, sans-serif;
+  --font-display: var(--font-gs), "General Sans", Arial, sans-serif;
 
   /* Grounds */
-  --color-page: #f4f6fb;        /* app pageGrey */
-  --color-surface: #fffefa;     /* cards, inputs: warm off-white, never #fff */
-  --color-surface-2: #f9f8f3;   /* banner sides, quiet panels */
-  --color-yellow-ground: #fff6d1; /* header band, highlight rows */
+  --color-page: #f3f1eb;        /* warm paper ground */
+  --color-surface: #fbfaf6;     /* cards, inputs: warm off-white, never #fff */
+  --color-surface-2: #eeebe2;   /* image plates, quiet panels */
+  --color-yellow-ground: #fff3c2; /* highlight rows */
+  --color-header: #16181d;      /* dark header band (brief v2) */
+  --color-header-2: #23262d;    /* category strip under the header */
 
   /* Ink */
-  --color-ink: #1a1a1a;
+  --color-ink: #16181d;
   --color-ink-2: #243f5e;       /* secondary text (app secondaryText) */
-  --color-ink-3: #5d6b7c;       /* meta, captions */
-  --color-ink-4: #8a94a3;       /* placeholders, disabled */
+  --color-ink-3: #5f6168;       /* meta, captions */
+  --color-ink-4: #6e6c65;       /* placeholders, struck MRP: 4.5:1 on surface */
 
   /* Lines */
-  --color-line: #e2e8f0;
-  --color-line-strong: #cbd5e1;
+  --color-line: #e2ded4;
+  --color-line-strong: #cdc7b8;
 
   /* Brand + action */
-  --color-brand: #fed11c;       /* the one action colour: primary buttons, Add */
+  /* slop-ok[neon-hex]: the brand yellow from the Kitabwalah logo, used as the one action colour */
+  --color-brand: #fed11c;       /* the one action colour: primary buttons, cart */
   --color-brand-dark: #eab308;
   --color-brand-ink: #1a1a1a;   /* text on yellow is always dark */
 
@@ -38,11 +42,9 @@
   --color-warn-ground: #fff4e0;
   --color-star: #d99a00;
 
-  /* Radius: e-commerce density, kept tight (see brief) */
-  --radius-xs: 2px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  /* Radius: near-square house style (brief v2). rounded-sm is the maximum. */
+  --radius-xs: 1px;
+  --radius-sm: 2px;
 
   /* Motion */
   --ease-out: cubic-bezier(.22, 1, .36, 1);
@@ -64,16 +66,25 @@ body {
   background: var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* Headings, prices and UI labels use the display face. */
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
 }
 
 :focus-visible {
   outline: 2px solid var(--color-ink-2);
   outline-offset: 2px;
 }
+
+/* slop-ok[rounded]: radios, spinners, toggles, progress bars and status dots are circles by function, not decoration */
+.circle { border-radius: 9999px; }
 
 /* Skeleton: breathing opacity, no shimmer gradient. */
 @keyframes kw-breathe {
@@ -83,6 +94,7 @@ body {
 .skeleton {
   background: var(--color-line);
   border-radius: var(--radius-sm);
+  /* slop-ok[infinite-loop]: skeleton loader, allowed to loop */
   animation: kw-breathe 1.4s var(--ease-move) infinite;
 }
 

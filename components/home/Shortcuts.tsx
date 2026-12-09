@@ -11,13 +11,14 @@ const LINKS: { href: string; label: string; sub: string; icon: IconName }[] = [
 /** Links to the app's own services, the way the app home shows them. */
 export function Shortcuts() {
   return (
-    <nav aria-label="Services" className="grid grid-cols-2 gap-2 md:grid-cols-4">
+    // One ruled strip divided by hairlines, not a row of icon cards.
+    <nav aria-label="Services" className="grid grid-cols-2 divide-line border-y border-line bg-surface md:grid-cols-4 md:divide-x [&>a:nth-child(-n+2)]:border-b [&>a:nth-child(-n+2)]:border-line md:[&>a:nth-child(-n+2)]:border-b-0 [&>a:nth-child(odd)]:border-r [&>a:nth-child(odd)]:border-line md:[&>a]:border-r-0">
       {LINKS.map((l) => (
-        <Link key={l.href} href={l.href} className="flex items-center gap-3 rounded-lg border border-line bg-surface px-3 py-3 transition-colors hover:border-line-strong">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-yellow-ground text-ink"><Icon name={l.icon} size={22} /></span>
+        <Link key={l.href} href={l.href} className="group flex items-start gap-2.5 px-4 py-3.5">
+          <Icon name={l.icon} size={20} className="mt-0.5 shrink-0 text-ink-3" />
           <span className="min-w-0">
-            <span className="block text-[14px] font-bold leading-tight text-ink">{l.label}</span>
-            <span className="mt-0.5 hidden truncate text-[12px] text-ink-3 sm:block">{l.sub}</span>
+            <span className="font-display block text-[14px] font-semibold leading-tight text-ink underline-offset-4 group-hover:underline">{l.label}</span>
+            <span className="mt-0.5 hidden truncate text-[13px] text-ink-3 sm:block">{l.sub}</span>
           </span>
         </Link>
       ))}

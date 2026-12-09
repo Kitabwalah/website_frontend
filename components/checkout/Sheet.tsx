@@ -19,10 +19,10 @@ export function Sheet({ open, onClose, title, children, wide = false }: { open: 
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-center bg-ink/50 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label={title} className={cn("relative flex max-h-[92dvh] w-full flex-col rounded-t-lg bg-surface sm:rounded-lg", wide ? "sm:max-w-[640px]" : "sm:max-w-[460px]")}>
+      <div role="dialog" aria-modal="true" aria-label={title} className={cn("relative flex max-h-[92dvh] w-full flex-col rounded-t-sm bg-surface sm:rounded-sm", wide ? "sm:max-w-[640px]" : "sm:max-w-[460px]")}>
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
           <h2 className="text-[17px] font-extrabold">{title}</h2>
-          <button onClick={onClose} className="grid h-9 w-9 place-items-center rounded-md text-ink-3 hover:bg-surface-2" aria-label="Close">
+          <button onClick={onClose} className="grid h-9 w-9 place-items-center rounded-sm text-ink-3 hover:bg-surface-2" aria-label="Close">
             <Icon name="close" />
           </button>
         </div>

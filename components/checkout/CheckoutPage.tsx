@@ -41,14 +41,14 @@ export function CheckoutPage() {
     return (
       <Container className="py-6">
         <Skeleton className="h-8 w-48" />
-        <Skeleton className="mt-4 h-72 rounded-lg" />
+        <Skeleton className="mt-4 h-72 rounded-sm" />
       </Container>
     );
   }
   if (!token) {
     return (
       <Container className="py-6">
-        <div className="mx-auto max-w-lg rounded-lg bg-surface">
+        <div className="mx-auto max-w-lg rounded-sm bg-surface">
           <EmptyState
             icon={<Icon name="user" size={44} />}
             title="Log in to check out"
@@ -206,8 +206,8 @@ function Checkout() {
   if (failure) {
     return (
       <Container className="py-6">
-        <div className="mx-auto max-w-lg rounded-lg bg-surface p-6 text-center">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-warn-ground text-warn">
+        <div className="mx-auto max-w-lg rounded-sm bg-surface p-6 text-center">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-sm bg-warn-ground text-warn">
             <Icon name="info" size={26} />
           </span>
           <h1 className="mt-3 text-xl font-extrabold">Payment not completed</h1>
@@ -232,9 +232,9 @@ function Checkout() {
     return (
       <Container className="py-6">
         {cartLoading || !cartTried ? (
-          <Skeleton className="h-72 rounded-lg" />
+          <Skeleton className="h-72 rounded-sm" />
         ) : (
-          <div className="mx-auto max-w-lg rounded-lg bg-surface">
+          <div className="mx-auto max-w-lg rounded-sm bg-surface">
             <EmptyState
               title="We could not load your cart"
               body="Check your connection and try again."
@@ -252,7 +252,7 @@ function Checkout() {
   if (server.items.length === 0) {
     return (
       <Container className="py-6">
-        <div className="rounded-lg bg-surface">
+        <div className="rounded-sm bg-surface">
           <EmptyState title="Your cart is empty" body="Add something to your cart to check out." action={<ButtonLink href="/shop">Shop books</ButtonLink>} />
         </div>
       </Container>
@@ -333,10 +333,10 @@ function Checkout() {
                     aria-disabled={!!r.disabled}
                     disabled={!!r.disabled}
                     onClick={() => choosePay(r.key)}
-                    className={cn("flex w-full items-start gap-3 rounded-md border px-3 py-3 text-left", on ? "border-ink" : "border-line hover:border-ink-3", r.disabled && "cursor-not-allowed bg-surface-2 opacity-70 hover:border-line")}
+                    className={cn("flex w-full items-start gap-3 rounded-sm border px-3 py-3 text-left", on ? "border-ink" : "border-line hover:border-ink-3", r.disabled && "cursor-not-allowed bg-surface-2 opacity-70 hover:border-line")}
                   >
-                    <span className={cn("mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full border-2", on ? "border-ink" : "border-line-strong")} aria-hidden>
-                      {on ? <span className="h-2 w-2 rounded-full bg-ink" /> : null}
+                    <span className={cn("mt-0.5 grid h-4 w-4 shrink-0 place-items-center circle border-2", on ? "border-ink" : "border-line-strong")} aria-hidden>
+                      {on ? <span className="h-2 w-2 circle bg-ink" /> : null}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-[14px] font-bold text-ink">{r.title}</span>
@@ -347,7 +347,7 @@ function Checkout() {
               })}
             </div>
             {walletShort ? (
-              <p className="mt-2 rounded-md bg-warn-ground px-3 py-2 text-[13px] text-warn">
+              <p className="mt-2 rounded-sm bg-warn-ground px-3 py-2 text-[13px] text-warn">
                 {q?.payment.message ?? "Your wallet balance does not cover this order."}{" "}
                 <Link href="/account/wallet" className="font-semibold underline">
                   Add money
@@ -377,13 +377,13 @@ function Checkout() {
               })}
             </ul>
             {q?.summary.unavailableVendors.map((v) => (
-              <p key={v.vendorId} className="mt-2 rounded-md bg-warn-ground px-3 py-2 text-[13px] text-warn">
+              <p key={v.vendorId} className="mt-2 rounded-sm bg-warn-ground px-3 py-2 text-[13px] text-warn">
                 {v.message}
               </p>
             ))}
             <label className="mt-3 block">
               <span className="mb-1 block text-[13px] font-semibold text-ink-2">Note for the shop (optional)</span>
-              <textarea value={note} onChange={(e) => setNote(e.target.value.slice(0, 1000))} rows={2} className="w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-[14px] outline-none focus:border-ink-2" />
+              <textarea value={note} onChange={(e) => setNote(e.target.value.slice(0, 1000))} rows={2} className="w-full rounded-sm border border-line-strong bg-surface px-3 py-2 text-[14px] outline-none focus:border-ink-2" />
             </label>
             {!user?.phone ? (
               <label className="mt-3 block">
@@ -393,7 +393,7 @@ function Checkout() {
                   maxLength={10}
                   value={contactPhone}
                   onChange={(e) => setContactPhone(e.target.value.replace(/\D/g, ""))}
-                  className="h-11 w-full rounded-md border border-line-strong bg-surface px-3 text-[15px] outline-none focus:border-ink-2"
+                  className="h-11 w-full rounded-sm border border-line-strong bg-surface px-3 text-[15px] outline-none focus:border-ink-2"
                 />
               </label>
             ) : null}
@@ -403,7 +403,7 @@ function Checkout() {
         <aside className="space-y-3 lg:sticky lg:top-[124px] lg:self-start">
           <CouponBox quote={q} enabled={!!address} />
           <BillDetails quote={q} cartSubtotal={server?.subtotal} pendingReason={!address ? "Add address to see" : "Calculating..."} error={quoteError} loading={quote.isFetching} showPayable />
-          {placeError ? <p className="rounded-md bg-bad-ground px-3 py-2 text-[13px] text-bad">{placeError}</p> : null}
+          {placeError ? <p className="rounded-sm bg-bad-ground px-3 py-2 text-[13px] text-bad">{placeError}</p> : null}
           <div className="hidden lg:block">
             <Button size="lg" className="w-full" onClick={place} disabled={!ready} loading={placing}>
               {ctaLabel}
@@ -438,9 +438,9 @@ function Checkout() {
 
 function Step({ n, title, done, children }: { n: number; title: string; done?: boolean; children: React.ReactNode }) {
   return (
-    <section className="rounded-lg bg-surface p-4">
+    <section className="rounded-sm bg-surface p-4">
       <h2 className="mb-3 flex items-center gap-2 text-[15px] font-extrabold">
-        <span className={cn("grid h-6 w-6 place-items-center rounded-full text-[12px]", done ? "bg-ok text-surface" : "bg-surface-2 text-ink-2")} aria-hidden>
+        <span className={cn("grid h-6 w-6 place-items-center circle text-[12px]", done ? "bg-ok text-surface" : "bg-surface-2 text-ink-2")} aria-hidden>
           {done ? <Icon name="check" size={14} strokeWidth={2.5} /> : n}
         </span>
         {title}
@@ -481,7 +481,7 @@ function GiftCardRedeem({ onRedeemed }: { onRedeemed: () => void }) {
     );
   }
   return (
-    <div className="mt-3 rounded-md bg-surface-2 p-3">
+    <div className="mt-3 rounded-sm bg-surface-2 p-3">
       <form
         className="flex gap-2"
         onSubmit={(e) => {
@@ -489,7 +489,7 @@ function GiftCardRedeem({ onRedeemed }: { onRedeemed: () => void }) {
           if (norm.length >= 6) void redeem();
         }}
       >
-        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Gift card code" aria-label="Gift card code" maxLength={48} className="h-10 min-w-0 flex-1 rounded-md border border-line-strong bg-surface px-3 text-[14px] uppercase outline-none focus:border-ink-2" />
+        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Gift card code" aria-label="Gift card code" maxLength={48} className="h-10 min-w-0 flex-1 rounded-sm border border-line-strong bg-surface px-3 text-[14px] uppercase outline-none focus:border-ink-2" />
         <Button type="submit" variant="secondary" loading={busy} disabled={norm.length < 6}>
           Redeem
         </Button>

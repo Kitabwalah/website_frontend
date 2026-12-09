@@ -77,9 +77,9 @@ export default async function UsedBookPage({ params }: { params: Promise<{ slug:
         <Icon name="chevronRight" size={14} />
         <span className="line-clamp-1 text-ink-2">{title}</span>
       </nav>
-      <div className="grid gap-6 rounded-lg bg-surface p-4 sm:p-6 lg:grid-cols-12">
+      <div className="grid gap-6 rounded-sm bg-surface p-4 sm:p-6 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <div className="relative aspect-[3/4] overflow-hidden rounded-md bg-surface-2">
+          <div className="relative aspect-[3/4] overflow-hidden rounded-sm bg-surface-2">
             {gallery[0] ? (
               <Image src={gallery[0]} alt={title} fill priority sizes="(max-width: 1024px) 90vw, 500px" className="object-contain p-3" />
             ) : (
@@ -101,7 +101,7 @@ export default async function UsedBookPage({ params }: { params: Promise<{ slug:
         <div className="lg:col-span-7">
           <h1 className="text-xl font-extrabold leading-snug text-ink sm:text-2xl">{title}</h1>
           {b.author ? <p className="mt-1 text-ink-3">by {b.author}</p> : null}
-          <div className="mt-3 inline-flex flex-col rounded-md bg-yellow-ground px-3 py-2">
+          <div className="mt-3 inline-flex flex-col rounded-sm bg-yellow-ground px-3 py-2">
             <span className="text-[14px] font-bold text-ink">Condition: {CONDITION_LABELS[b.condition] ?? "Used"}</span>
             <span className="text-[13px] text-ink-2">{CONDITION_HINTS[b.condition]}</span>
           </div>
@@ -121,7 +121,7 @@ export default async function UsedBookPage({ params }: { params: Promise<{ slug:
           </div>
           <dl className="mt-6 divide-y divide-line border-y border-line text-[14px]">
             {specs.filter(([, v]) => v).map(([k, v]) => (
-              <div key={k} className="grid grid-cols-3 gap-3 py-2">
+              <div /* slop-ok[three-up]: form field or data grid, not a feature-card row */ key={k} className="grid grid-cols-3 gap-3 py-2">
                 <dt className="text-ink-3">{k}</dt>
                 <dd className="col-span-2 text-ink">{v}</dd>
               </div>

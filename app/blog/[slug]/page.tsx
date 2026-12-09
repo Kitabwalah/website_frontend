@@ -48,11 +48,11 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
       <Link href="/blog" className="mb-3 inline-flex items-center gap-1 text-[13px] font-semibold text-ink-2 hover:underline">
         <Icon name="chevronLeft" size={16} /> Blog
       </Link>
-      <article className="rounded-lg bg-surface p-5 sm:p-8">
+      <article className="rounded-sm bg-surface p-5 sm:p-8">
         <h1 className="text-2xl font-extrabold leading-tight text-ink sm:text-[30px]">{title}</h1>
         <p className="mt-2 text-[13px] text-ink-3">{[p.author, formatDate(p.publishedAt)].filter(Boolean).join(", ")}</p>
         {p.image ? (
-          <div className="relative mt-5 aspect-[16/9] overflow-hidden rounded-md bg-surface-2">
+          <div className="relative mt-5 aspect-[16/9] overflow-hidden rounded-sm bg-surface-2">
             <Image src={p.image} alt="" fill priority sizes="(max-width: 900px) 100vw, 820px" className="object-cover" unoptimized={!/kitabwalah\.com|amazonaws\.com/.test(p.image)} />
           </div>
         ) : null}

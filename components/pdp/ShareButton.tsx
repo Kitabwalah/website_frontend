@@ -8,7 +8,7 @@ export function ShareButton({ title, url }: { title: string; url: string }) {
     <button
       type="button"
       aria-label="Share"
-      className="grid h-10 w-10 place-items-center rounded-full border border-line bg-surface text-ink-2 transition-colors hover:border-line-strong"
+      className="grid h-10 w-10 place-items-center rounded-sm border border-line bg-surface text-ink-2 transition-colors hover:border-line-strong"
       onClick={async () => {
         track("share", { method: "web", content_type: "product", item_id: url });
         try {

@@ -63,7 +63,7 @@ export function PincodeCheck({ productId }: { productId: number }) {
   const deliverable = pr?.deliverable ?? svc?.deliverable ?? svc?.serviceable;
 
   return (
-    <div className="rounded-lg border border-line p-3">
+    <div className="rounded-sm border border-line p-3">
       <div className="flex items-center gap-2 text-[13px] font-bold text-ink">
         <Icon name="truck" size={18} />
         Delivery
@@ -77,9 +77,9 @@ export function PincodeCheck({ productId }: { productId: number }) {
             autoComplete="postal-code"
             placeholder="Enter pincode"
             aria-label="Delivery pincode"
-            className="h-10 min-w-0 flex-1 rounded-md border border-line-strong bg-surface px-3 text-[14px] outline-none focus:border-ink-2"
+            className="h-10 min-w-0 flex-1 rounded-sm border border-line-strong bg-surface px-3 text-[14px] outline-none focus:border-ink-2"
           />
-          <button type="submit" disabled={draft.length !== 6} className="h-10 shrink-0 rounded-md border border-ink px-4 text-[13px] font-bold text-ink disabled:opacity-40">
+          <button type="submit" disabled={draft.length !== 6} className="h-10 shrink-0 rounded-sm border border-ink px-4 text-[13px] font-bold text-ink disabled:opacity-40">
             Check
           </button>
         </form>

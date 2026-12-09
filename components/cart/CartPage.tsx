@@ -164,7 +164,7 @@ export function CartPage() {
     return (
       <Container className="py-6">
         <Skeleton className="h-8 w-40" />
-        <Skeleton className="mt-4 h-64 rounded-lg" />
+        <Skeleton className="mt-4 h-64 rounded-sm" />
       </Container>
     );
   }
@@ -172,7 +172,7 @@ export function CartPage() {
   if (!view.length && !(signedIn && cartLoading && !server)) {
     return (
       <Container className="py-6">
-        <div className="rounded-lg bg-surface">
+        <div className="rounded-sm bg-surface">
           <EmptyState
             icon={<Icon name="cart" size={48} />}
             title="Your cart is empty"
@@ -236,7 +236,7 @@ export function CartPage() {
         Cart <span className="text-[15px] font-semibold text-ink-3">({view.reduce((n, v) => n + v.qty, 0)} items)</span>
       </h1>
       {loadError ? (
-        <div className="mt-3 flex items-center justify-between gap-3 rounded-md bg-bad-ground px-3 py-2 text-[13px] text-bad">
+        <div className="mt-3 flex items-center justify-between gap-3 rounded-sm bg-bad-ground px-3 py-2 text-[13px] text-bad">
           {loadError}
           <Button size="sm" variant="secondary" onClick={() => refresh().then(() => setLoadError(null), (e) => setLoadError(errorMessage(e)))}>
             Retry
@@ -247,7 +247,7 @@ export function CartPage() {
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-3">
           {signedIn ? (
-            <section className="rounded-lg bg-surface p-4">
+            <section className="rounded-sm bg-surface p-4">
               {addrLoading ? <Skeleton className="h-10" /> : <AddressSummary address={address} onChange={() => setChooser(true)} />}
               {address ? (
                 <div className="mt-3">
@@ -256,7 +256,7 @@ export function CartPage() {
               ) : null}
             </section>
           ) : promise.data?.standard ? (
-            <section className="flex items-center gap-3 rounded-lg bg-surface p-4 text-[14px]">
+            <section className="flex items-center gap-3 rounded-sm bg-surface p-4 text-[14px]">
               <Icon name="truck" size={20} className="text-ok" />
               <span>
                 <span className="font-bold text-ok">{promise.data.standard.label}</span>
@@ -266,18 +266,18 @@ export function CartPage() {
           ) : null}
 
           {fd ? (
-            <section className="rounded-lg bg-surface px-4 py-3">
+            <section className="rounded-sm bg-surface px-4 py-3">
               <p className="text-[13px] font-semibold text-ink">
                 {fd.done ? "You get free delivery on this order" : `Add items worth ${rupees(fd.remaining)} more for free delivery`}
               </p>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden>
-                <div className="h-full rounded-full bg-ok transition-[width] duration-300 ease-[var(--ease-out)]" style={{ width: `${Math.round(fd.progress * 100)}%` }} />
+              <div className="mt-2 h-1.5 overflow-hidden circle bg-surface-2" aria-hidden>
+                <div className="h-full circle bg-ok transition-[width] duration-300 ease-[var(--ease-out)]" style={{ width: `${Math.round(fd.progress * 100)}%` }} />
               </div>
             </section>
           ) : null}
 
           {groups.map(([store, items]) => (
-            <section key={store || "items"} className="rounded-lg bg-surface">
+            <section key={store || "items"} className="rounded-sm bg-surface">
               {store && groups.length > 1 ? <h2 className="border-b border-line px-4 py-2.5 text-[13px] font-bold text-ink-2">Shipped by {store}</h2> : null}
               <ul className="divide-y divide-line">
                 {items.map((v) => (
@@ -332,7 +332,7 @@ export function CartPage() {
             loading={quote.isFetching}
           />
           {saved > 0 ? (
-            <p className="flex items-center gap-2 rounded-lg bg-ok-ground px-4 py-3 text-[13px] font-semibold text-ok">
+            <p className="flex items-center gap-2 rounded-sm bg-ok-ground px-4 py-3 text-[13px] font-semibold text-ok">
               <Icon name="shield" size={18} />
               You save {rupees(saved)} on this order
             </p>

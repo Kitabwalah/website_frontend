@@ -239,7 +239,7 @@ export function PrintStore() {
                   setDragOver(false);
                   upload(Array.from(e.dataTransfer.files));
                 }}
-                className={cn("flex flex-col items-center rounded-md border-2 border-dashed px-4 py-8 text-center transition-colors", dragOver ? "border-ink bg-yellow-ground" : "border-line-strong bg-surface-2")}
+                className={cn("flex flex-col items-center rounded-sm border-2 border-dashed px-4 py-8 text-center transition-colors", dragOver ? "border-ink bg-yellow-ground" : "border-line-strong bg-surface-2")}
               >
                 <Icon name="upload" size={28} className="text-ink-3" />
                 <p className="mt-2 text-[15px] font-semibold text-ink">Drop files here or choose from your device</p>
@@ -261,7 +261,7 @@ export function PrintStore() {
               </div>
 
               {uploadErrors.length ? (
-                <ul className="mt-3 space-y-1 rounded-md bg-bad-ground px-3 py-2 text-[13px] text-bad" role="alert">
+                <ul className="mt-3 space-y-1 rounded-sm bg-bad-ground px-3 py-2 text-[13px] text-bad" role="alert">
                   {uploadErrors.map((e) => (
                     <li key={e}>{e}</li>
                   ))}
@@ -269,7 +269,7 @@ export function PrintStore() {
               ) : null}
 
               {docs.length || uploading.length ? (
-                <ul className="mt-3 divide-y divide-line rounded-md border border-line">
+                <ul className="mt-3 divide-y divide-line rounded-sm border border-line">
                   {docs.map((d) => (
                     <li key={d.documentId} className="flex flex-wrap items-center gap-3 px-3 py-2.5">
                       <Icon name="doc" size={22} className="shrink-0 text-ink-3" />
@@ -291,13 +291,13 @@ export function PrintStore() {
                             const n = Math.max(1, Math.min(limits.maxPages, Math.floor(Number(e.target.value) || 1)));
                             setDocs((cur) => cur.map((x) => (x.documentId === d.documentId ? { ...x, pages: n } : x)));
                           }}
-                          className="h-9 w-20 rounded-md border border-line-strong bg-surface px-2 text-right tabular-nums outline-none focus:border-ink-2"
+                          className="h-9 w-20 rounded-sm border border-line-strong bg-surface px-2 text-right tabular-nums outline-none focus:border-ink-2"
                         />
                       </label>
                       <button
                         type="button"
                         onClick={() => setDocs((cur) => cur.filter((x) => x.documentId !== d.documentId))}
-                        className="grid h-9 w-9 place-items-center rounded-md text-ink-3 hover:bg-surface-2 hover:text-bad"
+                        className="grid h-9 w-9 place-items-center rounded-sm text-ink-3 hover:bg-surface-2 hover:text-bad"
                         aria-label={`Remove ${d.name}`}
                       >
                         <Icon name="trash" size={18} />
@@ -366,7 +366,7 @@ export function PrintStore() {
                   <span className="mb-1 block text-[13px] font-semibold text-ink-2" id="copies-label">
                     Copies
                   </span>
-                  <div className="inline-flex h-11 items-center rounded-md border border-line-strong bg-surface" role="group" aria-labelledby="copies-label">
+                  <div className="inline-flex h-11 items-center rounded-sm border border-line-strong bg-surface" role="group" aria-labelledby="copies-label">
                     <button type="button" className="grid h-full w-11 place-items-center text-ink-2 disabled:text-ink-4" onClick={() => setCopies((c) => Math.max(1, c - 1))} disabled={copies <= 1} aria-label="Fewer copies">
                       <Icon name="minus" size={16} />
                     </button>
@@ -531,7 +531,7 @@ function PrintCheckout({ items, canPay, totalPaise, onPlaced }: { items: PrintIt
         <fieldset className="space-y-2">
           <legend className="mb-1.5 text-[13px] font-semibold text-ink-2">Delivery address</legend>
           {list.map((a) => (
-            <label key={a.id} className={cn("flex cursor-pointer gap-2.5 rounded-md border p-2.5 text-[13px]", chosen === a.id ? "border-ink bg-yellow-ground" : "border-line hover:border-line-strong")}>
+            <label key={a.id} className={cn("flex cursor-pointer gap-2.5 rounded-sm border p-2.5 text-[13px]", chosen === a.id ? "border-ink bg-yellow-ground" : "border-line hover:border-line-strong")}>
               <input type="radio" name="print-address" className="mt-0.5 accent-[var(--color-ink)]" checked={chosen === a.id} onChange={() => setAddressId(a.id)} />
               <span>
                 <span className="font-bold text-ink">{a.label || [a.firstName, a.lastName].filter(Boolean).join(" ")}</span>
@@ -546,11 +546,11 @@ function PrintCheckout({ items, canPay, totalPaise, onPlaced }: { items: PrintIt
 
       <fieldset className="mt-4 space-y-2">
         <legend className="mb-1.5 text-[13px] font-semibold text-ink-2">Payment</legend>
-        <label className={cn("flex cursor-pointer items-center gap-2.5 rounded-md border p-2.5 text-[13px]", method === "razorpay" ? "border-ink bg-yellow-ground" : "border-line hover:border-line-strong")}>
+        <label className={cn("flex cursor-pointer items-center gap-2.5 rounded-sm border p-2.5 text-[13px]", method === "razorpay" ? "border-ink bg-yellow-ground" : "border-line hover:border-line-strong")}>
           <input type="radio" name="print-pay" className="accent-[var(--color-ink)]" checked={method === "razorpay"} onChange={() => setMethod("razorpay")} />
           <span className="font-semibold text-ink">Pay online (UPI, card, netbanking)</span>
         </label>
-        <label className={cn("flex items-center gap-2.5 rounded-md border p-2.5 text-[13px]", !walletEnough ? "cursor-not-allowed opacity-60" : "cursor-pointer", method === "wallet" ? "border-ink bg-yellow-ground" : "border-line hover:border-line-strong")}>
+        <label className={cn("flex items-center gap-2.5 rounded-sm border p-2.5 text-[13px]", !walletEnough ? "cursor-not-allowed opacity-60" : "cursor-pointer", method === "wallet" ? "border-ink bg-yellow-ground" : "border-line hover:border-line-strong")}>
           <input type="radio" name="print-pay" className="accent-[var(--color-ink)]" checked={method === "wallet"} disabled={!walletEnough} onChange={() => setMethod("wallet")} />
           <span>
             <span className="font-semibold text-ink">Kitabwalah Wallet</span>

@@ -32,7 +32,7 @@ export function UsedAddButton({ id, title, inStock, compact = true, className }:
   };
 
   if (!inStock) {
-    return <span className={cn("inline-flex items-center rounded-md border border-line px-2.5 font-semibold text-ink-4", h, className)}>Sold out</span>;
+    return <span className={cn("inline-flex items-center rounded-sm border border-line px-2.5 font-semibold text-ink-4", h, className)}>Sold out</span>;
   }
 
   if (qty === 0) {
@@ -52,7 +52,7 @@ export function UsedAddButton({ id, title, inStock, compact = true, className }:
             toast.ok("Added to cart");
           });
         }}
-        className={cn("inline-flex items-center justify-center rounded-md border border-ok bg-ok-ground px-3 font-bold text-ok transition-colors hover:bg-ok hover:text-surface", h, className)}
+        className={cn("inline-flex items-center justify-center rounded-sm border border-ok bg-ok-ground px-3 font-bold text-ok transition-colors hover:bg-ok hover:text-surface", h, className)}
       >
         ADD
       </button>
@@ -60,7 +60,7 @@ export function UsedAddButton({ id, title, inStock, compact = true, className }:
   }
 
   return (
-    <div className={cn("inline-flex items-center rounded-md bg-ok font-bold text-surface", h, className)} aria-busy={busy || undefined}>
+    <div className={cn("inline-flex items-center rounded-sm bg-ok font-bold text-surface", h, className)} aria-busy={busy || undefined}>
       <button type="button" className="grid h-full flex-1 place-items-center px-2" aria-label="Decrease quantity" onClick={() => run(() => useCart.getState().setQty(id, qty - 1, "usedbooks"))}>
         <Icon name="minus" size={14} strokeWidth={2.5} />
       </button>

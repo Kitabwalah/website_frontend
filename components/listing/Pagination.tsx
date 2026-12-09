@@ -18,7 +18,7 @@ function pagesToShow(cur: number, total: number): (number | "gap")[] {
 export function Pagination({ base, sp, page, totalPages }: { base: string; sp: SP; page: number; totalPages: number }) {
   if (totalPages <= 1) return null;
   const href = (n: number) => hrefWith(base, sp, { page: n === 1 ? null : String(n) });
-  const item = "grid h-9 min-w-9 place-items-center rounded-md px-2.5 text-[13px] font-semibold tabular-nums";
+  const item = "grid h-9 min-w-9 place-items-center rounded-sm px-2.5 text-[13px] font-semibold tabular-nums";
   return (
     <nav aria-label="Pagination" className="mt-6 flex flex-wrap items-center justify-center gap-1">
       {page > 1 ? <link rel="prev" href={href(page - 1)} /> : null}

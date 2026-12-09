@@ -29,7 +29,7 @@ export function PageTitle({ title, intro, action }: { title: string; intro?: Rea
 
 export function Panel({ title, children, className, action }: { title?: string; children: ReactNode; className?: string; action?: ReactNode }) {
   return (
-    <section className={cn("rounded-lg border border-line bg-surface p-4 sm:p-5", className)}>
+    <section className={cn("rounded-sm border border-line bg-surface p-4 sm:p-5", className)}>
       {title ? (
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="text-[16px] font-bold text-ink">{title}</h2>
@@ -79,7 +79,7 @@ export function Textarea({ label, error, hint, id, optional, className, ...rest 
       <textarea
         id={tid}
         className={cn(
-          "min-h-[96px] w-full rounded-md border bg-surface px-3 py-2.5 text-[15px] text-ink placeholder:text-ink-4 outline-none transition-colors focus:border-ink-2",
+          "min-h-[96px] w-full rounded-sm border bg-surface px-3 py-2.5 text-[15px] text-ink placeholder:text-ink-4 outline-none transition-colors focus:border-ink-2",
           error ? "border-bad" : "border-line-strong",
           className,
         )}
@@ -99,7 +99,7 @@ export function Select({ label, id, children, className, optional, ...rest }: Se
       <div className="relative">
         <select
           id={sid}
-          className={cn("h-11 w-full appearance-none rounded-md border border-line-strong bg-surface pl-3 pr-9 text-[15px] text-ink outline-none focus:border-ink-2", className)}
+          className={cn("h-11 w-full appearance-none rounded-sm border border-line-strong bg-surface pl-3 pr-9 text-[15px] text-ink outline-none focus:border-ink-2", className)}
           {...rest}
         >
           {children}
@@ -122,7 +122,7 @@ export function Chips<T extends string>({ label, value, options, onChange, name 
             <label
               key={o.value}
               className={cn(
-                "inline-flex cursor-pointer select-none flex-col rounded-md border px-3 py-2 text-[13px] transition-colors",
+                "inline-flex cursor-pointer select-none flex-col rounded-sm border px-3 py-2 text-[13px] transition-colors",
                 on ? "border-ink bg-yellow-ground font-bold text-ink" : "border-line-strong bg-surface text-ink-2 hover:border-ink-3",
               )}
             >
@@ -141,7 +141,7 @@ export function Chips<T extends string>({ label, value, options, onChange, name 
 export function LoginPrompt({ title, body, reason, bare }: { title: string; body?: string; reason?: string; bare?: boolean }) {
   const openLogin = useAuth((s) => s.openLogin);
   return (
-    <div className={cn("flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between", !bare && "rounded-lg border border-line bg-surface p-5")}>
+    <div className={cn("flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between", !bare && "rounded-sm border border-line bg-surface p-5")}>
       <div>
         <h2 className="text-[16px] font-bold text-ink">{title}</h2>
         {body ? <p className="mt-0.5 text-sm text-ink-3">{body}</p> : null}
@@ -175,7 +175,7 @@ export function ListSkeleton({ rows = 3 }: { rows?: number }) {
   return (
     <div className="space-y-2" aria-hidden>
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="rounded-lg border border-line bg-surface p-4">
+        <div key={i} className="rounded-sm border border-line bg-surface p-4">
           <div className="skeleton h-4 w-1/3" />
           <div className="skeleton mt-2 h-3.5 w-2/3" />
         </div>
@@ -186,7 +186,7 @@ export function ListSkeleton({ rows = 3 }: { rows?: number }) {
 
 export function ErrorNote({ text, onRetry }: { text: string; onRetry?: () => void }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-md bg-bad-ground px-4 py-3 text-sm text-bad" role="alert">
+    <div className="flex items-center justify-between gap-3 rounded-sm bg-bad-ground px-4 py-3 text-sm text-bad" role="alert">
       <span>{text}</span>
       {onRetry ? (
         <button type="button" onClick={onRetry} className="font-bold underline underline-offset-2">
@@ -199,7 +199,7 @@ export function ErrorNote({ text, onRetry }: { text: string; onRetry?: () => voi
 
 export function InfoNote({ children, icon = "info" }: { children: ReactNode; icon?: IconName }) {
   return (
-    <div className="flex gap-2.5 rounded-md bg-yellow-ground px-3.5 py-3 text-[13px] text-ink-2">
+    <div className="flex gap-2.5 rounded-sm bg-yellow-ground px-3.5 py-3 text-[13px] text-ink-2">
       <Icon name={icon} size={18} className="mt-px shrink-0" />
       <div>{children}</div>
     </div>

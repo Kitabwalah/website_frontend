@@ -190,8 +190,8 @@ function Box({ on }: { on: boolean }) {
 
 function Radio({ on }: { on: boolean }) {
   return (
-    <span className={cn("grid h-4 w-4 shrink-0 place-items-center rounded-full border", on ? "border-ink-2" : "border-line-strong")} aria-hidden>
-      {on ? <span className="h-2 w-2 rounded-full bg-ink-2" /> : null}
+    <span className={cn("grid h-4 w-4 shrink-0 place-items-center circle border", on ? "border-ink-2" : "border-line-strong")} aria-hidden>
+      {on ? <span className="h-2 w-2 circle bg-ink-2" /> : null}
     </span>
   );
 }

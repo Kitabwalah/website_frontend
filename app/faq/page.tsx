@@ -27,8 +27,8 @@ export default async function FaqPage() {
     <Container className="max-w-[880px] py-6">
       {!admin ? <JsonLd data={ld} /> : null}
       <h1 className="text-2xl font-extrabold text-ink sm:text-[28px]">Frequently asked questions</h1>
-      <div className="mt-5">{admin ? <div className="rounded-lg bg-surface p-5 sm:p-8"><Prose html={admin.content} /></div> : <FaqList items={FAQ_ITEMS} openFirst />}</div>
-      <div className="mt-6 flex flex-col items-start gap-3 rounded-lg border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-5">{admin ? <div className="rounded-sm bg-surface p-5 sm:p-8"><Prose html={admin.content} /></div> : <FaqList items={FAQ_ITEMS} openFirst />}</div>
+      <div className="mt-6 flex flex-col items-start gap-3 rounded-sm border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-[16px] font-bold text-ink">Still need help?</h2>
           <p className="text-sm text-ink-3">

@@ -37,7 +37,7 @@ export function MobileNav() {
             return (
               <li key={i.href}>
                 <Link href={i.href} aria-current={on ? "page" : undefined} className={cn("flex h-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold", on ? "text-ink" : "text-ink-3")}>
-                  <span className={cn("grid h-7 w-12 place-items-center rounded-md", on && "bg-yellow-ground")}>
+                  <span className={cn("grid h-7 w-12 place-items-center rounded-sm", on && "bg-yellow-ground")}>
                     <Icon name={i.icon} size={21} strokeWidth={on ? 2.1 : 1.75} />
                   </span>
                   {i.label}

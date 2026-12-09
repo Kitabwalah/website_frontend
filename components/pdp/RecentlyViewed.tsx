@@ -30,7 +30,7 @@ export function RecentlyViewed({ current }: { current: P }) {
   }, [current]);
   if (!items.length) return null;
   return (
-    <section className="rounded-lg bg-surface p-3 sm:p-4" aria-label="Recently viewed">
+    <section className="rounded-sm bg-surface p-3 sm:p-4" aria-label="Recently viewed">
       <h2 className="mb-3 text-[17px] font-extrabold text-ink sm:text-xl">Recently viewed</h2>
       <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1">
         {items.map((p) => (

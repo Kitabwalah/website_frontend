@@ -72,7 +72,7 @@ export function UsedBooksBrowser({ categories, initial }: { categories: UsedCate
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Search used books by title or author"
-          className="h-12 w-full rounded-md border border-line-strong bg-surface pl-10 pr-3 text-[15px] text-ink placeholder:text-ink-4 outline-none focus:border-ink-2"
+          className="h-12 w-full rounded-sm border border-line-strong bg-surface pl-10 pr-3 text-[15px] text-ink placeholder:text-ink-4 outline-none focus:border-ink-2"
         />
       </div>
 
@@ -85,7 +85,7 @@ export function UsedBooksBrowser({ categories, initial }: { categories: UsedCate
               type="button"
               aria-pressed={on}
               onClick={() => setCat(c.slug)}
-              className={cn("h-9 shrink-0 whitespace-nowrap rounded-md border px-3 text-[13px] font-semibold transition-colors", on ? "border-ink bg-ink text-surface" : "border-line-strong bg-surface text-ink-2 hover:border-ink-3")}
+              className={cn("h-9 shrink-0 whitespace-nowrap rounded-sm border px-3 text-[13px] font-semibold transition-colors", on ? "border-ink bg-ink text-surface" : "border-line-strong bg-surface text-ink-2 hover:border-ink-3")}
             >
               {c.name}
             </button>
@@ -103,7 +103,7 @@ export function UsedBooksBrowser({ categories, initial }: { categories: UsedCate
               aria-pressed={on}
               title={CONDITION_HINTS[c]}
               onClick={() => toggleCondition(c)}
-              className={cn("h-8 rounded-md border px-2.5 text-[12px] font-semibold", on ? "border-ink bg-yellow-ground text-ink" : "border-line bg-surface text-ink-3 hover:border-line-strong")}
+              className={cn("h-8 rounded-sm border px-2.5 text-[12px] font-semibold", on ? "border-ink bg-yellow-ground text-ink" : "border-line bg-surface text-ink-3 hover:border-line-strong")}
             >
               {CONDITION_LABELS[c]}
             </button>
@@ -118,7 +118,7 @@ export function UsedBooksBrowser({ categories, initial }: { categories: UsedCate
               type="button"
               aria-pressed={on}
               onClick={() => setMaxPrice(on ? undefined : p)}
-              className={cn("h-8 rounded-md border px-2.5 text-[12px] font-semibold", on ? "border-ink bg-yellow-ground text-ink" : "border-line bg-surface text-ink-3 hover:border-line-strong")}
+              className={cn("h-8 rounded-sm border px-2.5 text-[12px] font-semibold", on ? "border-ink bg-yellow-ground text-ink" : "border-line bg-surface text-ink-3 hover:border-line-strong")}
             >
               Under ₹{p}
             </button>
@@ -128,7 +128,7 @@ export function UsedBooksBrowser({ categories, initial }: { categories: UsedCate
           <label htmlFor="used-sort" className="text-[12px] text-ink-3">
             Sort
           </label>
-          <select id="used-sort" value={sort} onChange={(e) => setSort(e.target.value as UsedSort)} className="h-8 rounded-md border border-line-strong bg-surface px-2 text-[13px] text-ink outline-none">
+          <select id="used-sort" value={sort} onChange={(e) => setSort(e.target.value as UsedSort)} className="h-8 rounded-sm border border-line-strong bg-surface px-2 text-[13px] text-ink outline-none">
             {SORTS.map((s) => (
               <option key={s.value} value={s.value}>
                 {s.label}
@@ -147,7 +147,7 @@ export function UsedBooksBrowser({ categories, initial }: { categories: UsedCate
           <ErrorNote text={errorMessage(query.error, "Used books are unavailable right now.")} onRetry={() => query.refetch()} />
         </div>
       ) : !query.isFetching && acc.length === 0 ? (
-        <div className="mt-3 rounded-lg border border-line bg-surface">
+        <div className="mt-3 rounded-sm border border-line bg-surface">
           <EmptyState icon={<Icon name="book" size={40} />} title="No used books match" body="Try fewer filters, or request the book and we will look for it." />
         </div>
       ) : (

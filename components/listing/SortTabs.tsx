@@ -37,8 +37,8 @@ export function SortList({ base, sp, search = false }: { base: string; sp: SP; s
         <li key={s.key}>
           <Link rel="nofollow" href={hrefWith(base, sp, { sort: i === 0 ? null : s.key })} className={cn("flex h-12 items-center justify-between text-[14px]", cur === s.key ? "font-bold text-ink" : "text-ink-2")}>
             {s.label}
-            <span className={cn("grid h-4 w-4 place-items-center rounded-full border", cur === s.key ? "border-ink-2" : "border-line-strong")} aria-hidden>
-              {cur === s.key ? <span className="h-2 w-2 rounded-full bg-ink-2" /> : null}
+            <span className={cn("grid h-4 w-4 place-items-center circle border", cur === s.key ? "border-ink-2" : "border-line-strong")} aria-hidden>
+              {cur === s.key ? <span className="h-2 w-2 circle bg-ink-2" /> : null}
             </span>
           </Link>
         </li>

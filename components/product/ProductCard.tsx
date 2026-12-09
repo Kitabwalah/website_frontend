@@ -19,7 +19,7 @@ export function ProductCard({ p, priority = false, layout = "grid" }: { p: P; pr
 
   return (
     <article className={layout === "rail" ? "w-[158px] shrink-0 sm:w-[176px]" : ""}>
-      <div className="group relative flex h-full flex-col rounded-lg border border-line bg-surface p-2.5 transition-colors hover:border-line-strong">
+      <div className="group relative flex h-full flex-col rounded-sm border border-line bg-surface p-2.5 transition-colors hover:border-line-strong">
         <Link href={productHref(p.slug)} className="relative block aspect-[3/4] overflow-hidden rounded-sm bg-surface-2" prefetch={false}>
           {src ? (
             <Image
@@ -64,7 +64,7 @@ export function ProductCard({ p, priority = false, layout = "grid" }: { p: P; pr
               <div className="text-[15px] font-bold text-ink">{rupees(sp)}</div>
               {off > 0 ? (
                 <div className="text-[12px]">
-                  <span className="text-ink-4 line-through">{rupees(mrp)}</span> <span className="font-semibold text-ok">{off}% off</span>
+                  <span className="text-ink-4 line-through">{rupees(mrp)}</span> <span className="whitespace-nowrap font-semibold text-ok">{off}% off</span>
                 </div>
               ) : null}
             </div>
@@ -82,7 +82,7 @@ export function ProductCard({ p, priority = false, layout = "grid" }: { p: P; pr
 export function ProductCardSkeleton({ layout = "grid" }: { layout?: "grid" | "rail" }) {
   return (
     <div className={layout === "rail" ? "w-[158px] shrink-0 sm:w-[176px]" : ""}>
-      <div className="rounded-lg border border-line bg-surface p-2.5">
+      <div className="rounded-sm border border-line bg-surface p-2.5">
         <div className="skeleton aspect-[3/4]" />
         <div className="skeleton mt-2 h-3.5 w-11/12" />
         <div className="skeleton mt-1.5 h-3.5 w-2/3" />

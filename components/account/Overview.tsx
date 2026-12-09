@@ -35,7 +35,7 @@ export function Overview() {
           <EditName p={p} onDone={() => setEdit(false)} />
         ) : (
           <div className="flex items-start gap-4">
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-yellow-ground text-[20px] font-extrabold text-ink">{(p.displayName || p.firstName || "K").slice(0, 1).toUpperCase()}</span>
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-sm bg-yellow-ground text-[20px] font-extrabold text-ink">{(p.displayName || p.firstName || "K").slice(0, 1).toUpperCase()}</span>
             <div className="min-w-0 flex-1">
               <p className="text-[17px] font-extrabold">{[p.firstName, p.lastName].filter(Boolean).join(" ") || p.displayName || "Add your name"}</p>
               <p className="text-[13px] text-ink-3">Member since {formatDate(p.createdAt, { month: "long", year: "numeric" })}</p>

@@ -94,7 +94,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
       data={data}
       top={
         <>
-          {banners.length ? <div className="mb-3"><BannerCarousel banners={banners} label={`${name} offers`} /></div> : null}
+          {banners.length ? <div className="mb-3"><BannerCarousel banners={banners} label={`${name} offers`} compact /></div> : null}
           {cat.children?.length ? (
             <ul className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:hidden">
               {cat.children.map((c) => (
@@ -111,7 +111,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
       filters={<FilterRail base={base} sp={sp} facets={facets} subLinks={subLinks} subTitle={subTitle} />}
       bottom={
         description ? (
-          <section className="rounded-lg border border-line bg-surface p-4">
+          <section className="rounded-sm border border-line bg-surface p-4">
             <h2 className="mb-2 text-[16px] font-extrabold text-ink">About {name}</h2>
             <div className="prose-kw text-[14px]" dangerouslySetInnerHTML={{ __html: description }} />
           </section>

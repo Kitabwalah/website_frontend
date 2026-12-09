@@ -11,14 +11,26 @@ import { SocialProof } from "@/components/social-proof/SocialProof";
 import { getCategoryTree } from "@/lib/catalog";
 import { GA_ID, SITE_NAME, SITE_URL } from "@/lib/config";
 
-const openSans = localFont({
+// Brief v2 type system: General Sans (Indian Type Foundry, FFL) for headings,
+// prices and UI labels; Hind (OFL) for text, with Devanagari for Hindi titles.
+const display = localFont({
   src: [
-    { path: "./fonts/OpenSans-Regular.ttf", weight: "400", style: "normal" },
-    { path: "./fonts/OpenSans-SemiBold.ttf", weight: "600", style: "normal" },
-    { path: "./fonts/OpenSans-Bold.ttf", weight: "700", style: "normal" },
-    { path: "./fonts/OpenSans-ExtraBold.ttf", weight: "800", style: "normal" },
+    { path: "./fonts/GeneralSans-Medium.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/GeneralSans-Semibold.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/GeneralSans-Bold.woff2", weight: "700", style: "normal" },
   ],
-  variable: "--font-open-sans",
+  variable: "--font-gs",
+  display: "swap",
+  adjustFontFallback: "Arial",
+});
+
+const text = localFont({
+  src: [
+    { path: "./fonts/Hind-Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/Hind-SemiBold.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/Hind-Bold.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-hind",
   display: "swap",
   adjustFontFallback: "Arial",
 });
@@ -27,6 +39,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: "Kitabwalah: Buy books, school books, stationery and printing online",
+    // slop-ok[dot-label]: browser tab title pattern, not an on-page label
     template: `%s | ${SITE_NAME}`,
   },
   description:
@@ -40,7 +53,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fed11c",
+  themeColor: "#16181d",
   width: "device-width",
   initialScale: 1,
 };
@@ -48,9 +61,9 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const categories = await getCategoryTree();
   return (
-    <html lang="en-IN" className={openSans.variable}>
+    <html lang="en-IN" className={`${display.variable} ${text.variable}`}>
       <body className="min-h-dvh">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-sm focus:bg-surface focus:px-3 focus:py-2">
           Skip to content
         </a>
         <Providers>

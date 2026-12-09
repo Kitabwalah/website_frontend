@@ -61,7 +61,7 @@ export function WishlistButton({ productId, title, className }: { productId: num
       disabled={m.isPending}
       aria-pressed={saved}
       aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
-      className={cn("grid h-10 w-10 place-items-center rounded-full border border-line bg-surface transition-colors hover:border-line-strong", saved ? "text-bad" : "text-ink-2", className)}
+      className={cn("grid h-10 w-10 place-items-center rounded-sm border border-line bg-surface transition-colors hover:border-line-strong", saved ? "text-bad" : "text-ink-2", className)}
     >
       <Icon name="heart" size={20} fill={saved ? "currentColor" : "none"} />
     </button>

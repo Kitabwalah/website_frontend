@@ -356,7 +356,7 @@ export function Assistant() {
         aria-expanded={open}
         aria-controls="kw-assistant"
         className={cn(
-          "fixed bottom-[76px] right-3 z-40 flex h-12 items-center gap-2 rounded-lg border border-brand-dark bg-brand pl-2 pr-2 text-[14px] font-bold text-brand-ink transition-colors hover:bg-brand-dark md:bottom-5 md:right-5 md:pr-4",
+          "fixed bottom-[76px] right-3 z-40 flex h-12 items-center gap-2 rounded-sm border border-brand-dark bg-brand pl-2 pr-2 text-[14px] font-bold text-brand-ink transition-colors hover:bg-brand-dark md:bottom-5 md:right-5 md:pr-4",
           open && "max-md:hidden",
         )}
       >
@@ -373,7 +373,7 @@ export function Assistant() {
           aria-modal="true"
           aria-labelledby={titleId}
           onKeyDown={onKeyDown}
-          className="fixed inset-x-2 bottom-[72px] top-16 z-50 flex flex-col overflow-hidden rounded-lg border border-line-strong bg-surface md:inset-x-auto md:bottom-20 md:right-5 md:top-auto md:h-[min(600px,calc(100dvh-120px))] md:w-[390px]"
+          className="fixed inset-x-2 bottom-[72px] top-16 z-50 flex flex-col overflow-hidden rounded-sm border border-line-strong bg-surface md:inset-x-auto md:bottom-20 md:right-5 md:top-auto md:h-[min(600px,calc(100dvh-120px))] md:w-[390px]"
         >
           <header className="flex items-center gap-2.5 border-b border-line bg-yellow-ground px-3 py-2.5">
             <Mascot size={32} />
@@ -437,9 +437,9 @@ export function Assistant() {
               autoComplete="off"
               placeholder={state.awaiting === "pincode" ? "6-digit pincode" : state.awaiting === "search" ? "Book title, author or class" : "For example: NCERT class 10 science"}
               inputMode={state.awaiting === "pincode" ? "numeric" : undefined}
-              className="h-11 min-w-0 flex-1 rounded-md border border-line-strong bg-surface px-3 text-[15px] text-ink placeholder:text-ink-4 outline-none focus:border-ink-2"
+              className="h-11 min-w-0 flex-1 rounded-sm border border-line-strong bg-surface px-3 text-[15px] text-ink placeholder:text-ink-4 outline-none focus:border-ink-2"
             />
-            <button type="submit" disabled={!text.trim() || busy} className="grid h-11 w-11 place-items-center rounded-md bg-ink text-surface disabled:opacity-40" aria-label="Send">
+            <button type="submit" disabled={!text.trim() || busy} className="grid h-11 w-11 place-items-center rounded-sm bg-ink text-surface disabled:opacity-40" aria-label="Send">
               <Icon name="send" size={18} />
             </button>
           </form>
@@ -465,11 +465,11 @@ function MessageView({
   if (m.from === "user") {
     return (
       <div className="flex justify-end">
-        <p className="max-w-[85%] whitespace-pre-line rounded-md bg-ink px-3 py-2 text-[14px] text-surface">{m.text}</p>
+        <p className="max-w-[85%] whitespace-pre-line rounded-sm bg-ink px-3 py-2 text-[14px] text-surface">{m.text}</p>
       </div>
     );
   }
-  const shell = (children: React.ReactNode) => <div className="max-w-[92%] rounded-md bg-surface-2 px-3 py-2.5 text-[14px] text-ink">{children}</div>;
+  const shell = (children: React.ReactNode) => <div className="max-w-[92%] rounded-sm bg-surface-2 px-3 py-2.5 text-[14px] text-ink">{children}</div>;
 
   switch (m.kind) {
     case "text":
@@ -495,7 +495,7 @@ function MessageView({
           {m.chips?.length && last ? (
             <div className="flex flex-wrap gap-1.5">
               {m.chips.map((c) => (
-                <button key={c.label} type="button" onClick={() => onAction(c.action, c.label)} className="rounded-md border border-line-strong bg-surface px-2.5 py-1.5 text-[13px] font-semibold text-ink-2 hover:border-ink-3 hover:text-ink">
+                <button key={c.label} type="button" onClick={() => onAction(c.action, c.label)} className="rounded-sm border border-line-strong bg-surface px-2.5 py-1.5 text-[13px] font-semibold text-ink-2 hover:border-ink-3 hover:text-ink">
                   {c.label}
                 </button>
               ))}
@@ -512,7 +512,7 @@ function MessageView({
               const src = productImage(p, "thumbnail");
               const off = discountPercent(p);
               return (
-                <li key={p.id} className="flex items-center gap-2.5 rounded-md border border-line bg-surface p-2">
+                <li key={p.id} className="flex items-center gap-2.5 rounded-sm border border-line bg-surface p-2">
                   <Link href={`/product/${p.slug}`} className="relative h-14 w-11 shrink-0 overflow-hidden rounded-xs bg-surface-2">
                     {src ? <Image src={src} alt="" fill sizes="44px" className="object-contain" /> : null}
                   </Link>
@@ -535,10 +535,10 @@ function MessageView({
           </Link>
           {last ? (
             <div className="mt-2 flex flex-wrap gap-1.5">
-              <button type="button" onClick={() => onAction({ type: "request", title: m.query }, "Not what I need, request it")} className="rounded-md border border-line-strong bg-surface px-2.5 py-1.5 text-[13px] font-semibold text-ink-2 hover:border-ink-3">
+              <button type="button" onClick={() => onAction({ type: "request", title: m.query }, "Not what I need, request it")} className="rounded-sm border border-line-strong bg-surface px-2.5 py-1.5 text-[13px] font-semibold text-ink-2 hover:border-ink-3">
                 Not here? Request it
               </button>
-              <button type="button" onClick={() => onAction({ type: "intent", intent: "find_book" }, "Search another book")} className="rounded-md border border-line-strong bg-surface px-2.5 py-1.5 text-[13px] font-semibold text-ink-2 hover:border-ink-3">
+              <button type="button" onClick={() => onAction({ type: "intent", intent: "find_book" }, "Search another book")} className="rounded-sm border border-line-strong bg-surface px-2.5 py-1.5 text-[13px] font-semibold text-ink-2 hover:border-ink-3">
                 Search another book
               </button>
             </div>
@@ -552,7 +552,7 @@ function MessageView({
           <ul className="space-y-1.5">
             {m.items.map((o) => (
               <li key={`${o.source ?? "kw"}-${o.id}`}>
-                <Link href={`/account/orders/${o.id}${o.source === "usedbooks" ? "?source=usedbooks" : ""}`} className="flex items-center justify-between gap-2 rounded-md border border-line bg-surface px-2.5 py-2 hover:border-line-strong">
+                <Link href={`/account/orders/${o.id}${o.source === "usedbooks" ? "?source=usedbooks" : ""}`} className="flex items-center justify-between gap-2 rounded-sm border border-line bg-surface px-2.5 py-2 hover:border-line-strong">
                   <span className="min-w-0">
                     <span className="block truncate text-[13px] font-bold text-ink">{o.orderNumber}</span>
                     <span className="block text-[12px] text-ink-3">{formatDate(o.date)}</span>
@@ -571,7 +571,7 @@ function MessageView({
       return shell(
         <div className="flex items-center justify-between gap-3">
           <p>{m.reason}</p>
-          <button type="button" onClick={() => onLogin(m.reason, m.then)} className="shrink-0 rounded-md bg-brand px-3 py-1.5 text-[13px] font-bold text-brand-ink hover:bg-brand-dark">
+          <button type="button" onClick={() => onLogin(m.reason, m.then)} className="shrink-0 rounded-sm bg-brand px-3 py-1.5 text-[13px] font-bold text-brand-ink hover:bg-brand-dark">
             Log in
           </button>
         </div>,
@@ -600,7 +600,7 @@ function DoneNote({ text }: { text: string }) {
   );
 }
 
-const fieldCls = "h-10 w-full rounded-md border border-line-strong bg-surface px-2.5 text-[14px] outline-none focus:border-ink-2";
+const fieldCls = "h-10 w-full rounded-sm border border-line-strong bg-surface px-2.5 text-[14px] outline-none focus:border-ink-2";
 
 function RequestForm({ id, title, onPatch }: { id: string; title: string; onPatch: (id: string, p: Partial<Msg>) => void }) {
   const started = useStartedAt();
@@ -645,7 +645,7 @@ function RequestForm({ id, title, onPatch }: { id: string; title: string; onPatc
         <input name="notes" maxLength={500} placeholder="Edition, class, quantity" className={fieldCls} />
       </label>
       {err ? <p className="text-[12px] text-bad">{err}</p> : null}
-      <button type="submit" disabled={busy} className="h-9 rounded-md bg-brand px-3 text-[13px] font-bold text-brand-ink hover:bg-brand-dark disabled:opacity-60">
+      <button type="submit" disabled={busy} className="h-9 rounded-sm bg-brand px-3 text-[13px] font-bold text-brand-ink hover:bg-brand-dark disabled:opacity-60">
         {busy ? "Sending..." : "Send request"}
       </button>
     </form>
@@ -687,10 +687,10 @@ function TicketForm({ id, onPatch }: { id: string; onPatch: (id: string, p: Part
       </label>
       <label className="block text-[12px] font-semibold text-ink-2">
         Message
-        <textarea name="message" maxLength={5000} rows={3} className="w-full rounded-md border border-line-strong bg-surface px-2.5 py-2 text-[14px] outline-none focus:border-ink-2" />
+        <textarea name="message" maxLength={5000} rows={3} className="w-full rounded-sm border border-line-strong bg-surface px-2.5 py-2 text-[14px] outline-none focus:border-ink-2" />
       </label>
       {err ? <p className="text-[12px] text-bad">{err}</p> : null}
-      <button type="submit" disabled={busy} className="h-9 rounded-md bg-brand px-3 text-[13px] font-bold text-brand-ink hover:bg-brand-dark disabled:opacity-60">
+      <button type="submit" disabled={busy} className="h-9 rounded-sm bg-brand px-3 text-[13px] font-bold text-brand-ink hover:bg-brand-dark disabled:opacity-60">
         {busy ? "Sending..." : "Send to support"}
       </button>
     </form>

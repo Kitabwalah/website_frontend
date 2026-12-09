@@ -58,7 +58,7 @@ export function OrderDetail({ id }: { id: string }) {
           {o.payment?.label ? <p className="mb-2 text-[13px] text-ink-3">{o.payment.label}</p> : null}
           <OrderTotals o={o} />
           {o.refundAmount ? (
-            <p className="mt-2 rounded-md bg-ok-ground px-3 py-2 text-[13px] text-ok">
+            <p className="mt-2 rounded-sm bg-ok-ground px-3 py-2 text-[13px] text-ok">
               {rupees(o.refundAmount)} refunded{o.refundedAt ? ` on ${formatDate(o.refundedAt)}` : ""}. <Link href="/account/refunds" className="font-semibold underline">See refunds</Link>
             </p>
           ) : null}
@@ -137,7 +137,7 @@ function Header({ o, onChanged }: { o: OrderView; onChanged: () => void }) {
       </div>
 
       {o.status === "cancelled" ? (
-        <p className="mt-3 rounded-md bg-bad-ground px-3 py-2 text-[13px] text-bad">
+        <p className="mt-3 rounded-sm bg-bad-ground px-3 py-2 text-[13px] text-bad">
           Cancelled{o.cancelledAt ? ` on ${formatDate(o.cancelledAt)}` : ""}
           {o.cancellationReason ? `. Reason: ${o.cancellationReason}` : ""}
         </p>
@@ -146,7 +146,7 @@ function Header({ o, onChanged }: { o: OrderView; onChanged: () => void }) {
           <ol className="grid grid-cols-7 gap-1" aria-label="Order progress">
             {STEPS.map((s, i) => (
               <li key={s} className="min-w-0">
-                <span className={cn("block h-1.5 rounded-full", i <= step ? "bg-ok" : "bg-surface-2")} />
+                <span className={cn("block h-1.5 circle", i <= step ? "bg-ok" : "bg-surface-2")} />
                 <span className={cn("mt-1 hidden text-[11px] sm:block", i <= step ? "font-semibold text-ink" : "text-ink-4")}>{s}</span>
               </li>
             ))}
@@ -256,7 +256,7 @@ function CancelSheet({ o, onClose, onDone }: { o: OrderView; onClose: () => void
             </label>
           ))}
         </div>
-        {reason === "Other" ? <textarea value={other} onChange={(e) => setOther(e.target.value)} rows={2} maxLength={500} placeholder="Tell us more" className="mt-2 w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-[14px] outline-none focus:border-ink-2" /> : null}
+        {reason === "Other" ? <textarea value={other} onChange={(e) => setOther(e.target.value)} rows={2} maxLength={500} placeholder="Tell us more" className="mt-2 w-full rounded-sm border border-line-strong bg-surface px-3 py-2 text-[14px] outline-none focus:border-ink-2" /> : null}
       </fieldset>
       {paid ? (
         <fieldset className="mt-4">
@@ -394,12 +394,12 @@ function ReturnSheet({ o, line, onClose, onDone }: { o: OrderView; line: OrderLi
       </fieldset>
       <label className="mt-3 block">
         <span className="mb-1 block text-[13px] font-semibold text-ink-2">{reason === "other" ? "Describe the problem" : "Details (optional)"}</span>
-        <textarea value={desc} onChange={(e) => setDesc(e.target.value.slice(0, 2000))} rows={3} className="w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-[14px] outline-none focus:border-ink-2" />
+        <textarea value={desc} onChange={(e) => setDesc(e.target.value.slice(0, 2000))} rows={3} className="w-full rounded-sm border border-line-strong bg-surface px-3 py-2 text-[14px] outline-none focus:border-ink-2" />
       </label>
       {(line.quantity ?? 1) > 1 ? (
         <label className="mt-3 flex items-center gap-2 text-[14px]">
           Quantity to return
-          <select value={qty} onChange={(e) => setQty(Number(e.target.value))} className="h-9 rounded-md border border-line-strong bg-surface px-2">
+          <select value={qty} onChange={(e) => setQty(Number(e.target.value))} className="h-9 rounded-sm border border-line-strong bg-surface px-2">
             {Array.from({ length: line.quantity ?? 1 }, (_, i) => i + 1).map((n) => (
               <option key={n} value={n}>
                 {n}
@@ -412,7 +412,7 @@ function ReturnSheet({ o, line, onClose, onDone }: { o: OrderView; line: OrderLi
         <span className="mb-1 block text-[13px] font-semibold text-ink-2">Photos (up to 6)</span>
         <div className="flex flex-wrap gap-2">
           {photos.map((p) => (
-            <span key={p} className="relative h-16 w-16 overflow-hidden rounded-md bg-surface-2">
+            <span key={p} className="relative h-16 w-16 overflow-hidden rounded-sm bg-surface-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={p} alt="" className="h-full w-full object-cover" />
               <button type="button" onClick={() => setPhotos((x) => x.filter((y) => y !== p))} aria-label="Remove photo" className="absolute right-0 top-0 grid h-5 w-5 place-items-center bg-ink/70 text-surface">
@@ -421,7 +421,7 @@ function ReturnSheet({ o, line, onClose, onDone }: { o: OrderView; line: OrderLi
             </span>
           ))}
           {photos.length < 6 ? (
-            <label className={cn("grid h-16 w-16 cursor-pointer place-items-center rounded-md border border-dashed border-line-strong text-ink-3 hover:border-ink-3", uploading && "opacity-60")}>
+            <label className={cn("grid h-16 w-16 cursor-pointer place-items-center rounded-sm border border-dashed border-line-strong text-ink-3 hover:border-ink-3", uploading && "opacity-60")}>
               <Icon name="upload" size={20} />
               <span className="sr-only">Add photo</span>
               <input type="file" accept="image/*" multiple className="hidden" disabled={uploading} onChange={(e) => void onFiles(e.target.files)} />
@@ -462,7 +462,7 @@ const SHIPMENT_STATUS: Record<string, string> = {
 function ShipmentCard({ s, n }: { s: Shipment; n: number | null }) {
   const events = [...(s.events ?? [])].sort((a, b) => new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime());
   return (
-    <div className="rounded-md border border-line p-3">
+    <div className="rounded-sm border border-line p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[14px] font-bold">
           {n ? `Parcel ${n}: ` : ""}
@@ -475,7 +475,7 @@ function ShipmentCard({ s, n }: { s: Shipment; n: number | null }) {
       {s.actualDeliveredAt ? <p className="mt-1 text-[13px] text-ok">Delivered {formatDate(s.actualDeliveredAt, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</p> : null}
       {s.failedReason ? <p className="mt-1 text-[13px] text-bad">{s.failedReason}</p> : null}
       {s.deliveryOtp && !s.otpVerifiedAt && s.status !== "delivered" ? (
-        <div className="mt-2 inline-flex items-center gap-3 rounded-md bg-yellow-ground px-3 py-2">
+        <div className="mt-2 inline-flex items-center gap-3 rounded-sm bg-yellow-ground px-3 py-2">
           <span className="text-[13px] text-ink-2">Delivery code</span>
           <span className="font-mono text-[20px] font-extrabold tracking-[0.2em]">{s.deliveryOtp}</span>
         </div>
@@ -507,7 +507,7 @@ function ShipmentCard({ s, n }: { s: Shipment; n: number | null }) {
         <ol className="mt-3 space-y-2 border-l border-line pl-4">
           {events.map((e, i) => (
             <li key={`${e.occurredAt}-${i}`} className="relative">
-              <span className={cn("absolute -left-[20.5px] top-1.5 h-2.5 w-2.5 rounded-full", i === 0 ? "bg-ok" : "bg-line-strong")} aria-hidden />
+              <span className={cn("absolute -left-[20.5px] top-1.5 h-2.5 w-2.5 circle", i === 0 ? "bg-ok" : "bg-line-strong")} aria-hidden />
               <p className="text-[13px] font-semibold text-ink">{e.label}</p>
               <p className="text-[12px] text-ink-3">
                 {formatDate(e.occurredAt, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}

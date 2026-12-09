@@ -93,12 +93,12 @@ function LoginDialog() {
 
   return (
     <div className="fixed inset-0 z-[80] flex items-end justify-center bg-ink/50 sm:items-center" onMouseDown={(e) => e.target === e.currentTarget && close()}>
-      <div role="dialog" aria-modal="true" aria-labelledby="login-title" className="relative w-full max-w-[420px] rounded-t-lg bg-surface p-6 sm:rounded-lg">
-        <button onClick={close} className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-md text-ink-3 hover:bg-surface-2" aria-label="Close">
+      <div role="dialog" aria-modal="true" aria-labelledby="login-title" className="relative w-full max-w-[420px] rounded-t-sm bg-surface p-6 sm:rounded-sm">
+        <button onClick={close} className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-sm text-ink-3 hover:bg-surface-2" aria-label="Close">
           <Icon name="close" />
         </button>
         <div className="flex items-center gap-3">
-          <Image src="/brand/kicon.png" alt="" width={40} height={40} className="rounded-md" />
+          <Image src="/brand/kicon.png" alt="" width={40} height={40} className="rounded-sm" />
           <div>
             <h2 id="login-title" className="text-lg font-extrabold text-ink">{step === "id" ? "Log in or sign up" : "Enter the code"}</h2>
             <p className="text-[13px] text-ink-3">
@@ -117,7 +117,7 @@ function LoginDialog() {
           >
             <Honeypot />
             {mode === "phone" ? (
-              <div className="flex h-12 items-center rounded-md border border-line-strong focus-within:border-ink-2">
+              <div className="flex h-12 items-center rounded-sm border border-line-strong focus-within:border-ink-2">
                 <span className="border-r border-line px-3 text-[15px] font-semibold text-ink-2">+91</span>
                 <input
                   autoFocus
@@ -140,7 +140,7 @@ function LoginDialog() {
                 onChange={(e) => setId(e.target.value.trim())}
                 placeholder="Email address"
                 aria-label="Email address"
-                className="h-12 w-full rounded-md border border-line-strong bg-transparent px-3 text-[16px] text-ink outline-none focus:border-ink-2 placeholder:text-ink-4"
+                className="h-12 w-full rounded-sm border border-line-strong bg-transparent px-3 text-[16px] text-ink outline-none focus:border-ink-2 placeholder:text-ink-4"
               />
             )}
             {error ? <p className="mt-2 text-[13px] text-bad">{error}</p> : null}
@@ -176,7 +176,7 @@ function LoginDialog() {
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
               placeholder="6-digit code"
               aria-label="One-time code"
-              className="h-12 w-full rounded-md border border-line-strong bg-transparent px-3 text-center text-[20px] font-bold tracking-[0.4em] text-ink outline-none focus:border-ink-2 placeholder:text-[15px] placeholder:font-normal placeholder:tracking-normal placeholder:text-ink-4"
+              className="h-12 w-full rounded-sm border border-line-strong bg-transparent px-3 text-center text-[20px] font-bold tracking-[0.4em] text-ink outline-none focus:border-ink-2 placeholder:text-[15px] placeholder:font-normal placeholder:tracking-normal placeholder:text-ink-4"
             />
             {error ? <p className="mt-2 text-[13px] text-bad">{error}</p> : null}
             <Button type="submit" size="lg" className="mt-4 w-full" disabled={otp.length < 4} loading={busy}>

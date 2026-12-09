@@ -3,7 +3,7 @@ import type { FaqItem } from "./faq";
 /** Accordion on native details/summary: keyboard and screen-reader friendly with no script. */
 export function FaqList({ items, openFirst = false }: { items: FaqItem[]; openFirst?: boolean }) {
   return (
-    <div className="divide-y divide-line rounded-lg border border-line bg-surface">
+    <div className="divide-y divide-line rounded-sm border border-line bg-surface">
       {items.map((f, i) => (
         <details key={f.q} className="group" open={openFirst && i === 0}>
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3.5 text-[15px] font-semibold text-ink marker:hidden [&::-webkit-details-marker]:hidden">

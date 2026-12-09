@@ -16,6 +16,7 @@ const RULES: { intent: Intent; words: (string | RegExp)[] }[] = [
   { intent: "human", words: ["human", "person", "agent", "talk to", "speak to", "call me", "customer care", "customer service", "support", "helpline", "complaint", "baat karni", "baat karna", "kisi se baat", "contact", "whatsapp", "phone number"] },
   { intent: "find_book", words: ["book", "books", "kitab", "kitaab", "find", "search", "looking for", "want", "need", "buy", "chahiye", "chaiye", "milega", "mil jayega", "price of", "ncert", "guide", "novel", "class", "stationery", "notebook", "pen"] },
   { intent: "thanks", words: ["thanks", "thank you", "thank u", "thx", "dhanyavad", "shukriya", "ok thanks"] },
+  // slop-ok[kitsch]: greeting words the assistant understands, not a visual motif
   { intent: "greeting", words: [/^(hi|hello|hey|hii+|namaste|namaskar|good (morning|evening|afternoon))\b/, "help", "madad", "menu", "start"] },
 ];
 

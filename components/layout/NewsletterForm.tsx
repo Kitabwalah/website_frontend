@@ -45,8 +45,8 @@ export function NewsletterForm() {
       <Honeypot />
       <div className="flex">
         <label className="sr-only" htmlFor="nl-email">Email</label>
-        <input id="nl-email" name="email" type="email" required placeholder="Email for offers and new arrivals" aria-invalid={error ? true : undefined} aria-describedby={error ? "nl-error" : undefined} className="h-10 min-w-0 flex-1 rounded-l-md border border-surface/20 bg-surface/5 px-3 text-surface placeholder:text-surface/45 outline-none focus:border-surface/60" />
-        <button disabled={busy} className="h-10 rounded-r-md bg-brand px-4 text-[13px] font-bold text-brand-ink hover:bg-brand-dark disabled:opacity-60">
+        <input id="nl-email" name="email" type="email" required placeholder="Email for offers and new arrivals" aria-invalid={error ? true : undefined} aria-describedby={error ? "nl-error" : undefined} className="h-10 min-w-0 flex-1 rounded-l-sm border border-surface/20 bg-surface/5 px-3 text-surface placeholder:text-surface/45 outline-none focus:border-surface/60" />
+        <button disabled={busy} className="h-10 rounded-r-sm bg-brand px-4 text-[13px] font-bold text-brand-ink hover:bg-brand-dark disabled:opacity-60">
           {busy ? "Sending" : "Subscribe"}
         </button>
       </div>
