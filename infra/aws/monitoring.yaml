@@ -1,0 +1,80 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Kitabwalah - CloudWatch alarms and a dashboard for the API (ALB + ASG) so problems page the team before customers notice.
+Parameters:
+  LoadBalancerFullName:
+    Type: String
+    Description: ALB "full name" (app/<name>/<id>) from the EC2 console > Load balancers.
+  TargetGroupFullName:
+    Type: String
+    Description: Target group full name (targetgroup/<name>/<id>).
+  AsgName:
+    Type: String
+    Default: kw-api-asg
+Resources:
+  Api5xx:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: kw-api-5xx
+      Namespace: AWS/ApplicationELB
+      MetricName: HTTPCode_Target_5XX_Count
+      Dimensions: [{ Name: LoadBalancer, Value: !Ref LoadBalancerFullName }]
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 25
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!ImportValue kw-ops-alerts-arn]
+  ApiLatency:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: kw-api-latency-p95
+      Namespace: AWS/ApplicationELB
+      MetricName: TargetResponseTime
+      Dimensions: [{ Name: LoadBalancer, Value: !Ref LoadBalancerFullName }]
+      ExtendedStatistic: p95
+      Period: 300
+      EvaluationPeriods: 2
+      Threshold: 1.5
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions: [!ImportValue kw-ops-alerts-arn]
+  UnhealthyHosts:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: kw-api-unhealthy-hosts
+      Namespace: AWS/ApplicationELB
+      MetricName: UnHealthyHostCount
+      Dimensions:
+        - { Name: LoadBalancer, Value: !Ref LoadBalancerFullName }
+        - { Name: TargetGroup, Value: !Ref TargetGroupFullName }
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 3
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      AlarmActions: [!ImportValue kw-ops-alerts-arn]
+  HighCpu:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: kw-api-cpu-high
+      Namespace: AWS/EC2
+      MetricName: CPUUtilization
+      Dimensions: [{ Name: AutoScalingGroupName, Value: !Ref AsgName }]
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 3
+      Threshold: 75
+      ComparisonOperator: GreaterThanThreshold
+      AlarmActions: [!ImportValue kw-ops-alerts-arn]
+  Dashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: kitabwalah
+      DashboardBody: !Sub |
+        {"widgets":[
+          {"type":"metric","x":0,"y":0,"width":12,"height":6,"properties":{"title":"API requests and 5xx","region":"${AWS::Region}","metrics":[["AWS/ApplicationELB","RequestCount","LoadBalancer","${LoadBalancerFullName}",{"stat":"Sum"}],[".","HTTPCode_Target_5XX_Count",".",".",{"stat":"Sum"}]],"period":300}},
+          {"type":"metric","x":12,"y":0,"width":12,"height":6,"properties":{"title":"API latency p95 (s)","region":"${AWS::Region}","metrics":[["AWS/ApplicationELB","TargetResponseTime","LoadBalancer","${LoadBalancerFullName}",{"stat":"p95"}]],"period":300}},
+          {"type":"metric","x":0,"y":6,"width":12,"height":6,"properties":{"title":"API CPU (ASG)","region":"${AWS::Region}","metrics":[["AWS/EC2","CPUUtilization","AutoScalingGroupName","${AsgName}"]],"period":300}},
+          {"type":"metric","x":12,"y":6,"width":12,"height":6,"properties":{"title":"Healthy / unhealthy hosts","region":"${AWS::Region}","metrics":[["AWS/ApplicationELB","HealthyHostCount","LoadBalancer","${LoadBalancerFullName}","TargetGroup","${TargetGroupFullName}"],[".","UnHealthyHostCount",".",".",".","."]],"period":60}}
+        ]}

@@ -1,0 +1,61 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Kitabwalah - Amazon SES for CRM email campaigns and transactional mail (domain identity, DKIM, configuration set, bounce/complaint feedback to the backend).
+Parameters:
+  Domain:
+    Type: String
+    Default: kitabwalah.com
+  FeedbackWebhookUrl:
+    Type: String
+    Description: HTTPS endpoint on the backend that receives SNS bounce/complaint notifications (CRM marks contacts suppressed). Leave blank to skip the subscription.
+    Default: ""
+Conditions:
+  HasWebhook: !Not [!Equals [!Ref FeedbackWebhookUrl, ""]]
+Resources:
+  DomainIdentity:
+    Type: AWS::SES::EmailIdentity
+    Properties:
+      EmailIdentity: !Ref Domain
+      DkimSigningAttributes: { NextSigningKeyLength: RSA_2048_BIT }
+      FeedbackAttributes: { EmailForwardingEnabled: false }
+      MailFromAttributes: { MailFromDomain: !Sub "mail.${Domain}", BehaviorOnMxFailure: USE_DEFAULT_VALUE }
+  ConfigSet:
+    Type: AWS::SES::ConfigurationSet
+    Properties:
+      Name: kw-crm
+      ReputationOptions: { ReputationMetricsEnabled: true }
+      SendingOptions: { SendingEnabled: true }
+      SuppressionOptions: { SuppressedReasons: [BOUNCE, COMPLAINT] }
+  FeedbackTopic:
+    Type: AWS::SNS::Topic
+    Properties: { TopicName: kw-ses-feedback }
+  FeedbackTopicPolicy:
+    Type: AWS::SNS::TopicPolicy
+    Properties:
+      Topics: [!Ref FeedbackTopic]
+      PolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ses.amazonaws.com }
+            Action: sns:Publish
+            Resource: !Ref FeedbackTopic
+  FeedbackDestination:
+    Type: AWS::SES::ConfigurationSetEventDestination
+    Properties:
+      ConfigurationSetName: !Ref ConfigSet
+      EventDestination:
+        Name: kw-feedback-to-sns
+        Enabled: true
+        MatchingEventTypes: [bounce, complaint, reject]
+        SnsDestination: { TopicARN: !Ref FeedbackTopic }
+  WebhookSubscription:
+    Type: AWS::SNS::Subscription
+    Condition: HasWebhook
+    Properties:
+      TopicArn: !Ref FeedbackTopic
+      Protocol: https
+      Endpoint: !Ref FeedbackWebhookUrl
+Outputs:
+  ConfigurationSetName: { Value: !Ref ConfigSet }
+  DkimRecord1: { Value: !Sub "${DomainIdentity.DkimDNSTokenName1} CNAME ${DomainIdentity.DkimDNSTokenValue1}" }
+  DkimRecord2: { Value: !Sub "${DomainIdentity.DkimDNSTokenName2} CNAME ${DomainIdentity.DkimDNSTokenValue2}" }
+  DkimRecord3: { Value: !Sub "${DomainIdentity.DkimDNSTokenName3} CNAME ${DomainIdentity.DkimDNSTokenValue3}" }

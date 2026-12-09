@@ -44,3 +44,33 @@ Who it serves:
 
 ## Admin portal
 - "Business" area: Requests (list, filters, detail with items, status, notes, timeline), Quote builder (prefilled lines, prices, GST, totals, PDF preview, send by email/WhatsApp, status), Catalog manager, Contacts (opt-in list, export CSV).
+
+---
+
+# v2 (owner feedback, 2026-12-10): schools order through a verified B2B requisition, not a bulk catalog
+
+## School flow (replaces the simple basket for schools)
+1. **Verify the school** first: school name, UDISE code, board (CBSE/ICSE/Bihar Board/other), affiliation number, address + pincode, principal/contact name, designation, phone (OTP), official email, optional document (affiliation letter / letterhead) via the upload API. Status: `pending` -> `verified` / `rejected` by admin. A verified school can raise requisitions; an unverified one can still submit, flagged "unverified".
+2. **Requisition builder (B2B marketplace style):**
+   - Search box over our real catalogue (`/catalog/search`) **and** the B2B catalog items (uniforms, diaries, ERP...). Results show product cards; "Add" with quantity.
+   - **Books** are entered as structured lines: class, subject, publication/publisher, title (optional), medium (English/Hindi), quantity. Matched to a real product when possible.
+   - **Uniforms and kits**: item (tie, belt, blazer, diary, ID card...), size breakdown or quantity, colour/logo notes.
+   - **Services** (ERP, website, smart class): a short needs form per service (modules wanted, number of students, timeline).
+   - **Not found?** Any search with no match can be added as a custom line; it is stored as `custom` and appears in admin "Items to add to catalog".
+3. **Review & submit** ("final checkout" without payment): grouped summary, edit quantities, delivery timeline wanted, notes, consent. Submit -> requisition number `KWB-...`.
+4. **Acknowledgement email** to the school ("We have your requisition and are reviewing it; our team will contact you") + team email to `B2B_NOTIFY_EMAILS` (akshay@kitabwalah.com).
+5. **Auto quote draft**: on submit the backend creates the CRM lead and a draft quote with one line per requisition line (matched product price as the suggested rate when known). Admin sets rates and **discount % per line or overall**, delivery charge, validity; generates PDF; sends by email and WhatsApp. Quote page lets the school accept.
+6. **Manual quotes**: admin can create a quote from scratch (choose or create the school/customer, add lines by searching products or free text).
+
+API additions (backend):
+- `POST /business/schools` (create/verify request), `GET /business/schools/me` (signed-in status), admin `GET/PATCH /admin/business/schools` (verify/reject with reason).
+- `POST /business/requisitions` `{ schoolId?, school (if new), lines: [{ kind: 'product'|'book'|'uniform'|'service'|'custom', productId?, catalogItemId?, class?, subject?, publisher?, title?, medium?, sizeBreakdown?, quantity, notes?, serviceDetails? }], deliveryBy?, notes, marketingOptIn }` -> creates request + lead + draft quote.
+- Admin quote lines gain `discountPercent`; quote gains `overallDiscountPercent`; `POST /admin/business/quotes` for manual quotes; `GET /admin/business/catalog/pending-items` for custom lines to promote into the catalog.
+
+## Kitabwalah Publication
+A page and system for our own publishing house (`/publication`):
+- Our titles and series (catalogue filtered to the publication's own products; class/subject filters), new releases.
+- **School adoption**: schools ask for specimen/sample copies and adoption quotes (goes into the same requisition/quote flow, segment `publication`).
+- **Authors**: manuscript/proposal submission form (subject, class level, synopsis, sample upload) -> CRM lead `author`.
+- **Distributors/dealers**: enquiry form -> CRM lead `dealer`.
+- Admin: mark which vendor/publisher is "Kitabwalah Publication", manage series, see adoption/author/dealer leads in the CRM.

@@ -1,0 +1,40 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Kitabwalah - ops alert topic and a monthly cost budget that emails before credits are burned.
+Parameters:
+  AlertEmail:
+    Type: String
+    Description: Who gets cost and health alerts (confirm the SNS subscription email).
+  MonthlyBudgetUsd:
+    Type: Number
+    Default: 150
+    Description: Monthly spend ceiling to watch (gross cost, before credits).
+Resources:
+  OpsAlerts:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: kw-ops-alerts
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref AlertEmail
+  MonthlyBudget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: kw-monthly
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: { Amount: !Ref MonthlyBudgetUsd, Unit: USD }
+        CostTypes:
+          IncludeCredit: false   # watch real usage even while credits pay for it
+          IncludeRefund: false
+      NotificationsWithSubscribers:
+        - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 50, ThresholdType: PERCENTAGE }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }]
+        - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 80, ThresholdType: PERCENTAGE }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }]
+        - Notification: { NotificationType: FORECASTED, ComparisonOperator: GREATER_THAN, Threshold: 100, ThresholdType: PERCENTAGE }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref AlertEmail }]
+Outputs:
+  OpsAlertsTopicArn:
+    Value: !Ref OpsAlerts
+    Export: { Name: kw-ops-alerts-arn }
