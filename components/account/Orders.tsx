@@ -5,9 +5,8 @@ import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { errorMessage } from "@/lib/api";
 import { cn, rupees } from "@/lib/format";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { Button, ButtonLink, EmptyState } from "@/components/checkout/kit";
 import { Icon } from "@/components/ui/Icon";
-import { EmptyState } from "@/components/ui/primitives";
 import { ordersApi } from "@/components/checkout/commerce";
 import { ErrorPanel, ListSkeleton, PageTitle } from "./AccountShell";
 import { Chip, LineThumb, orderHeadline, placedOn, statusTone } from "./orderBits";
@@ -37,14 +36,14 @@ export function Orders() {
   return (
     <div>
       <PageTitle title="Your orders" />
-      <div className="no-scrollbar -mx-1 mb-3 flex gap-2 overflow-x-auto px-1">
+      <div className="no-scrollbar -mx-3 mb-4 flex gap-2 overflow-x-auto px-3 sm:mx-0 sm:px-0">
         {FILTERS.map((f) => (
           <button
             key={f.value}
             type="button"
             onClick={() => setStatus(f.value)}
             aria-pressed={status === f.value}
-            className={cn("h-9 shrink-0 rounded-sm border px-3 text-[13px] font-semibold", status === f.value ? "border-ink bg-ink text-surface" : "border-line-strong bg-surface text-ink-2 hover:border-ink-3")}
+            className={cn("h-9 shrink-0 circle px-3.5 text-[14px] transition-[background-color,transform] duration-150 active:scale-[.97]", status === f.value ? "bg-brand-tint font-semibold text-ink" : "bg-surface font-medium text-ink-2 hover:text-ink")}
           >
             {f.label}
           </button>
@@ -54,18 +53,20 @@ export function Orders() {
       {q.isLoading ? (
         <ListSkeleton rows={4} />
       ) : orders.length === 0 && !q.error ? (
-        <div className="rounded-sm bg-surface">
-          <EmptyState icon={<Icon name="box" size={44} />} title={status ? "No orders with this status" : "No orders yet"} body={status ? undefined : "Orders you place on the website or the app show up here."} action={status ? undefined : <ButtonLink href="/shop">Shop books</ButtonLink>} />
+        /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+        <div className="rounded-2xl bg-surface">
+          <EmptyState icon={<Icon name="box" size={36} />} title={status ? "No orders with this status" : "No orders yet"} body={status ? undefined : "Orders you place on the website or the app show up here."} action={status ? undefined : <ButtonLink href="/shop" size="lg">Shop books</ButtonLink>} />
         </div>
       ) : (
-        <ul className="space-y-2">
+        <ul className="space-y-3">
           {orders.map((o) => (
             <li key={`${o.source ?? "k"}-${o.id}`}>
-              <Link href={`/account/orders/${o.id}${o.source === "usedbooks" ? "?source=usedbooks" : ""}`} className="block rounded-sm border border-transparent bg-surface p-4 hover:border-line-strong">
+              {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+              <Link href={`/account/orders/${o.id}${o.source === "usedbooks" ? "?source=usedbooks" : ""}`} className="group block rounded-lg bg-surface p-4 transition-[transform,background-color] duration-200 hover:bg-surface-2 active:scale-[.99] sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="text-[14px] font-bold">{o.orderNumber}</p>
-                    <p className="text-[12px] text-ink-3">Placed {placedOn(o)}</p>
+                    <p className="text-[16px] font-semibold tabular-nums text-ink">{o.orderNumber}</p>
+                    <p className="text-[13px] text-ink-3">Placed {placedOn(o)}</p>
                   </div>
                   <Chip tone={statusTone(o.status)}>{orderHeadline(o)}</Chip>
                 </div>
@@ -75,11 +76,11 @@ export function Orders() {
                   ))}
                   {o.items.length > 4 ? <span className="text-[13px] text-ink-3">+{o.items.length - 4} more</span> : null}
                   <span className="ml-auto text-right">
-                    <span className="block text-[15px] font-extrabold tabular-nums">{rupees(o.totals.total)}</span>
+                    <span className="block text-[17px] font-semibold tabular-nums">{rupees(o.totals.total)}</span>
                     <span className="block text-[12px] text-ink-3">{o.payment?.label ?? (o.isCod ? "Cash on delivery" : "Prepaid")}</span>
                   </span>
                 </div>
-                {o.delivery?.displayLabel && o.status !== "cancelled" && o.status !== "delivered" ? <p className="mt-2 text-[13px] font-semibold text-ok">{o.delivery.displayLabel}</p> : null}
+                {o.delivery?.displayLabel && o.status !== "cancelled" && o.status !== "delivered" ? <p className="mt-3 flex items-center gap-1.5 border-t border-line-soft pt-3 text-[14px] font-semibold text-ok"><Icon name="truck" size={16} />{o.delivery.displayLabel}</p> : null}
               </Link>
             </li>
           ))}
@@ -87,7 +88,7 @@ export function Orders() {
       )}
       {q.hasNextPage ? (
         <div className="mt-3 text-center">
-          <Button variant="secondary" onClick={() => void q.fetchNextPage()} loading={q.isFetchingNextPage}>
+          <Button variant="outline" size="lg" onClick={() => void q.fetchNextPage()} loading={q.isFetchingNextPage}>
             Show more orders
           </Button>
         </div>

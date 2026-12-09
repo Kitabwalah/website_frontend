@@ -1,0 +1,107 @@
+/*
+ * Motion for the commerce kit (DESIGN_DIRECTION §11). CSS only, so it costs no
+ * JS. Springs are approximated with overshooting curves of the same visual
+ * duration. globals.css cuts every animation to ~0ms under reduced motion and
+ * `both` fill keeps the final frame, so nothing is lost without motion.
+ */
+
+/* spring.sheet: visualDuration .4, bounce .1 */
+@keyframes sheetUp {
+  from { transform: translate3d(0, 100%, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+@keyframes sheetDown {
+  from { transform: translate3d(0, var(--drag, 0px), 0); }
+  to { transform: translate3d(0, 100%, 0); }
+}
+/* spring.smooth on desktop dialogs: scale .96 to 1 + opacity */
+@keyframes dialogIn {
+  from { opacity: 0; transform: scale(.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes dialogOut {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(.97); }
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+.scrim { animation: fade 200ms var(--ease-out) both; }
+.scrimOut { animation: fadeOut 220ms cubic-bezier(.4, 0, 1, 1) both; }
+
+.panel { animation: sheetUp 420ms cubic-bezier(.2, 1.08, .32, 1) both; }
+.panelOut { animation: sheetDown 220ms cubic-bezier(.4, 0, 1, 1) both; }
+@media (min-width: 768px) {
+  .panel { animation: dialogIn 360ms cubic-bezier(.22, 1, .36, 1) both; }
+  .panelOut { animation: dialogOut 180ms cubic-bezier(.4, 0, 1, 1) both; }
+}
+.dragging { transition: none !important; animation: none !important; }
+.settle { transition: transform 320ms cubic-bezier(.2, 1.08, .32, 1); }
+
+/* A step inside a sheet pushes in: slide 24px + fade, 240ms */
+@keyframes push { from { opacity: 0; transform: translate3d(24px, 0, 0); } to { opacity: 1; transform: none; } }
+.push { animation: push 240ms var(--ease-out) both; }
+
+/* Sticky bars enter from below (spring.sheet) */
+@keyframes barIn { from { transform: translate3d(0, 100%, 0); } to { transform: none; } }
+.barIn { animation: barIn 420ms cubic-bezier(.2, 1.08, .32, 1) both; }
+
+/* Number roll (stepper-change): old digit leaves, new one enters from 8px */
+@keyframes rollUp { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: none; } }
+@keyframes rollDown { from { opacity: 0; transform: translate3d(0, -8px, 0); } to { opacity: 1; transform: none; } }
+.rollUp { display: inline-block; animation: rollUp 160ms var(--ease-out) both; }
+.rollDown { display: inline-block; animation: rollDown 160ms var(--ease-out) both; }
+
+/* spring.bouncy pop: heart, chip check, success badge */
+@keyframes pop { 0% { transform: scale(.8); } 55% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.pop { animation: pop 380ms cubic-bezier(.34, 1.56, .64, 1) both; }
+
+/* Cart authored moment: savings row tint flashes once */
+@keyframes flash { 0%, 100% { background-color: var(--color-ok-ground); } 45% { background-color: #d1f2e1; } }
+.flash { animation: flash 480ms var(--ease-out) both; }
+
+/* Success tick: ring scales in, then the check draws */
+@keyframes ring { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes halo { 0% { transform: scale(.8); opacity: .55; } 100% { transform: scale(1.5); opacity: 0; } }
+.tickRing { transform-origin: center; animation: ring 520ms cubic-bezier(.34, 1.56, .64, 1) both; }
+.tickCheck { stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw 360ms 360ms var(--ease-out) forwards; }
+.tickHalo { transform-origin: center; animation: halo 900ms 200ms var(--ease-out) both; }
+@media (prefers-reduced-motion: reduce) {
+  .tickCheck { stroke-dashoffset: 0; animation: none; }
+  .tickHalo { display: none; }
+}
+
+/* Chip check glyph grows in (spring.snappy) */
+@keyframes chipCheck { from { width: 0; opacity: 0; } to { width: 16px; opacity: 1; } }
+.chipCheck { display: inline-grid; overflow: hidden; animation: chipCheck 300ms cubic-bezier(.3, 1.3, .5, 1) both; }
+
+/* Accordion chevron and content */
+.chev { transition: transform 200ms cubic-bezier(.4, 0, .6, 1); }
+@keyframes reveal { from { opacity: 0; transform: translate3d(0, -4px, 0); } to { opacity: 1; transform: none; } }
+.reveal { animation: reveal 240ms var(--ease-out) both; }
+
+/* Segmented thumb slides with spring.snappy */
+.thumb { transition: transform 320ms cubic-bezier(.3, 1.25, .5, 1), width 320ms cubic-bezier(.3, 1.25, .5, 1); }
+
+/* Category hero sub-plates fan in (authored moment, §11.4) */
+@keyframes fanIn { from { opacity: 0; transform: translate3d(calc(var(--i, 0) * -12px), 12px, 0) scale(.96); } to { opacity: 1; transform: none; } }
+.fan { animation: fanIn 420ms cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(var(--i, 0) * 60ms); }
+
+/* Progress capsule fill (§10.23) */
+.fill { transition: transform 300ms var(--ease-out); transform-origin: left center; }
+
+/* PDP authored moment: cover settles as the page scrolls (CSS scroll timeline where supported) */
+@supports (animation-timeline: scroll()) {
+  @keyframes settle { from { transform: scale(1); } to { transform: scale(.94); } }
+  .coverSettle { animation: settle linear both; animation-timeline: scroll(root); animation-range: 0 240px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coverSettle { animation: none !important; }
+}
+
+/* Timeline dot for the current shipment step */
+/* slop-ok[shadow]: pulse ring on the live tracking dot, not elevation */
+@keyframes beat { 0%, 100% { box-shadow: 0 0 0 0 rgba(16, 167, 96, .35); } 50% { box-shadow: 0 0 0 6px rgba(16, 167, 96, 0); } }
+/* slop-ok[infinite-loop]: live status dot on the current tracking step, stops under reduced motion */
+.beat { animation: beat 1.8s ease-in-out infinite; }

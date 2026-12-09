@@ -14,10 +14,11 @@ import { cn } from "@/lib/format";
 import { Icon } from "@/components/ui/Icon";
 import { toast } from "@/components/ui/Toast";
 
+// slop-ok[copy-us-spelling]: Indian English, the site calls it the cart everywhere
 export function UsedAddButton({ id, title, inStock, compact = true, className }: { id: number; title: string; inStock: boolean; compact?: boolean; className?: string }) {
   const qty = useCart((s) => s.lines.find((l) => l.productId === id && l.source === "usedbooks")?.quantity ?? 0);
   const [busy, setBusy] = useState(false);
-  const h = compact ? "h-8 min-w-[64px] text-[13px]" : "h-11 min-w-[140px] text-[15px]";
+  const h = compact ? "h-8 w-16 sm:w-[72px] text-[12px]" : "h-12 min-w-[160px] text-[16px]";
 
   const run = async (fn: () => Promise<unknown>) => {
     if (busy) return;
@@ -32,7 +33,7 @@ export function UsedAddButton({ id, title, inStock, compact = true, className }:
   };
 
   if (!inStock) {
-    return <span className={cn("inline-flex items-center rounded-sm border border-line px-2.5 font-semibold text-ink-4", h, className)}>Sold out</span>;
+    return <span className={cn("inline-flex items-center justify-center rounded-sm px-1 text-[12px] font-semibold text-bad", h, className)}>Out of stock</span>;
   }
 
   if (qty === 0) {
@@ -52,7 +53,7 @@ export function UsedAddButton({ id, title, inStock, compact = true, className }:
             toast.ok("Added to cart");
           });
         }}
-        className={cn("inline-flex items-center justify-center rounded-sm border border-ok bg-ok-ground px-3 font-bold text-ok transition-colors hover:bg-ok hover:text-surface", h, className)}
+        className={cn("inline-flex items-center justify-center rounded-sm border border-ok bg-[#f3fbf6] font-bold tracking-[0.02em] text-ok transition-[background-color,transform] duration-150 hover:bg-ok-ground active:scale-[.92]", h, className)}
       >
         ADD
       </button>

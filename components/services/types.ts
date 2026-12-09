@@ -58,6 +58,9 @@ export interface PrintQuote {
   totalPaise: number;
   gstPercent: number;
   delivery?: PrintDelivery | null;
+  /** Delivery fee inside totalPaise; only priced when the quote named a saved address. */
+  deliveryPaise?: number;
+  deliveryCharge?: { source: string; feePaise: number; fee: string; gstPaise: number; chargePaise: number; freeAbovePaise: number | null; waived: boolean } | null;
 }
 export interface PrintOrderItem {
   id: number;

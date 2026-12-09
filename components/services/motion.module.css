@@ -1,0 +1,160 @@
+/*
+ * Motion for the service pages (DESIGN_DIRECTION §11, APP_PARITY §2.3, §3.3).
+ * Transform and opacity only. Every loop and entrance is off under reduced motion,
+ * where elements show their final, static state.
+ */
+
+/* Springs as CSS linear() curves (Motion's visualDuration + bounce model). */
+.vars {
+  --spring-snappy: linear(0, 0.18 5%, 0.56 14%, 0.86 25%, 1.03 37%, 1.06 45%, 1.03 58%, 1 74%, 1);
+  --spring-bouncy: linear(0, 0.22 5%, 0.68 14%, 1.02 25%, 1.13 33%, 1.1 41%, 1 55%, 0.98 66%, 1);
+  --ease-out-cubic: cubic-bezier(.215, .61, .355, 1);
+}
+
+/* kw-rise: the app's FadeInView (240ms, 8px rise, 40ms stagger via --i). */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.rise {
+  animation: rise 240ms cubic-bezier(.215, .61, .355, 1) both;
+  animation-delay: calc(var(--d, 0ms) + var(--i, 0) * 40ms);
+}
+
+/* Hero art: opacity + scale .98 to 1, 320ms. */
+@keyframes artIn {
+  from { opacity: 0; transform: scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+.artIn { animation: artIn 320ms cubic-bezier(.215, .61, .355, 1) 80ms both; }
+
+/* Van drives in from the left once (web addition, 420ms at 200ms). */
+@keyframes driveIn {
+  from { opacity: 0; transform: translateX(-24px); }
+  to { opacity: 1; transform: none; }
+}
+.driveIn { animation: driveIn 420ms cubic-bezier(.215, .61, .355, 1) 200ms both; }
+
+/* Paper sheets slide up out of the stack, staggered (print hero entrance). */
+@keyframes sheetUp {
+  from { opacity: 0; transform: translateY(18px) rotate(var(--rot, 0deg)); }
+  to { opacity: 1; transform: translateY(0) rotate(var(--rot, 0deg)); }
+}
+.sheetUp { animation: sheetUp 520ms var(--spring-snappy, cubic-bezier(.22, 1, .36, 1)) both; animation-delay: calc(260ms + var(--i, 0) * 90ms); }
+
+/* Upload scan (UploadDocumentIllustration): beam sweeps 54 units, lines pulse. */
+@keyframes beam {
+  from { transform: translateY(0); }
+  to { transform: translateY(54px); }
+}
+@keyframes linesBreathe {
+  from { opacity: .6; }
+  to { opacity: 1; }
+}
+/* slop-ok[infinite-loop]: upload in progress indicator, the app's scan loader; stops when the upload ends */
+.beam { animation: beam 1.2s cubic-bezier(.455, .03, .515, .955) infinite alternate; }
+/* slop-ok[infinite-loop]: upload in progress indicator, the app's scan loader; stops when the upload ends */
+.pulse { animation: linesBreathe .8s linear infinite alternate; }
+
+/* Success tick: circle springs in, rings ripple out, check draws, confetti bursts. Plays once. */
+@keyframes tickCircle {
+  /* slop-ok[scale-zero]: the app's GreenTick circle grows from a point, a success mark not a panel entrance */
+  0% { transform: scale(0); }
+  100% { transform: scale(1); }
+}
+@keyframes tickRing {
+  0% { opacity: .55; transform: scale(.6); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+@keyframes tickDraw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes confetti {
+  0% { opacity: 0; transform: translate(0, 0) scale(.4); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1) rotate(var(--r, 90deg)); }
+}
+.tickCircle { transform-box: fill-box; transform-origin: center; animation: tickCircle 480ms var(--spring-bouncy, cubic-bezier(.34, 1.56, .64, 1)) both; }
+.tickRing { transform-box: fill-box; transform-origin: center; animation: tickRing 900ms cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(160ms + var(--i, 0) * 140ms); }
+.tickPath { stroke-dasharray: 60; stroke-dashoffset: 60; animation: tickDraw 360ms cubic-bezier(.65, 0, .35, 1) 300ms forwards; }
+.confetti { transform-box: fill-box; transform-origin: center; animation: confetti 900ms cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc(240ms + var(--i, 0) * 30ms); }
+
+/* Number roll (AnimatedCount): the new value enters from 8px, direction from --dir. */
+@keyframes rollIn {
+  from { opacity: 0; transform: translateY(calc(var(--dir, 1) * 0.55em)); }
+  to { opacity: 1; transform: none; }
+}
+.roll { display: inline-block; animation: rollIn 180ms cubic-bezier(.215, .61, .355, 1) both; }
+
+/* PopOnChange: 1 to 1.1 to 1 on a total change. */
+@keyframes pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+.pop { display: inline-block; animation: pop 320ms var(--spring-bouncy, cubic-bezier(.34, 1.56, .64, 1)) both; }
+
+/* Option card radio dot pops to 1.2 then settles. */
+@keyframes dot {
+  0% { transform: scale(.4); }
+  60% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+.dot { animation: dot 260ms var(--spring-bouncy, cubic-bezier(.34, 1.56, .64, 1)) both; }
+
+/* Sticky bottom bar and sheets: y 100% to 0 with spring.sheet. */
+@keyframes barUp {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+.barUp { animation: barUp 420ms var(--spring-snappy, cubic-bezier(.22, 1, .36, 1)) both; }
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.fadeIn { animation: fadeIn 200ms ease-out both; }
+
+/* Dialog on desktop: scale .96 to 1 + fade (spring.smooth). */
+@keyframes dialogIn {
+  from { opacity: 0; transform: scale(.96); }
+  to { opacity: 1; transform: none; }
+}
+.dialogIn { animation: dialogIn 260ms cubic-bezier(.22, 1, .36, 1) both; }
+
+/* Mascot: wave every 6s, blink at random (the app's FloatingMascot). */
+@keyframes wave {
+  0%, 88%, 100% { transform: rotate(0); }
+  90% { transform: rotate(-8deg); }
+  93% { transform: rotate(8deg); }
+  96% { transform: rotate(-6deg); }
+}
+/* slop-ok[infinite-loop]: the app's mascot wave, one small gesture every 6s; off under reduced motion */
+.wave { transform-origin: 50% 90%; animation: wave 6s ease-in-out 2s infinite; }
+@keyframes blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(.05); }
+}
+/* slop-ok[infinite-loop]: the app's mascot blink; off under reduced motion */
+.blink { transform-origin: 50% 42%; animation: blink 4.2s linear 1s infinite; }
+
+/* FAQ accordion: answer rises in when its details opens (the app's FAQItem, 180ms, 4px). */
+.faq[open] .faqA { animation: rise 220ms cubic-bezier(.215, .61, .355, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .faq[open] .faqA { animation: none; }
+  .rise, .artIn, .driveIn, .sheetUp, .roll, .pop, .dot, .barUp, .fadeIn, .dialogIn { animation: none; }
+  .beam, .pulse, .wave, .blink { animation: none; }
+  .tickCircle, .tickRing, .confetti { animation: none; }
+  .tickRing, .confetti { opacity: 0; }
+  .tickPath { animation: none; stroke-dashoffset: 0; }
+}
+
+/* Request a book: the magnifier glides across the book once (§11.4 hero nudge). */
+@keyframes seek {
+  0% { transform: translate(-34px, 10px); }
+  60% { transform: translate(8px, -4px); }
+  100% { transform: translate(0, 0); }
+}
+.seek { animation: seek 1100ms cubic-bezier(.22, 1, .36, 1) 200ms both; }
+@media (prefers-reduced-motion: reduce) { .seek { animation: none; } }

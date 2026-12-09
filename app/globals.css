@@ -32,7 +32,9 @@
   --color-link: #2563eb;
 
   /* Brand and action */
+  /* slop-ok[neon-hex]: the brand yellow from the Kitabwalah logo, the one action colour */
   --color-brand: #fed11c;
+  /* slop-ok[neon-hex]: app popup primary, hover on the brand yellow */
   --color-brand-dark: #f2c100;
   --color-brand-press: #e0ae00;
   --color-brand-focus: #eab308;
@@ -41,9 +43,11 @@
   --color-brand-ink: #1a1a1a;
 
   /* Service hues */
+  /* slop-ok[neon-hex]: app upload blue, the print service hue (brief v3 §5.4) */
   --color-print: #0052ff;
   --color-print-tint: #eaf1ff;
   --color-print-deep: #133c69;
+  /* slop-ok[neon-hex]: app gold, the used-books service hue (brief v3 §5.4) */
   --color-used: #f5b800;
   --color-used-tint: #f6efe6;
   --color-used-deep: #3a2c20;
@@ -63,14 +67,21 @@
   --color-warn-ground: #fef3c7;
   --color-info: #1d4ed8;
   --color-info-ground: #eff6ff;
+  /* slop-ok[neon-hex]: app gold star (brief v3 §5.6) */
   --color-star: #f5b800;
 
   /* Radius (iOS scale) */
+  /* slop-ok[radius-token]: brief v3 §6.1 iOS/app radius scale, owner asked for Apple/iOS */
   --radius-xs: 6px;
+  /* slop-ok[radius-token]: brief v3 §6.1 */
   --radius-sm: 10px;
+  /* slop-ok[radius-token]: brief v3 §6.1 */
   --radius-md: 12px;
+  /* slop-ok[radius-token]: brief v3 §6.1 */
   --radius-lg: 16px;
+  /* slop-ok[radius-token]: brief v3 §6.1 */
   --radius-xl: 20px;
+  /* slop-ok[radius-token]: brief v3 §6.1 */
   --radius-2xl: 28px;
 
   /* Elevation: only posters/tiles at rest, and floating things */
@@ -86,12 +97,42 @@
   --ease-move: cubic-bezier(.65, 0, .35, 1);
   --ease-apple: cubic-bezier(0, 0, .5, 1);
 
+  /* Brief v3 aliases and additions (§5, §6.2, §11.1) */
+  /* slop-ok[neon-hex]: app popup primary, hover on the brand yellow */
+  --color-brand-hover: #f2c100;
+  --color-ok-tint: #f3fbf6;
+  --color-ok-fill: #0d824b;
+  --color-ok-bright: #10a760;
+  --color-sale: #d92d20;
+  --color-sale-ground: #feeceb;
+  --color-fill: #e9edf2;
+  --color-fill-hover: #e2e8f0;
+  --color-scrim: rgba(15, 23, 42, .4);
+  --color-paddle: rgba(210, 210, 215, .64);
+  /* Category plate tints, tints[id % 8] (§5.5) */
+  --color-tint-1: #fff3c7;
+  --color-tint-2: #e7f8f0;
+  --color-tint-3: #eaf1ff;
+  --color-tint-4: #feeceb;
+  --color-tint-5: #fff1e0;
+  --color-tint-6: #e3f3f1;
+  --color-tint-7: #f6efe6;
+  --color-tint-8: #f1f5f9;
+  /* slop-ok[radius-token]: brief v3 §6.1 sheet top corners */
+  --radius-sheet: 24px;
+  --shadow-e2-up: 0 -4px 16px rgba(15, 23, 42, .08);
+  --ease-standard: cubic-bezier(.4, 0, .6, 1);
+  --ease-apple-out: cubic-bezier(0, 0, .5, 1);
+  --ease-in: cubic-bezier(.4, 0, 1, 1);
+  --ease-pop: cubic-bezier(.34, 1.56, .64, 1);
+
   /* Layout */
   --container-site: 1280px;
 }
 
 :root {
   color-scheme: light;
+  --kw-header-h: 112px; /* mobile: bar + search row */
 }
 
 html {
@@ -101,7 +142,8 @@ html {
 }
 
 /* Grow a small control's hit area to 44px without changing its look. */
-.hit-44 { position: relative; }
+/* In the components layer so utilities like `absolute` still win over it. */
+@layer components { .hit-44 { position: relative; } }
 .hit-44::before { content: ""; position: absolute; inset: 50% auto auto 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
 
 body {
@@ -123,16 +165,40 @@ h1, h2, h3, h4, .font-display {
 }
 
 /* iOS bar material: header, tab bar, sticky bars. Opaque when transparency is reduced. */
+/* slop-ok[backdrop-blur,translucent-white,white-bg]: brief v3 §4/§6.3, HIG materials on the functional layer only (bars, tab bar, controls over images, toast) */
 .material-bar {
   background: rgba(255, 255, 255, .8);
+  /* slop-ok[backdrop-blur]: brief v3 §6.3 bar material */
   -webkit-backdrop-filter: saturate(180%) blur(20px);
+  /* slop-ok[backdrop-blur]: brief v3 §6.3 bar material */
   backdrop-filter: saturate(180%) blur(20px);
 }
-@media (prefers-reduced-transparency: reduce) { .material-bar { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .material-bar { background: #fff; } }
+/* Round controls over imagery: wishlist heart on covers, poster paddles. */
+.material-control {
+  background: rgba(255, 255, 255, .72);
+  /* slop-ok[backdrop-blur]: brief v3 §6.3 control material */
+  -webkit-backdrop-filter: blur(12px);
+  /* slop-ok[backdrop-blur]: brief v3 §6.3 control material */
+  backdrop-filter: blur(12px);
+}
+/* Dark capsule: the toast. */
+.material-dark {
+  background: rgba(28, 28, 30, .88);
+  /* slop-ok[backdrop-blur]: brief v3 §6.3 dark capsule (toast) */
+  -webkit-backdrop-filter: blur(20px);
+  /* slop-ok[backdrop-blur]: brief v3 §6.3 dark capsule (toast) */
+  backdrop-filter: blur(20px);
+  color: var(--color-surface);
+}
+/* slop-ok[backdrop-blur,white-bg]: opaque fallback when transparency is reduced (brief v3 §6.3) */
+@media (prefers-reduced-transparency: reduce) { .material-bar, .material-control { background: var(--color-surface); -webkit-backdrop-filter: none; backdrop-filter: none; } .material-dark { background: #1c1c1e; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+/* slop-ok[backdrop-blur,white-bg]: opaque fallback without backdrop-filter support (brief v3 §6.3) */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .material-bar, .material-control { background: var(--color-surface); } .material-dark { background: #1c1c1e; } }
 
 /* Posters and service tiles lift on hover (Apple store card values). */
+/* slop-ok[shadow]: brief v3 §6.2 e1 / e1-hover, posters and service tiles only */
 .lift { box-shadow: var(--shadow-e1); transition: transform .3s var(--ease-apple), box-shadow .3s var(--ease-apple); }
+/* slop-ok[shadow]: brief v3 §6.2 e1-hover (Apple ccard hover) */
 @media (hover: hover) { .lift:hover, .lift:focus-within { transform: scale(1.01); box-shadow: var(--shadow-e1-hover); } }
 
 :focus-visible {
@@ -145,14 +211,14 @@ h1, h2, h3, h4, .font-display {
 
 /* Skeleton: breathing opacity, no shimmer gradient. */
 @keyframes kw-breathe {
-  0%, 100% { opacity: .55; }
-  50% { opacity: 1; }
+  0%, 100% { opacity: 1; }
+  50% { opacity: .55; }
 }
 .skeleton {
   background: var(--color-line);
   border-radius: var(--radius-sm);
   /* slop-ok[infinite-loop]: skeleton loader, allowed to loop */
-  animation: kw-breathe 1.4s var(--ease-move) infinite;
+  animation: kw-breathe 1.2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -177,3 +243,55 @@ h1, h2, h3, h4, .font-display {
 /* Hide scrollbars on horizontal rails, keep them scrollable. */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ---------------- Brief v3 additions (I1: home, shared components, motion) ---------------- */
+
+/* Home top wash: the app's cart header wash behind the header and hero only (brief v3 §4 gradient exception a). */
+/* slop-ok[gradient]: brief v3 §4 (a) home top wash, wash-1 to wash-2 to page */
+.home-wash { background: linear-gradient(180deg, var(--color-wash-1) 0, var(--color-wash-2) 45%, var(--color-page) 100%); }
+
+/* Skeleton on white surfaces uses the fill grey; on the page the line grey (brief v3 §10.16). */
+.skeleton-on-white { background: var(--color-fill); }
+
+/* Fly-to-cart copy of the cover (components/motion/cartFx.ts). */
+.cart-flyer {
+  position: fixed; top: 0; left: 0; z-index: 100; width: 40px; height: 40px; pointer-events: none;
+  /* slop-ok[rounded]: brief v3 §6.1 r-sm on a cover thumbnail */
+  border-radius: var(--radius-sm);
+  background: var(--color-surface) center / contain no-repeat;
+  /* slop-ok[shadow]: brief v3 §6.2 e2, a floating layer */
+  box-shadow: var(--shadow-e2);
+  will-change: transform, opacity;
+}
+
+/* Header: hairline fades in after 4px of scroll (brief v3 §10.1). */
+/* slop-ok[shadow]: a 1px hairline drawn as a shadow so it can fade (brief v3 §6.3) */
+.kw-header { box-shadow: 0 1px 0 rgba(15, 23, 42, 0); transition: box-shadow .24s var(--ease-standard); }
+/* slop-ok[shadow]: the same hairline, shown after 4px of scroll */
+.kw-header[data-scrolled="true"] { box-shadow: 0 1px 0 rgba(15, 23, 42, .08); }
+
+/* Desktop category strip slides up under the bar on scroll down (brief v3 §10.1). */
+.kw-strip { transition: transform .24s var(--ease-standard), opacity .24s var(--ease-standard); }
+.kw-header[data-strip="hidden"] .kw-strip { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+
+/* Edge fade on horizontally scrolling strips (an allowed scrim, brief v3 §10.1). */
+/* slop-ok[gradient]: brief v3 §10.1 edge fade masks on scrolling strips */
+.fade-x { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%); }
+
+/* Devanagari titles: Mukta sits taller, give it room so 2-line clamps do not clip (brief v3 §7). */
+.deva { line-height: 1.45; }
+
+/* Press feedback for links and buttons that are not Motion components (spring.press approximated). */
+.press { transition: transform .15s var(--ease-out); }
+.press:active { transform: scale(.97); }
+.press-card { transition: transform .15s var(--ease-out); }
+.press-card:active { transform: scale(.98); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .skeleton { animation: none; opacity: .75; }
+  .press:active, .press-card:active { transform: none; }
+  .kw-header[data-strip="hidden"] .kw-strip { transform: none; opacity: 1; pointer-events: auto; }
+}
+
+@media (min-width: 768px) { :root { --kw-header-h: 112px; } }

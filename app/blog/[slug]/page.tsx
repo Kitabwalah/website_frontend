@@ -9,6 +9,7 @@ import { Prose } from "@/components/content/Prose";
 import { getPost } from "@/components/content/blog";
 import { SITE_URL } from "@/lib/config";
 import { decodeEntities, formatDate, plainText } from "@/lib/format";
+import { r20, r28 } from "@/components/services/shape";
 
 export const revalidate = 600;
 
@@ -31,7 +32,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   if (!p) notFound();
   const title = decodeEntities(p.title);
   return (
-    <Container className="max-w-[880px] py-6">
+    <Container className="max-w-[880px] py-6 md:py-10">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -45,18 +46,18 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           mainEntityOfPage: `${SITE_URL}/blog/${p.slug}`,
         }}
       />
-      <Link href="/blog" className="mb-3 inline-flex items-center gap-1 text-[13px] font-semibold text-ink-2 hover:underline">
+      <Link href="/blog" className="mb-4 inline-flex items-center gap-1 text-[15px] font-semibold text-link hover:underline">
         <Icon name="chevronLeft" size={16} /> Blog
       </Link>
-      <article className="rounded-sm bg-surface p-5 sm:p-8">
-        <h1 className="text-2xl font-extrabold leading-tight text-ink sm:text-[30px]">{title}</h1>
-        <p className="mt-2 text-[13px] text-ink-3">{[p.author, formatDate(p.publishedAt)].filter(Boolean).join(", ")}</p>
+      <article className={`${r28} bg-surface px-5 py-7 sm:px-12 sm:py-12`}>
+        <h1 className="max-w-[24ch] text-[34px] font-bold leading-[40px] tracking-[-0.012em] text-ink md:text-[44px] md:leading-[50px]">{title}</h1>
+        <p className="mt-3 text-[15px] text-ink-3">{[p.author, formatDate(p.publishedAt)].filter(Boolean).join(", ")}</p>
         {p.image ? (
-          <div className="relative mt-5 aspect-[16/9] overflow-hidden rounded-sm bg-surface-2">
+          <div className={`relative mt-7 aspect-[16/9] overflow-hidden bg-surface-2 ${r20}`}>
             <Image src={p.image} alt="" fill priority sizes="(max-width: 900px) 100vw, 820px" className="object-cover" unoptimized={!/kitabwalah\.com|amazonaws\.com/.test(p.image)} />
           </div>
         ) : null}
-        <Prose html={p.html} className="mt-5" />
+        <Prose html={p.html} className="mx-auto mt-8" />
       </article>
     </Container>
   );

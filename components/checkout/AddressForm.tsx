@@ -6,9 +6,8 @@
 import { useEffect, useRef, useState } from "react";
 import { api, errorMessage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { Button } from "@/components/ui/Button";
+import { Button, Input } from "./kit";
 import { Icon } from "@/components/ui/Icon";
-import { Input } from "@/components/ui/primitives";
 import { cn } from "@/lib/format";
 import { addressApi, deliveryApi, type AddressInput, type AddressView, type ServiceabilityData } from "./commerce";
 
@@ -148,7 +147,8 @@ export function AddressForm({ initial, onSaved, onCancel, submitLabel = "Save ad
 
   return (
     <form onSubmit={submit} className="space-y-3" noValidate>
-      <button type="button" onClick={locate} disabled={locating} className="flex w-full items-center gap-2 rounded-sm border border-line-strong px-3 py-2.5 text-left text-[14px] font-semibold text-ink-2 hover:border-ink-3 disabled:opacity-60">
+      {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+      <button type="button" onClick={locate} disabled={locating} className="flex w-full items-center gap-2 rounded-md border border-line px-3 py-2.5 text-left text-[14px] font-semibold text-ink-2 hover:border-ink-3 disabled:opacity-60">
         <Icon name="pin" size={18} />
         {locating ? "Finding your location..." : "Use my current location"}
       </button>
@@ -194,7 +194,8 @@ export function AddressForm({ initial, onSaved, onCancel, submitLabel = "Save ad
         <input type="checkbox" checked={f.isDefault} onChange={(e) => up("isDefault", e.target.checked)} className="h-4 w-4 accent-[var(--color-ink)]" />
         Make this my default address
       </label>
-      {formError ? <p className="rounded-sm bg-bad-ground px-3 py-2 text-[13px] text-bad">{formError}</p> : null}
+      {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+      {formError ? <p className="rounded-md bg-bad-ground px-3.5 py-2.5 text-[13px] text-bad">{formError}</p> : null}
       <div className="flex gap-2 pt-1">
         <Button type="submit" loading={busy} className="flex-1 sm:flex-none">
           {submitLabel}

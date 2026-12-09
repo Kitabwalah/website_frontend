@@ -10,9 +10,8 @@ import { errorMessage } from "@/lib/api";
 import { track } from "@/lib/analytics";
 import { payForOrder } from "@/lib/payments";
 import { rupees } from "@/lib/format";
-import { Button, ButtonLink } from "@/components/ui/Button";
-import { Icon } from "@/components/ui/Icon";
-import { Container, EmptyState, Skeleton } from "@/components/ui/primitives";
+import { Button, ButtonLink, EmptyState, Skeleton, SuccessTick } from "./kit";
+import { Container } from "@/components/ui/primitives";
 import { AddressBlock, OrderLines, OrderTotals, orderHeadline, placedOn, trackPurchaseOnce } from "@/components/account/orderBits";
 import { ordersApi } from "./commerce";
 
@@ -41,7 +40,8 @@ export function OrderSuccess({ id }: { id: string }) {
   if (!token) {
     return (
       <Container className="py-8">
-        <div className="mx-auto max-w-lg rounded-sm bg-surface">
+        {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+        <div className="mx-auto max-w-lg rounded-lg bg-surface">
           <EmptyState title="Log in to see this order" action={<Button onClick={() => openLogin()}>Log in</Button>} />
         </div>
       </Container>
@@ -50,7 +50,8 @@ export function OrderSuccess({ id }: { id: string }) {
   if (q.error || !o) {
     return (
       <Container className="py-8">
-        <div className="mx-auto max-w-lg rounded-sm bg-surface">
+        {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+        <div className="mx-auto max-w-lg rounded-lg bg-surface">
           <EmptyState title="We could not load this order" body={q.error ? errorMessage(q.error) : undefined} action={<ButtonLink href="/account/orders">See your orders</ButtonLink>} />
         </div>
       </Container>
@@ -74,22 +75,16 @@ export function OrderSuccess({ id }: { id: string }) {
 
   return (
     <Container className="py-6">
-      <div className="mx-auto max-w-2xl space-y-3">
-        <section className="rounded-sm bg-surface p-6 text-center">
-          {unpaidOnline ? (
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-sm bg-warn-ground text-warn">
-              <Icon name="clock" size={30} />
-            </span>
-          ) : (
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-sm bg-ok text-surface">
-              <Icon name="check" size={30} strokeWidth={2.5} />
-            </span>
-          )}
-          <h1 className="mt-3 text-2xl font-extrabold">{unpaidOnline ? "Payment pending" : "Order placed"}</h1>
-          <p className="mt-1 text-[14px] text-ink-2">
-            Order <span className="font-bold text-ink">{o.orderNumber}</span>, placed {placedOn(o)}
+      <div className="mx-auto max-w-2xl space-y-4">
+        {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+        <section className="rounded-2xl bg-surface px-6 py-10 text-center">
+          <SuccessTick tone={unpaidOnline ? "warn" : "ok"} size={96} />
+          <h1 className="mt-5 text-[34px] font-bold leading-[40px] tracking-[-0.012em] text-ink sm:text-[40px] sm:leading-[46px]">{unpaidOnline ? "Payment pending" : "Order placed"}</h1>
+          <p className="mt-2 text-[15px] text-ink-2">
+            Order <span className="font-semibold tabular-nums text-ink">{o.orderNumber}</span>, placed {placedOn(o)}
           </p>
-          {o.delivery?.displayLabel ? <p className="mt-2 text-[15px] font-bold text-ok">{o.delivery.displayLabel}</p> : null}
+          {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+          {o.delivery?.displayLabel ? <p className="mx-auto mt-4 w-fit rounded-md bg-ok-ground px-4 py-2 text-[15px] font-semibold text-ok">{o.delivery.displayLabel}</p> : null}
           {o.payment?.label ? <p className="mt-1 text-[13px] text-ink-3">{o.payment.label}</p> : null}
           {o.isCod && o.canPayOnline && o.payOnlineAmount ? (
             <p className="mt-2 text-[13px] text-ink-2">
@@ -101,32 +96,35 @@ export function OrderSuccess({ id }: { id: string }) {
             <div className="mt-4">
               <p className="text-[14px] text-ink-2">Complete the payment to confirm this order.</p>
               {payMsg ? <p className="mt-2 text-[13px] text-bad">{payMsg}</p> : null}
-              <Button size="lg" className="mt-3" onClick={retry} loading={paying}>
+              <Button size="lg" glow className="mt-4" onClick={retry} loading={paying}>
                 Pay {rupees(o.totals.amountDue)}
               </Button>
             </div>
           ) : null}
-          <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
-            <ButtonLink href={`/account/orders/${o.id}${o.source === "usedbooks" ? "?source=usedbooks" : ""}`} variant={unpaidOnline ? "secondary" : "primary"}>
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row sm:[&>*]:min-w-[200px]">
+            <ButtonLink href={`/account/orders/${o.id}${o.source === "usedbooks" ? "?source=usedbooks" : ""}`} variant={unpaidOnline ? "outline" : "primary"} size="lg" glow={!unpaidOnline}>
               Track this order
             </ButtonLink>
-            <ButtonLink href="/shop" variant="secondary">
+            <ButtonLink href="/shop" variant="outline" size="lg">
               Continue shopping
             </ButtonLink>
           </div>
         </section>
 
-        <section className="rounded-sm bg-surface p-4">
-          <h2 className="text-[15px] font-extrabold">{orderHeadline(o)}</h2>
+        {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+        <section className="rounded-lg bg-surface p-4 sm:p-5">
+          <h2 className="text-[17px] font-semibold">{orderHeadline(o)}</h2>
           <OrderLines items={o.items} />
         </section>
         <div className="grid gap-3 sm:grid-cols-2">
-          <section className="rounded-sm bg-surface p-4">
-            <h2 className="mb-2 text-[15px] font-extrabold">Delivery address</h2>
+          {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+          <section className="rounded-lg bg-surface p-4 sm:p-5">
+            <h2 className="mb-2 text-[17px] font-semibold">Delivery address</h2>
             <AddressBlock a={o.shippingAddress} />
           </section>
-          <section className="rounded-sm bg-surface p-4">
-            <h2 className="mb-2 text-[15px] font-extrabold">Payment summary</h2>
+          {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+          <section className="rounded-lg bg-surface p-4 sm:p-5">
+            <h2 className="mb-2 text-[17px] font-semibold">Payment summary</h2>
             <OrderTotals o={o} />
           </section>
         </div>

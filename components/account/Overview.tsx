@@ -6,9 +6,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { errorMessage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatDate, rupees } from "@/lib/format";
-import { Button } from "@/components/ui/Button";
+import { Button, Input, Row } from "@/components/checkout/kit";
 import { Icon } from "@/components/ui/Icon";
-import { Input } from "@/components/ui/primitives";
 import { toast } from "@/components/ui/Toast";
 import { Sheet } from "@/components/checkout/Sheet";
 import { AccountMenuList, ErrorPanel, PageTitle, Panel } from "./AccountShell";
@@ -21,73 +20,55 @@ export function Overview() {
   const p = q.data;
 
   return (
-    <div className="space-y-3">
-      <PageTitle title="Your profile" />
+    <div className="space-y-6">
+      <PageTitle title="Account" />
       {q.error ? <ErrorPanel message={errorMessage(q.error)} onRetry={() => void q.refetch()} /> : null}
       {q.error && !p ? null : (
-      <Panel>
-        {q.isLoading || !p ? (
-          <div className="space-y-2">
-            <div className="skeleton h-6 w-48 rounded-sm" />
-            <div className="skeleton h-4 w-64 rounded-sm" />
-          </div>
-        ) : edit ? (
-          <EditName p={p} onDone={() => setEdit(false)} />
-        ) : (
-          <div className="flex items-start gap-4">
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-sm bg-yellow-ground text-[20px] font-extrabold text-ink">{(p.displayName || p.firstName || "K").slice(0, 1).toUpperCase()}</span>
-            <div className="min-w-0 flex-1">
-              <p className="text-[17px] font-extrabold">{[p.firstName, p.lastName].filter(Boolean).join(" ") || p.displayName || "Add your name"}</p>
-              <p className="text-[13px] text-ink-3">Member since {formatDate(p.createdAt, { month: "long", year: "numeric" })}</p>
+        <Panel>
+          {q.isLoading || !p ? (
+            <div className="flex items-center gap-4">
+              <div className="skeleton h-16 w-16 circle" />
+              <div className="flex-1 space-y-2">
+                <div className="skeleton h-5 w-48 rounded-xs" />
+                <div className="skeleton h-4 w-64 max-w-full rounded-xs" />
+              </div>
             </div>
-            <Button size="sm" variant="secondary" onClick={() => setEdit(true)}>
-              <Icon name="edit" size={14} /> Edit
-            </Button>
-          </div>
-        )}
-      </Panel>
+          ) : edit ? (
+            <EditName p={p} onDone={() => setEdit(false)} />
+          ) : (
+            <div className="flex items-center gap-4">
+              <span className="grid h-16 w-16 shrink-0 place-items-center circle bg-brand text-[26px] font-bold text-ink">{(p.displayName || p.firstName || "K").slice(0, 1).toUpperCase()}</span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[22px] font-bold leading-[28px] text-ink">{[p.firstName, p.lastName].filter(Boolean).join(" ") || p.displayName || "Add your name"}</p>
+                <p className="text-[14px] text-ink-3">Member since {formatDate(p.createdAt, { month: "long", year: "numeric" })}</p>
+              </div>
+              <Button size="sm" variant="secondary" onClick={() => setEdit(true)}>
+                <Icon name="edit" size={16} /> Edit
+              </Button>
+            </div>
+          )}
+        </Panel>
       )}
 
       {p ? (
-        <Panel className="divide-y divide-line py-1">
-          <Field label="Mobile number" value={p.phone ? `+91 ${p.phone}` : "Not added"} action={p.phone ? "Change" : "Add"} onAction={() => setChange("phone")} />
-          <Field label="Email" value={p.email ?? "Not added"} action={p.email ? "Change" : "Add"} onAction={() => setChange("email")} />
-          <div className="flex items-center justify-between py-3">
-            <span>
-              <span className="block text-[13px] text-ink-3">Wallet balance</span>
-              <span className="text-[15px] font-bold tabular-nums">{rupees(p.walletBalance)}</span>
-            </span>
-            <Link href="/account/wallet" className="text-[13px] font-semibold text-ink-2 underline underline-offset-2">
-              Open wallet
-            </Link>
-          </div>
-        </Panel>
+        /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+        <div className="overflow-hidden rounded-lg bg-surface">
+          <Row icon="phone" tint="ok" title="Mobile number" subtitle={p.phone ? `+91 ${p.phone}` : "Not added"} value={<span className="text-[15px] font-semibold text-link">{p.phone ? "Change" : "Add"}</span>} onClick={() => setChange("phone")} />
+          <Row icon="mail" tint="print" title="Email" subtitle={p.email ?? "Not added"} value={<span className="text-[15px] font-semibold text-link">{p.email ? "Change" : "Add"}</span>} onClick={() => setChange("email")} />
+          <Row icon="wallet" tint="brand" title="Wallet balance" value={<span className="tabular-nums">{rupees(p.walletBalance)}</span>} href="/account/wallet" />
+        </div>
       ) : null}
 
       <AccountMenuList />
 
-      <p className="px-1 text-[13px] text-ink-3">
+      <p className="px-1 text-[14px] text-ink-3">
         Want to close your account?{" "}
-        <Link href="/account/delete" className="font-semibold text-ink-2 underline underline-offset-2">
+        <Link href="/account/delete" className="font-semibold text-bad hover:underline">
           Delete account
         </Link>
       </p>
 
       {change ? <ChangeIdentifier kind={change} onClose={() => setChange(null)} /> : null}
-    </div>
-  );
-}
-
-function Field({ label, value, action, onAction }: { label: string; value: string; action: string; onAction: () => void }) {
-  return (
-    <div className="flex items-center justify-between gap-3 py-3">
-      <span className="min-w-0">
-        <span className="block text-[13px] text-ink-3">{label}</span>
-        <span className="block truncate text-[15px] font-semibold">{value}</span>
-      </span>
-      <button type="button" onClick={onAction} className="text-[13px] font-semibold text-ink-2 underline underline-offset-2">
-        {action}
-      </button>
     </div>
   );
 }
@@ -202,7 +183,7 @@ function ChangeIdentifier({ kind, onClose }: { kind: "phone" | "email"; onClose:
             hint="We send a code to the new one. Your account changes only after you enter it."
           />
           {err ? <p className="text-[13px] text-bad">{err}</p> : null}
-          <Button type="submit" className="w-full" disabled={!ok} loading={busy}>
+          <Button type="submit" size="lg" className="w-full" disabled={!ok} loading={busy}>
             Send code
           </Button>
         </form>
@@ -217,10 +198,10 @@ function ChangeIdentifier({ kind, onClose }: { kind: "phone" | "email"; onClose:
           <p className="text-[14px] text-ink-2">Enter the code sent to {kind === "phone" ? `+91 ${value}` : value}.</p>
           <Input label="Code" name="otp" autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} />
           {err ? <p className="text-[13px] text-bad">{err}</p> : null}
-          <Button type="submit" className="w-full" disabled={otp.length < 4} loading={busy}>
+          <Button type="submit" size="lg" className="w-full" disabled={otp.length < 4} loading={busy}>
             Confirm
           </Button>
-          <button type="button" onClick={() => setStep("value")} className="w-full text-center text-[13px] font-semibold text-ink-2 underline underline-offset-2">
+          <button type="button" onClick={() => setStep("value")} className="w-full text-center text-[15px] font-semibold text-link hover:underline">
             Use a different {kind === "phone" ? "number" : "email"}
           </button>
         </form>

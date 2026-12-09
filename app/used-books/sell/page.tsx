@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/primitives";
-import { PageTitle } from "@/components/services/ui";
+import { ServiceHero } from "@/components/services/ui";
 import { SellDonate } from "@/components/services/usedbooks/SellDonate";
+import Image from "next/image";
 
 export const metadata: Metadata = {
   title: "Sell or donate your used books",
@@ -12,9 +13,11 @@ export const metadata: Metadata = {
 export default async function SellUsedBooksPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab } = await searchParams;
   return (
-    <Container className="py-6">
-      <PageTitle title="Sell or donate your books" intro="Turn books you have finished with into money, or pass them on to students who need them." />
-      <SellDonate initialTab={tab === "donate" ? "donate" : "sell"} />
-    </Container>
+    <>
+      <ServiceHero tone="used" compact title="Sell or donate your books" intro="Turn books you have finished with into money, or pass them on to students who need them." art={<Image src="/illustrations/print/books-box.webp" alt="" width={735} height={671} priority className="h-[180px] w-auto" />} />
+      <Container className="py-6 md:py-8">
+        <SellDonate initialTab={tab === "donate" ? "donate" : "sell"} />
+      </Container>
+    </>
   );
 }

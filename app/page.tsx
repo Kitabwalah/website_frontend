@@ -13,6 +13,7 @@ import { BrandTiles } from "@/components/home/BrandTiles";
 import { TimerCard, type TimerCardData } from "@/components/home/TimerCard";
 import { Shortcuts } from "@/components/home/Shortcuts";
 import { ChipLinks } from "@/components/home/ChipLinks";
+import { AppBlock } from "@/components/home/AppBlock";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { organizationLd, pageMetadata, websiteLd } from "@/lib/seo";
 import { decodeEntities } from "@/lib/format";
@@ -60,39 +61,60 @@ export default async function Home() {
   const timer = home?.timerCard as TimerCardData | null | undefined;
   const middle = [...(home?.banners.middle ?? []), ...pinnedBanners];
 
+  const showcase = (list: typeof showcases) =>
+    list.length ? (
+      <Container className="space-y-10 md:space-y-14">
+        {list.map((s, i) => (
+          <CategoryShowcase key={s.cat.id} name={s.cat.name} href={`/product-category/${s.cat.slug}`} poster={s.poster} items={s.items} flip={i % 2 === 1} />
+        ))}
+      </Container>
+    ) : null;
+
   return (
     <>
       <JsonLd data={[organizationLd(), websiteLd()]} />
       <h1 className="sr-only">Kitabwalah: books, school books, exam prep, stationery and printing</h1>
-      <Container className="space-y-3 py-3 sm:space-y-4 sm:py-4">
+      {/* The app's yellow wash behind the header and hero (brief v3 §5.8, §10.1). */}
+      <div aria-hidden className="home-wash pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px]" />
+      <div className="space-y-10 pb-6 pt-4 md:space-y-14 md:pt-8">
         <PosterStrip posters={[...(home?.banners.top ?? []), ...catPosters.map((c) => ({ ...c.poster, resolvedSlug: c.poster.resolvedSlug || c.cat.slug }))]} label="Top offers" />
+        <Container className="!mt-6 md:!mt-8">
+          <Shortcuts />
+        </Container>
         <CategoryGrid tiles={tiles} />
-        <Shortcuts />
-        {timer?.targetDate ? <TimerCard card={timer} /> : null}
-        <ProductRail title="Picked for you" items={pinnedProducts} />
-        <ProductRail title="Bestsellers" items={feeds?.bestSellers.items ?? []} href="/shop" />
-        {showcases.slice(0, 3).map((s, i) => (
-          <CategoryShowcase key={s.cat.id} name={s.cat.name} href={`/product-category/${s.cat.slug}`} poster={s.poster} items={s.items} flip={i % 2 === 1} />
-        ))}
-        <ProductRail title="Today's deals" items={deals} href="/shop?sort=discount" />
-        {middle.length ? <BannerCarousel banners={middle} label="More offers" /> : null}
-        {showcases.slice(3, 6).map((s, i) => (
-          <CategoryShowcase key={s.cat.id} name={s.cat.name} href={`/product-category/${s.cat.slug}`} poster={s.poster} items={s.items} flip={i % 2 === 1} />
-        ))}
-        <BrandTiles tiles={home?.brandTiles ?? []} />
-        <ProductRail title="Trending now" items={feeds?.trending.items ?? []} href="/shop" />
-        {showcases.slice(6, 9).map((s, i) => (
-          <CategoryShowcase key={s.cat.id} name={s.cat.name} href={`/product-category/${s.cat.slug}`} poster={s.poster} items={s.items} flip={i % 2 === 1} />
-        ))}
-        <ProductRail title="New arrivals" items={feeds?.newArrivals.items ?? []} href="/shop?sort=newest" />
-        {showcases.slice(9).map((s, i) => (
-          <CategoryShowcase key={s.cat.id} name={s.cat.name} href={`/product-category/${s.cat.slug}`} poster={s.poster} items={s.items} flip={i % 2 === 1} />
-        ))}
-        <ProductRail title="Featured" items={feeds?.featured.items ?? []} href="/shop" />
-        <ExamGrid exams={home?.exams ?? []} />
-        <ChipLinks title="Popular categories" links={[...pinnedCats.map((c) => ({ href: `/product-category/${c.slug}`, label: c.name })), ...subcats]} />
-        {!home ? <p className="rounded-sm bg-surface p-6 text-center text-ink-3">The shop could not load right now. Please refresh in a moment.</p> : null}
-      </Container>
+        {timer?.targetDate ? (
+          <Container>
+            <TimerCard card={timer} />
+          </Container>
+        ) : null}
+        <ProductRail bleed title="Picked for you" items={pinnedProducts} />
+        <ProductRail bleed title="Bestsellers" items={feeds?.bestSellers.items ?? []} href="/shop" />
+        {showcase(showcases.slice(0, 3))}
+        <ProductRail bleed title="Today's deals" items={deals} href="/shop?sort=discount" />
+        {middle.length ? (
+          <Container>
+            <BannerCarousel banners={middle} label="More offers" />
+          </Container>
+        ) : null}
+        {showcase(showcases.slice(3, 6))}
+        {home?.brandTiles?.length ? (
+          <Container>
+            <BrandTiles tiles={home.brandTiles} />
+          </Container>
+        ) : null}
+        <ProductRail bleed title="Trending now" items={feeds?.trending.items ?? []} href="/shop" />
+        {showcase(showcases.slice(6, 9))}
+        <ProductRail bleed title="New arrivals" items={feeds?.newArrivals.items ?? []} href="/shop?sort=newest" />
+        {showcase(showcases.slice(9))}
+        <ProductRail bleed title="Featured" items={feeds?.featured.items ?? []} href="/shop" />
+        <Container className="space-y-10 md:space-y-14">
+          <AppBlock />
+          <ExamGrid exams={home?.exams ?? []} />
+          <ChipLinks title="Popular categories" links={[...pinnedCats.map((c) => ({ href: `/product-category/${c.slug}`, label: c.name })), ...subcats]} />
+          {/* slop-ok[rounded]: brief v3 §6.1 r-lg card */}
+          {!home ? <p className="rounded-lg bg-surface p-6 text-center text-ink-2">The shop could not load right now. Please refresh in a moment.</p> : null}
+        </Container>
+      </div>
     </>
   );
 }

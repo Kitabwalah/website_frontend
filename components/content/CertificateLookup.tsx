@@ -9,10 +9,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError, errorMessage } from "@/lib/api";
 import { formatDate } from "@/lib/format";
-import { Button } from "@/components/ui/Button";
-import { Icon } from "@/components/ui/Icon";
 import { Honeypot, isBotSubmission } from "@/components/ui/primitives";
 import { useStartedAt } from "@/components/services/ui";
+import { e1, primaryCta, r12, r16, r28 } from "@/components/services/shape";
+import { SuccessTick } from "@/components/services/motion";
+import m from "@/components/services/motion.module.css";
 
 interface Certificate {
   studentName: string;
@@ -84,25 +85,32 @@ export function CertificateLookup() {
           autoComplete="off"
           spellCheck={false}
           maxLength={64}
-          className="h-12 min-w-0 flex-1 rounded-sm border border-line-strong bg-surface px-3 text-[16px] uppercase tracking-normal text-ink placeholder:normal-case placeholder:text-ink-4 outline-none focus:border-ink-2"
+          className={`${r12} h-[52px] min-w-0 flex-1 border border-line bg-surface px-4 text-[17px] font-semibold uppercase tracking-[0.04em] text-ink placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-ink-4 outline-none focus:border-brand-focus focus:ring-2 focus:ring-brand-focus/25`}
         />
-        <Button type="submit" size="lg" loading={state.kind === "loading"} disabled={!clean(code)}>
+        <button type="submit" disabled={!clean(code) || state.kind === "loading"} className={primaryCta("min-w-[140px]")} aria-busy={state.kind === "loading" || undefined}>
+          {state.kind === "loading" ? <span className="inline-block h-[18px] w-[18px] animate-spin circle border-2 border-current border-r-transparent" aria-hidden /> : null}
           Verify
-        </Button>
+        </button>
       </form>
 
       <div className="mt-5" aria-live="polite">
         {state.kind === "found" ? (
-          <section className="rounded-sm border border-ok bg-surface">
-            <header className="flex items-center gap-2 border-b border-line bg-ok-ground px-4 py-3 text-ok">
-              <Icon name="certificate" size={22} />
-              <h2 className="text-[16px] font-bold">Certificate verified</h2>
-            </header>
-            <dl className="divide-y divide-line text-[15px]">
+          <section className={`${r28} ${e1} relative overflow-hidden bg-surface ${m.rise}`}>
+            <div className="relative bg-ok-ground px-6 pb-6 pt-7 text-center">
+              <div className="mx-auto w-fit">
+                <SuccessTick size={84} />
+              </div>
+              <h2 className="mt-2 text-[24px] font-bold leading-[30px] tracking-[-0.004em] text-ok">Certificate verified</h2>
+              <p className="mt-1 text-[15px] text-ink-2">This certificate was issued by Kitabwalah.</p>
+            </div>
+            <div className="px-6 pb-2 pt-5 text-center">
+              <p className="text-[13px] font-semibold text-ink-3">Awarded to</p>
+              <p className="mt-0.5 text-[30px] font-bold leading-9 tracking-[-0.01em] text-ink">{state.c.studentName}</p>
+              {state.c.courseName ? <p className="mt-1 text-[17px] text-ink-2">{state.c.courseName}</p> : null}
+            </div>
+            <dl className="mx-6 mb-6 mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-sm bg-line-soft text-[15px]">
               {(
                 [
-                  ["Student name", state.c.studentName],
-                  ["Course", state.c.courseName],
                   ["Hours completed", state.c.courseHours != null && state.c.courseHours !== "" ? `${state.c.courseHours} hours` : null],
                   ["Certificate no.", state.c.certificateCode],
                   ["Date of birth", state.c.dob ? formatDate(state.c.dob) : null],
@@ -111,20 +119,20 @@ export function CertificateLookup() {
               )
                 .filter(([, v]) => v)
                 .map(([k, v]) => (
-                  <div key={k} className="grid grid-cols-5 gap-3 px-4 py-3">
-                    <dt className="col-span-2 text-ink-3">{k}</dt>
-                    <dd className="col-span-3 font-semibold text-ink">{v}</dd>
+                  <div key={k} className="bg-surface-2 px-4 py-3">
+                    <dt className="text-[13px] text-ink-3">{k}</dt>
+                    <dd className="mt-0.5 break-words font-semibold tabular-nums text-ink">{v}</dd>
                   </div>
                 ))}
             </dl>
           </section>
         ) : state.kind === "missing" ? (
-          <div className="rounded-sm border border-bad/40 bg-bad-ground px-4 py-3 text-[14px] text-bad" role="alert">
+          <div className={`${r16} ${m.rise} bg-bad-ground px-5 py-4 text-[15px] text-bad`} role="alert">
             <p className="font-bold">No certificate found for {state.code}</p>
             <p className="mt-0.5">Check the number printed on the certificate and try again. If it still does not match, email contact@kitabwalah.com with a photo of the certificate.</p>
           </div>
         ) : state.kind === "error" ? (
-          <p className="rounded-sm bg-bad-ground px-4 py-3 text-[14px] text-bad" role="alert">
+          <p className={`${r16} bg-bad-ground px-5 py-4 text-[15px] text-bad`} role="alert">
             {state.message}
           </p>
         ) : null}

@@ -1,7 +1,7 @@
 "use client";
 /** One support conversation: the thread, replies (a reply reopens a resolved ticket) and close. */
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { errorMessage } from "@/lib/api";
 import { cn, formatDate } from "@/lib/format";
@@ -11,6 +11,8 @@ import { toast } from "@/components/ui/Toast";
 import { supportApi } from "../api";
 import { ErrorNote, ListSkeleton, LoginPrompt, StatusPill, timeAgo, toneFor, useSignedIn } from "../ui";
 import { SUPPORT_STATUS_LABELS, type SupportTicket } from "../types";
+import { bar, r20, tailMine, tailTheirs } from "../shape";
+import m from "../motion.module.css";
 
 export function TicketThread({ id }: { id: number }) {
   const { ready, signedIn } = useSignedIn();
@@ -37,13 +39,13 @@ export function TicketThread({ id }: { id: number }) {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <Link href="/support" className="mb-3 inline-flex items-center gap-1 text-[13px] font-semibold text-ink-2 hover:underline">
+      <Link href="/support" className="mb-4 inline-flex items-center gap-1 text-[15px] font-semibold text-link hover:underline">
         <Icon name="chevronLeft" size={16} /> Help and support
       </Link>
-      <div className="rounded-sm border border-line bg-surface">
-        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line p-4">
+      <div className={`${r20} overflow-hidden bg-surface`}>
+        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-line-soft p-5 sm:px-6">
           <div>
-            <h1 className="text-lg font-bold text-ink">{t.subject}</h1>
+            <h1 className="text-[22px] font-bold leading-7 text-ink">{t.subject}</h1>
             <p className="text-[13px] text-ink-3">
               Ticket #{t.id}, opened {formatDate(t.createdAt)}
               {t.order ? (
@@ -59,21 +61,21 @@ export function TicketThread({ id }: { id: number }) {
           </div>
           <StatusPill label={SUPPORT_STATUS_LABELS[t.status] ?? t.status} tone={toneFor(t.status)} />
         </header>
-        <ol className="space-y-3 p-4" aria-label="Messages">
+        <ol className="space-y-3 bg-surface px-4 py-5 sm:px-6" aria-label="Messages">
           <Bubble mine author="You" body={t.message} at={t.createdAt} />
-          {(t.messages ?? []).map((m) => (
-            <Bubble key={m.id} mine={m.isMine} author={m.isMine ? "You" : m.authorName} body={m.body} at={m.createdAt} />
+          {(t.messages ?? []).map((msg, idx) => (
+            <Bubble key={msg.id} i={idx + 1} mine={msg.isMine} author={msg.isMine ? "You" : msg.authorName} body={msg.body} at={msg.createdAt} />
           ))}
           <div ref={endRef} />
         </ol>
-        {t.resolutionNote ? <p className="mx-4 mb-4 rounded-sm bg-ok-ground px-3 py-2 text-[13px] text-ok">Resolution: {t.resolutionNote}</p> : null}
+        {t.resolutionNote ? <p className="mx-4 mb-4 rounded-sm bg-ok-ground px-4 py-3 text-[13px] text-ok">Resolution: {t.resolutionNote}</p> : null}
         {closed ? (
           <p className="border-t border-line p-4 text-[13px] text-ink-3">
             This conversation is closed. <Link href="/support?view=new" className="font-semibold underline underline-offset-2">Start a new one</Link> if you still need help.
           </p>
         ) : (
           <form
-            className="border-t border-line p-4"
+            className={`border-t border-line-soft p-4 sm:px-6 ${bar}`}
             onSubmit={async (e) => {
               e.preventDefault();
               const body = text.trim();
@@ -99,7 +101,7 @@ export function TicketThread({ id }: { id: number }) {
               maxLength={5000}
               rows={3}
               placeholder={t.status === "resolved" ? "Reply to reopen this conversation" : "Write a reply"}
-              className="w-full rounded-sm border border-line-strong bg-surface px-3 py-2.5 text-[15px] outline-none focus:border-ink-2"
+              className={`${r20} w-full resize-none border border-line bg-surface-2 px-4 py-3 text-[16px] leading-6 outline-none transition-[border-color,box-shadow] focus:border-brand-focus focus:bg-surface focus:ring-2 focus:ring-brand-focus/25`}
             />
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
               <button
@@ -131,14 +133,14 @@ export function TicketThread({ id }: { id: number }) {
   );
 }
 
-function Bubble({ mine, author, body, at }: { mine: boolean; author: string; body: string; at: string }) {
+function Bubble({ mine, author, body, at, i = 0 }: { mine: boolean; author: string; body: string; at: string; i?: number }) {
   return (
-    <li className={cn("flex", mine ? "justify-end" : "justify-start")}>
-      <div className={cn("max-w-[85%] rounded-sm px-3 py-2", mine ? "bg-yellow-ground" : "bg-surface-2")}>
-        <p className="text-[12px] font-bold text-ink-2">{author}</p>
-        <p className="whitespace-pre-line text-[14px] text-ink">{body}</p>
-        <p className="mt-0.5 text-[11px] text-ink-4">{timeAgo(at)}</p>
+    <li className={cn("flex flex-col", mine ? "items-end" : "items-start", m.rise)} style={{ ["--i" as string]: Math.min(i, 8) } as CSSProperties}>
+      {!mine ? <p className="mb-1 px-3 text-[12px] font-semibold text-ink-3">{author}</p> : null}
+      <div className={cn("max-w-[82%] px-4 py-2.5 text-[16px] leading-[22px]", r20, mine ? cn(tailMine, "bg-brand text-brand-ink") : cn(tailTheirs, "bg-surface-3 text-ink"))}>
+        <p className="whitespace-pre-line break-words">{body}</p>
       </div>
+      <p className="mt-1 px-3 text-[11px] text-ink-3">{timeAgo(at)}</p>
     </li>
   );
 }

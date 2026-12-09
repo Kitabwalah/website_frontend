@@ -3,7 +3,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { getStores } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/seo";
-import { Container, EmptyState } from "@/components/ui/primitives";
+import { Container } from "@/components/ui/primitives";
+import { EmptyState } from "@/components/checkout/kit";
 import { Icon } from "@/components/ui/Icon";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 
@@ -20,14 +21,16 @@ export default async function StoresPage() {
   return (
     <Container className="py-4">
       <Breadcrumbs crumbs={[{ name: "Stores", href: "/stores" }]} className="mb-3" />
-      <div className="rounded-sm border border-line bg-surface p-4">
-        <h1 className="text-[22px] font-extrabold text-ink">Stores</h1>
+      {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+      <div className="rounded-lg bg-surface p-4">
+        <h1 className="text-[22px] font-bold text-ink">Stores</h1>
         <p className="mt-1 text-[13px] text-ink-3">Sellers with products listed on Kitabwalah right now.</p>
         {stores.length ? (
           <ul /* slop-ok[three-up]: form field or data grid, not a feature-card row */ className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {stores.map((s) => (
               <li key={s.storeSlug}>
-                <Link href={`/store/${s.storeSlug}`} className="flex items-center gap-3 rounded-sm border border-line p-3 transition-colors hover:border-line-strong">
+                {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+                <Link href={`/store/${s.storeSlug}`} className="flex items-center gap-3 rounded-lg bg-surface-2 p-3 transition-colors hover:border-line-strong">
                   <span className="relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-sm bg-yellow-ground text-ink">
                     {s.storeLogo ? <Image src={s.storeLogo} alt="" fill sizes="48px" className="object-cover" /> : <Icon name="store" size={24} />}
                   </span>

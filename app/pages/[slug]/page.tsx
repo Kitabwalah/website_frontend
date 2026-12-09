@@ -5,6 +5,7 @@ import { Container } from "@/components/ui/primitives";
 import { Prose } from "@/components/content/Prose";
 import { PAGE_ALIASES, PAGE_SLUGS, resolvePage } from "@/components/content/pages";
 import { formatDate } from "@/lib/format";
+import { r16, r20 } from "@/components/services/shape";
 
 export const revalidate = 3600;
 
@@ -37,18 +38,18 @@ export default async function StaticPage({ params }: { params: Promise<{ slug: s
   const p = await resolvePage(slug);
   if (!p) notFound();
   return (
-    <Container className="py-6">
+    <Container className="py-6 md:py-10">
       <div className="grid gap-6 lg:grid-cols-12">
-        <article className="rounded-sm bg-surface p-5 sm:p-8 lg:col-span-9">
-          <h1 className="text-2xl font-extrabold text-ink sm:text-[28px]">{p.title}</h1>
-          {p.updatedAt ? <p className="mt-1 text-[13px] text-ink-3">Updated {formatDate(p.updatedAt)}</p> : null}
-          <Prose html={p.html} className="mt-4" />
+        <article className={`${r20} bg-surface px-5 py-7 sm:px-10 sm:py-10 lg:col-span-9`}>
+          <h1 className="text-[34px] font-bold leading-[40px] tracking-[-0.012em] text-ink md:text-[40px] md:leading-[46px]">{p.title}</h1>
+          {p.updatedAt ? <p className="mt-2 text-[14px] text-ink-3">Updated {formatDate(p.updatedAt)}</p> : null}
+          <Prose html={p.html} className="mt-6" />
         </article>
-        <nav className="lg:col-span-3" aria-label="Help pages">
-          <ul className="rounded-sm border border-line bg-surface py-1 text-[14px]">
+        <nav className="lg:sticky lg:top-[132px] lg:col-span-3 lg:self-start" aria-label="Help pages">
+          <ul className={`${r16} overflow-hidden bg-surface py-1.5 text-[15px]`}>
             {RELATED.map(([href, label]) => (
               <li key={href}>
-                <Link href={href} aria-current={href === `/pages/${slug}` ? "page" : undefined} className="block px-4 py-2 text-ink-2 hover:bg-surface-2 aria-[current=page]:font-bold aria-[current=page]:text-ink">
+                <Link href={href} aria-current={href === `/pages/${slug}` ? "page" : undefined} className="mx-1.5 block rounded-sm px-3 py-2.5 text-ink-2 transition-colors hover:bg-surface-2 aria-[current=page]:bg-brand-tint aria-[current=page]:font-semibold aria-[current=page]:text-ink">
                   {label}
                 </Link>
               </li>

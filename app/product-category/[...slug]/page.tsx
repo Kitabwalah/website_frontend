@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { api } from "@/lib/api";
 import { getCategory, getFacets, listProducts } from "@/lib/catalog";
@@ -7,7 +6,7 @@ import { REVALIDATE } from "@/lib/config";
 import { decodeEntities, plainText } from "@/lib/format";
 import { sanitize } from "@/lib/sanitize";
 import type { Banner, Category } from "@/lib/types";
-import { pageMetadata, type Crumb } from "@/lib/seo";
+import { categoryDescription, categoryTitle, pageMetadata, seoOf, type Crumb } from "@/lib/seo";
 import { ListingShell } from "@/components/listing/ListingShell";
 import { CategoryHero } from "@/components/listing/CategoryHero";
 import { FilterRail, type SubLink } from "@/components/listing/FilterRail";
@@ -39,14 +38,16 @@ export async function generateMetadata({ params, searchParams }: { params: Param
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const cat = await getCategory(lastSlug(slug));
   if (!cat) return { title: "Category not found", robots: { index: false } };
-  const name = decodeEntities(cat.name);
   const page = pageOf(sp);
+  const seo = seoOf(cat);
   return pageMetadata({
-    title: page > 1 ? `${name} books online, page ${page}` : `${name}: buy online`,
-    description: plainText(cat.description) || `Shop ${name} on Kitabwalah. Compare prices, filter by price, language and rating, and order online with delivery across India.`,
+    title: categoryTitle(cat.name, page),
+    description: plainText(cat.description) || categoryDescription(cat.name, cat.productCount, cat.parent?.name),
     path: listingCanonical(pathFor(cat), sp),
     image: cat.imageUrl,
     noindex: hasFilters(sp),
+    // Admin title/description apply to page 1 only; later pages keep the numbered template.
+    seo: seo && page > 1 ? { ...seo, title: null, description: null } : seo,
   });
 }
 
@@ -93,27 +94,12 @@ export default async function CategoryPage({ params, searchParams }: { params: P
       title={name}
       data={data}
       hero={<CategoryHero cat={cat} poster={banners[0] ?? null} total={data?.total ?? 0} base={pathFor(cat)} />}
-      top={
-        <>
-          {cat.children?.length ? (
-            <ul className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:hidden">
-              {cat.children.map((c) => (
-                <li key={c.id} className="shrink-0">
-                  <Link prefetch={false} href={`/product-category/${cat.slug}/${c.slug}`} className="inline-flex h-8 items-center rounded-sm border border-line-strong bg-surface px-3 text-[12px] font-semibold text-ink-2 hover:border-ink-3 hover:text-ink">
-                    {decodeEntities(c.name)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </>
-      }
       filters={<FilterRail base={base} sp={sp} facets={facets} subLinks={subLinks} subTitle={subTitle} />}
       bottom={
         description ? (
-          <section className="rounded-sm border border-line bg-surface p-4">
-            <h2 className="mb-2 text-[16px] font-extrabold text-ink">About {name}</h2>
-            <div className="prose-kw text-[14px]" dangerouslySetInnerHTML={{ __html: description }} />
+          <section /* slop-ok[rounded]: brief v3 §6.1 r-lg card */ className="rounded-lg bg-surface p-5 sm:p-6">
+            <h2 className="mb-2 text-[21px] font-semibold leading-[26px] text-ink">About {name}</h2>
+            <div className="prose-kw text-[15px]" dangerouslySetInnerHTML={{ __html: description }} />
           </section>
         ) : null
       }

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Container } from "@/components/ui/primitives";
-import { ListSkeleton, PageTitle } from "@/components/services/ui";
+import { ListSkeleton, ServiceHero } from "@/components/services/ui";
 import { BookRequests } from "@/components/services/bookrequest/BookRequests";
+import { RequestArt } from "@/components/services/art";
 
 export const metadata: Metadata = {
   title: "Request a book we do not have",
@@ -12,11 +13,13 @@ export const metadata: Metadata = {
 
 export default function BookRequestPage() {
   return (
-    <Container className="py-6">
-      <PageTitle title="Request a book" intro="Cannot find it in the shop? Send us the details and we will try to get it for you." />
+    <>
+      <ServiceHero tone="request" compact title="Request a book" intro="Cannot find it in the shop? Send us the details and we will try to get it for you." art={<RequestArt />} />
+      <Container className="py-6 md:py-8">
       <Suspense fallback={<ListSkeleton />}>
         <BookRequests />
       </Suspense>
-    </Container>
+      </Container>
+    </>
   );
 }

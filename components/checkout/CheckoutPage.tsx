@@ -17,9 +17,10 @@ import { track } from "@/lib/analytics";
 import { cn, decodeEntities, img, rupees, toNumber } from "@/lib/format";
 import type { ImageVersions } from "@/lib/types";
 import { newIdempotencyKey, payForOrder, type OrderPayOutcome } from "@/lib/payments";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { Button, ButtonLink, EmptyState, IconTile, LargeTitle, RadioMark, Skeleton, SuccessTick, fieldClass, kitStyles } from "./kit";
+import { ProgressCapsule } from "./kitClient";
 import { Icon } from "@/components/ui/Icon";
-import { Container, EmptyState, Skeleton } from "@/components/ui/primitives";
+import { Container } from "@/components/ui/primitives";
 import { toast } from "@/components/ui/Toast";
 import { BillDetails } from "./BillDetails";
 import { CouponBox } from "./CouponBox";
@@ -39,18 +40,25 @@ export function CheckoutPage() {
 
   if (!hydrated) {
     return (
-      <Container className="py-6">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="mt-4 h-72 rounded-sm" />
+      <Container className="pb-12 pt-4">
+        {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+        <Skeleton className="h-10 w-48 rounded-md" />
+        {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+        <Skeleton className="mt-6 h-72 rounded-lg" />
       </Container>
     );
   }
   if (!token) {
     return (
       <Container className="py-6">
-        <div className="mx-auto max-w-lg rounded-sm bg-surface">
+        {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+        <div className="mx-auto max-w-xl rounded-2xl bg-surface">
           <EmptyState
-            icon={<Icon name="user" size={44} />}
+            art={
+              <span className="mb-6 grid h-24 w-24 place-items-center circle bg-brand-tint text-ink" aria-hidden>
+                <Icon name="user" size={44} strokeWidth={1.5} />
+              </span>
+            }
             title="Log in to check out"
             body="Use the same mobile number as the Kitabwalah app. Your cart moves with you."
             action={
@@ -206,20 +214,19 @@ function Checkout() {
   if (failure) {
     return (
       <Container className="py-6">
-        <div className="mx-auto max-w-lg rounded-sm bg-surface p-6 text-center">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-sm bg-warn-ground text-warn">
-            <Icon name="info" size={26} />
-          </span>
-          <h1 className="mt-3 text-xl font-extrabold">Payment not completed</h1>
-          <p className="mt-1 text-[14px] text-ink-2">
+        {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+        <div className="mx-auto max-w-lg rounded-lg bg-surface p-6 text-center">
+          <SuccessTick tone="warn" size={80} />
+          <h1 className="mt-4 text-[28px] font-bold leading-[34px] tracking-[-0.008em]">Payment not completed</h1>
+          <p className="mt-2 text-[15px] text-ink-2">
             Order {failure.orderNumber} is waiting for payment. {failure.message}
           </p>
           {failure.expiresInMinutes ? <p className="mt-1 text-[13px] text-ink-3">We hold it for {failure.expiresInMinutes} minutes, then it is cancelled automatically.</p> : null}
           <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-center">
-            <Button size="lg" onClick={retryPayment} loading={placing}>
+            <Button size="lg" glow onClick={retryPayment} loading={placing}>
               Try payment again
             </Button>
-            <ButtonLink href={`/account/orders/${failure.orderId}`} variant="secondary" size="lg">
+            <ButtonLink href={`/account/orders/${failure.orderId}`} variant="outline" size="lg">
               View order
             </ButtonLink>
           </div>
@@ -234,7 +241,8 @@ function Checkout() {
         {cartLoading || !cartTried ? (
           <Skeleton className="h-72 rounded-sm" />
         ) : (
-          <div className="mx-auto max-w-lg rounded-sm bg-surface">
+          /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+          <div className="mx-auto max-w-lg rounded-lg bg-surface">
             <EmptyState
               title="We could not load your cart"
               body="Check your connection and try again."
@@ -252,7 +260,8 @@ function Checkout() {
   if (server.items.length === 0) {
     return (
       <Container className="py-6">
-        <div className="rounded-sm bg-surface">
+        {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+        <div className="rounded-lg bg-surface">
           <EmptyState title="Your cart is empty" body="Add something to your cart to check out." action={<ButtonLink href="/shop">Shop books</ButtonLink>} />
         </div>
       </Container>
@@ -300,30 +309,32 @@ function Checkout() {
   ];
 
   return (
-    <Container className="pb-28 pt-4 lg:pb-10">
-      <div className="flex items-center gap-2 text-[13px] text-ink-3">
-        <Link href="/cart" className="hover:underline">
-          Cart
-        </Link>
-        <Icon name="chevronRight" size={14} />
-        <span className="font-semibold text-ink">Checkout</span>
+    <Container className="pb-32 pt-4 lg:pb-12">
+      <div className="grid gap-x-6 gap-y-4 lg:grid-cols-12">
+        <div className="lg:col-span-8">
+          <LargeTitle title="Checkout" />
+          <div className="mt-4 max-w-md">
+            <ProgressCapsule steps={["Cart", "Address", "Payment"]} current={!address ? 1 : 2} done={[true, !!address, !!pay && ready]} />
+          </div>
+        </div>
       </div>
-      <h1 className="mt-1 text-xl font-extrabold sm:text-2xl">Checkout</h1>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="space-y-3">
+      <div className="mt-6 grid gap-6 lg:grid-cols-12">
+        <div className="min-w-0 space-y-4 lg:col-span-8">
           <Step n={1} title="Delivery address" done={!!address}>
-            {addrLoading ? <Skeleton className="h-12" /> : <AddressSummary address={address} onChange={() => setChooser(true)} />}
+            {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+            {addrLoading ? <Skeleton className="h-12 rounded-md" /> : <AddressSummary address={address} onChange={() => setChooser(true)} />}
           </Step>
 
           <Step n={2} title="Delivery option" done={!!address && !!promise.data?.deliverable}>
-            {address ? <DeliveryOptions promise={promise.data} quote={q} loading={promise.isLoading} /> : <p className="text-[13px] text-ink-3">Choose an address first.</p>}
+            {address ? <DeliveryOptions promise={promise.data} quote={q} loading={promise.isLoading} /> : <p className="text-[15px] text-ink-3">Choose an address first.</p>}
           </Step>
 
           <Step n={3} title="Payment method" done={!!pay}>
-            <div role="radiogroup" aria-label="Payment method" className="space-y-2">
+            <div role="radiogroup" aria-label="Payment method" className="-mx-4 overflow-hidden">
               {payRows.map((r) => {
                 const on = pay === r.key;
+                const icon = r.key === "online" ? "wallet" : r.key === "cod" ? "box" : r.key === "wallet" ? "wallet" : "tag";
                 return (
                   <button
                     key={r.key}
@@ -333,21 +344,25 @@ function Checkout() {
                     aria-disabled={!!r.disabled}
                     disabled={!!r.disabled}
                     onClick={() => choosePay(r.key)}
-                    className={cn("flex w-full items-start gap-3 rounded-sm border px-3 py-3 text-left", on ? "border-ink" : "border-line hover:border-ink-3", r.disabled && "cursor-not-allowed bg-surface-2 opacity-70 hover:border-line")}
+                    className={cn(
+                      "relative flex w-full items-center gap-3 px-4 py-3 text-left transition-colors duration-150 [&:not(:last-child)]:after:absolute [&:not(:last-child)]:after:bottom-0 [&:not(:last-child)]:after:left-[60px] [&:not(:last-child)]:after:right-0 [&:not(:last-child)]:after:h-px [&:not(:last-child)]:after:bg-line-soft",
+                      on ? "bg-brand-tint-2" : "hover:bg-surface-2 active:bg-surface-3",
+                      r.disabled && "cursor-not-allowed opacity-60 hover:bg-transparent",
+                    )}
                   >
-                    <span className={cn("mt-0.5 grid h-4 w-4 shrink-0 place-items-center circle border-2", on ? "border-ink" : "border-line-strong")} aria-hidden>
-                      {on ? <span className="h-2 w-2 circle bg-ink" /> : null}
-                    </span>
+                    <IconTile icon={icon} tint={r.key === "wallet" ? "brand" : r.key === "cod" ? "ok" : "print"} />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[14px] font-bold text-ink">{r.title}</span>
-                      <span className="block text-[13px] text-ink-3">{r.disabled ?? r.sub}</span>
+                      <span className="block text-[16px] font-semibold leading-[21px] text-ink">{r.title}</span>
+                      <span className="mt-0.5 block text-[13px] leading-[18px] text-ink-3">{r.disabled ?? r.sub}</span>
                     </span>
+                    <RadioMark on={on} disabled={!!r.disabled} />
                   </button>
                 );
               })}
             </div>
             {walletShort ? (
-              <p className="mt-2 rounded-sm bg-warn-ground px-3 py-2 text-[13px] text-warn">
+              /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+              <p className="mt-2 rounded-md bg-warn-ground px-3.5 py-2.5 text-[13px] text-warn">
                 {q?.payment.message ?? "Your wallet balance does not cover this order."}{" "}
                 <Link href="/account/wallet" className="font-semibold underline">
                   Add money
@@ -358,32 +373,33 @@ function Checkout() {
           </Step>
 
           <Step n={4} title={`Items (${server?.totalQuantity ?? 0})`} done>
-            <ul className="divide-y divide-line">
+            <ul className="divide-y divide-line-soft">
               {server?.items.map((i) => {
                 const src = img(i.product.primaryImage as ImageVersions | null, "thumbnail");
                 return (
-                  <li key={`${i.source}-${i.id}`} className="flex items-center gap-3 py-2">
-                    <span className="relative h-12 w-9 shrink-0 overflow-hidden rounded-sm bg-surface-2">
+                  <li key={`${i.source}-${i.id}`} className="flex items-center gap-3 py-2.5">
+                    <span className="relative h-[60px] w-[46px] shrink-0 overflow-hidden rounded-sm bg-surface-2">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       {src ? <img src={src} alt="" className="h-full w-full object-contain" /> : null}
                     </span>
                     <span className="min-w-0 flex-1 text-[13px]">
-                      <span className="line-clamp-1 font-semibold text-ink">{decodeEntities(i.product.title)}</span>
+                      <span className="line-clamp-1 text-[15px] font-semibold text-ink">{decodeEntities(i.product.title)}</span>
                       <span className={cn("text-ink-3", !i.isAvailable && "font-semibold text-bad")}>{i.isAvailable ? `Qty ${i.quantity}` : "Unavailable: remove it in your cart"}</span>
                     </span>
-                    <span className="text-[13px] font-semibold tabular-nums">{rupees(i.lineTotal)}</span>
+                    <span className="text-[15px] font-semibold tabular-nums">{rupees(i.lineTotal)}</span>
                   </li>
                 );
               })}
             </ul>
             {q?.summary.unavailableVendors.map((v) => (
-              <p key={v.vendorId} className="mt-2 rounded-sm bg-warn-ground px-3 py-2 text-[13px] text-warn">
+              /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+              <p key={v.vendorId} className="mt-2 rounded-md bg-warn-ground px-3.5 py-2.5 text-[13px] text-warn">
                 {v.message}
               </p>
             ))}
             <label className="mt-3 block">
               <span className="mb-1 block text-[13px] font-semibold text-ink-2">Note for the shop (optional)</span>
-              <textarea value={note} onChange={(e) => setNote(e.target.value.slice(0, 1000))} rows={2} className="w-full rounded-sm border border-line-strong bg-surface px-3 py-2 text-[14px] outline-none focus:border-ink-2" />
+              <textarea value={note} onChange={(e) => setNote(e.target.value.slice(0, 1000))} rows={2} className={`${fieldClass} h-auto py-2.5`} />
             </label>
             {!user?.phone ? (
               <label className="mt-3 block">
@@ -393,24 +409,25 @@ function Checkout() {
                   maxLength={10}
                   value={contactPhone}
                   onChange={(e) => setContactPhone(e.target.value.replace(/\D/g, ""))}
-                  className="h-11 w-full rounded-sm border border-line-strong bg-surface px-3 text-[15px] outline-none focus:border-ink-2"
+                  className={fieldClass}
                 />
               </label>
             ) : null}
           </Step>
         </div>
 
-        <aside className="space-y-3 lg:sticky lg:top-[124px] lg:self-start">
+        <aside className="space-y-4 lg:sticky lg:top-[124px] lg:col-span-4 lg:self-start">
           <CouponBox quote={q} enabled={!!address} />
-          <BillDetails quote={q} cartSubtotal={server?.subtotal} pendingReason={!address ? "Add address to see" : "Calculating..."} error={quoteError} loading={quote.isFetching} showPayable />
-          {placeError ? <p className="rounded-sm bg-bad-ground px-3 py-2 text-[13px] text-bad">{placeError}</p> : null}
+          <BillDetails quote={q} cartSubtotal={server?.subtotal} pendingReason={!address ? "Add address to see" : "Calculating"} error={quoteError} loading={quote.isFetching} showPayable />
+          {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+          {placeError ? <p className="rounded-md bg-bad-ground px-3.5 py-2.5 text-[13px] text-bad">{placeError}</p> : null}
           <div className="hidden lg:block">
-            <Button size="lg" className="w-full" onClick={place} disabled={!ready} loading={placing}>
+            <Button size="lg" glow className="w-full" onClick={place} disabled={!ready} loading={placing}>
               {ctaLabel}
             </Button>
-            <p className="mt-2 text-center text-[12px] text-ink-3">
+            <p className="mt-3 text-center text-[13px] text-ink-3">
               By placing the order you agree to our{" "}
-              <Link href="/pages/terms-and-conditions" className="underline">
+              <Link href="/pages/terms-and-conditions" className="text-link hover:underline">
                 terms
               </Link>
               .
@@ -419,13 +436,14 @@ function Checkout() {
         </aside>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface px-3 py-2.5 lg:hidden">
+      {/* slop-ok[shadow]: brief v3 §6.2 elevation (floating layer, control thumb, cta glow or plate hover) */}
+      <div className={`material-bar fixed inset-x-0 bottom-0 z-40 border-t border-[rgba(15,23,42,.08)] px-4 pt-3 shadow-[0_-4px_16px_rgba(15,23,42,.08)] lg:hidden ${kitStyles.barIn}`} style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
         <div className="mx-auto flex max-w-[640px] items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-[16px] font-extrabold tabular-nums">{q ? rupees(q.summary.total) : "..."}</p>
-            <p className="text-[11px] text-ink-3">Grand total</p>
+            <p className="font-display text-[18px] font-bold tabular-nums">{q ? rupees(q.summary.total) : "..."}</p>
+            <p className="text-[13px] text-ink-3">To pay</p>
           </div>
-          <Button size="lg" onClick={place} disabled={!ready} loading={placing} className="min-w-[180px]">
+          <Button size="lg" glow onClick={place} disabled={!ready} loading={placing} className="h-12 min-w-[170px]">
             {ctaLabel}
           </Button>
         </div>
@@ -436,14 +454,17 @@ function Checkout() {
   );
 }
 
-function Step({ n, title, done, children }: { n: number; title: string; done?: boolean; children: React.ReactNode }) {
+function Step({ title, done, children }: { n: number; title: string; done?: boolean; children: React.ReactNode }) {
   return (
-    <section className="rounded-sm bg-surface p-4">
-      <h2 className="mb-3 flex items-center gap-2 text-[15px] font-extrabold">
-        <span className={cn("grid h-6 w-6 place-items-center circle text-[12px]", done ? "bg-ok text-surface" : "bg-surface-2 text-ink-2")} aria-hidden>
-          {done ? <Icon name="check" size={14} strokeWidth={2.5} /> : n}
-        </span>
+    /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+    <section className="rounded-lg bg-surface p-4 sm:p-5">
+      <h2 className="mb-3 flex items-center justify-between gap-2 text-[20px] font-semibold leading-[25px] text-ink">
         {title}
+        {done ? (
+          <span className="grid h-6 w-6 place-items-center circle bg-ok-ground text-ok" aria-label="Done">
+            <Icon name="check" size={14} strokeWidth={2.5} />
+          </span>
+        ) : null}
       </h2>
       {children}
     </section>
@@ -475,13 +496,14 @@ function GiftCardRedeem({ onRedeemed }: { onRedeemed: () => void }) {
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="mt-3 flex items-center gap-2 text-[13px] font-semibold text-ink-2 underline underline-offset-2">
+      <button type="button" onClick={() => setOpen(true)} className="mt-4 flex items-center gap-2 text-[15px] font-semibold text-link hover:underline">
         <Icon name="gift" size={16} /> Have a gift card? Add it to your wallet
       </button>
     );
   }
   return (
-    <div className="mt-3 rounded-sm bg-surface-2 p-3">
+    /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+    <div className="mt-4 rounded-lg bg-surface-2 p-3.5">
       <form
         className="flex gap-2"
         onSubmit={(e) => {
@@ -489,12 +511,12 @@ function GiftCardRedeem({ onRedeemed }: { onRedeemed: () => void }) {
           if (norm.length >= 6) void redeem();
         }}
       >
-        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Gift card code" aria-label="Gift card code" maxLength={48} className="h-10 min-w-0 flex-1 rounded-sm border border-line-strong bg-surface px-3 text-[14px] uppercase outline-none focus:border-ink-2" />
+        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Gift card code" aria-label="Gift card code" maxLength={48} className={`${fieldClass} min-w-0 flex-1 uppercase`} />
         <Button type="submit" variant="secondary" loading={busy} disabled={norm.length < 6}>
           Redeem
         </Button>
       </form>
-      {msg ? <p className={cn("mt-2 text-[13px]", msg.ok ? "text-ok" : "text-bad")}>{msg.text}</p> : <p className="mt-2 text-[12px] text-ink-3">The amount goes to your Kitabwalah wallet. Then choose wallet to pay.</p>}
+      {msg ? <p className={cn("mt-2 text-[13px]", msg.ok ? "text-ok" : "text-bad")}>{msg.text}</p> : <p className="mt-2 text-[13px] text-ink-3">The amount goes to your Kitabwalah wallet. Then choose wallet to pay.</p>}
     </div>
   );
 }

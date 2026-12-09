@@ -1,14 +1,26 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ProductCard as P } from "@/lib/types";
-import { decodeEntities, discountPercent, productImage, isUsed, rupees, sellingPrice, toNumber } from "@/lib/format";
+import { cn, decodeEntities, discountPercent, productImage, isUsed, rupees, sellingPrice, toNumber } from "@/lib/format";
 import { AddToCartButton } from "./AddToCartButton";
+import { CardHeart } from "./CardHeart";
 import { Icon } from "@/components/ui/Icon";
 
 export function productHref(slug: string) {
   return `/product/${slug}`;
 }
 
+const DEVANAGARI = /[ऀ-ॿ]/;
+
+/** Rail card widths (brief v3 §10.3): 148 on phones, 184 on desktop. */
+const RAIL_W = "w-[148px] shrink-0 sm:w-[184px]";
+
+/**
+ * Product card, brief v3 §10.3: white r-lg card with no border, a pale cover
+ * plate, wishlist heart on the cover, Flipkart rating chip, price on its own
+ * line with struck MRP and green % off, and ADD that becomes a stepper.
+ * Cards in a row share one height (the price row sits at the bottom).
+ */
 export function ProductCard({ p, priority = false, layout = "grid" }: { p: P; priority?: boolean; layout?: "grid" | "rail" }) {
   const off = discountPercent(p);
   const src = productImage(p, "medium");
@@ -16,55 +28,66 @@ export function ProductCard({ p, priority = false, layout = "grid" }: { p: P; pr
   const mrp = toNumber(p.regularPrice);
   const sp = sellingPrice(p);
   const rating = p.averageRating ? Number(p.averageRating) : 0;
+  const deva = DEVANAGARI.test(title);
 
   return (
-    <article className={layout === "rail" ? "w-[158px] shrink-0 sm:w-[176px]" : ""}>
-      <div className="group relative flex h-full flex-col rounded-sm border border-line bg-surface p-2.5 transition-colors hover:border-line-strong">
-        <Link href={productHref(p.slug)} className="relative block aspect-[3/4] overflow-hidden rounded-sm bg-surface-2" prefetch={false}>
-          {src ? (
-            <Image
-              src={src}
-              alt={title}
-              fill
-              sizes="(max-width: 640px) 45vw, 180px"
-              className="object-contain p-1.5 transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-[1.03]"
-              priority={priority}
-            />
-          ) : (
-            <span className="absolute inset-0 grid place-items-center text-ink-4">
-              <Icon name="book" size={36} />
-            </span>
-          )}
+    <article className={cn("h-full", layout === "rail" && RAIL_W)}>
+      {/* slop-ok[rounded]: brief v3 §6.1 r-lg product card */}
+      <div className="press-card group relative flex h-full flex-col rounded-lg bg-surface p-1.5 sm:p-2">
+        {/* slop-ok[rounded]: brief v3 §6.1 r-sm cover plate (concentric with the card) */}
+        <div className={cn("relative overflow-hidden rounded-sm bg-surface-2", !p.inStock && "opacity-60")}>
+          <Link href={productHref(p.slug)} className="relative block aspect-[4/5]" prefetch={false} tabIndex={-1} aria-hidden data-fly-src>
+            {src ? (
+              <Image
+                src={src}
+                alt={title}
+                fill
+                sizes="(max-width: 640px) 45vw, 184px"
+                className="object-contain p-2 transition-transform duration-300 ease-[var(--ease-apple-out)] group-hover:scale-[1.03]"
+                priority={priority}
+              />
+            ) : (
+              <span className="absolute inset-0 grid place-items-center text-ink-4">
+                <Icon name="book" size={36} />
+              </span>
+            )}
+          </Link>
           {isUsed(p) ? (
-            <span className="absolute left-0 top-1.5 rounded-r-sm bg-ink-2 px-1.5 py-0.5 text-[11px] font-bold text-surface">Used</span>
+            // slop-ok[rounded]: brief v3 §6.1 r-xs badge
+            <span className="absolute left-1.5 top-1.5 rounded-xs bg-used-tint px-1.5 text-[12px] font-semibold leading-5 text-used-deep">Used</span>
           ) : null}
-          {!p.inStock ? (
-            <span className="absolute inset-x-0 bottom-0 bg-ink/75 py-1 text-center text-[12px] font-semibold text-surface">Out of stock</span>
-          ) : null}
-        </Link>
+          <CardHeart productId={p.id} title={title} />
+        </div>
 
-        <div className="mt-2 flex flex-1 flex-col">
-          <Link href={productHref(p.slug)} prefetch={false} className="line-clamp-2 min-h-[2.6em] break-words text-[13px] font-semibold leading-[1.3] text-ink hover:underline">
+        <div className="mt-2 flex flex-1 flex-col px-0.5">
+          <Link
+            href={productHref(p.slug)}
+            prefetch={false}
+            lang={deva ? "hi" : undefined}
+            className={cn("line-clamp-2 break-words text-[14px] font-medium leading-[1.3] tracking-[-0.016em] text-ink underline-offset-2 group-hover:underline", deva ? "deva min-h-[2.9em]" : "min-h-[2.6em]")}
+          >
             {title}
           </Link>
-          {p.author ? <p className="mt-0.5 line-clamp-1 text-[12px] text-ink-3">{p.author}</p> : null}
+          {p.author ? <p className="mt-0.5 line-clamp-1 text-[13px] text-ink-3">{decodeEntities(p.author)}</p> : null}
 
           {rating > 0 ? (
-            <p className="mt-1 flex items-center gap-1 text-[12px] text-ink-3">
-              <span className="inline-flex items-center gap-0.5 rounded-xs bg-ok px-1 text-[11px] font-bold leading-[18px] text-surface">
+            <p className="mt-1.5 flex items-center gap-1 text-[12px] text-ink-3">
+              {/* slop-ok[rounded]: brief v3 §6.1 r-xs rating chip */}
+              <span className="inline-flex h-5 items-center gap-0.5 rounded-xs bg-ok-fill px-1.5 text-[12px] font-semibold text-surface">
                 {rating.toFixed(1)}
-                <Icon name="star" size={10} strokeWidth={2.5} />
+                <Icon name="star" size={10} filled strokeWidth={0} />
               </span>
               {p.reviewCount ? <span>({p.reviewCount})</span> : null}
             </p>
           ) : null}
 
-          <div className="mt-auto flex items-end justify-between gap-2 pt-2">
-            <div className="leading-tight">
-              <div className="text-[15px] font-bold text-ink">{rupees(sp)}</div>
+          <div className="mt-auto flex items-end justify-between gap-1.5 pt-2.5">
+            <div className="min-w-0 leading-tight">
+              <div className="font-display text-[17px] font-bold tabular-nums text-ink sm:text-[18px]">{rupees(sp)}</div>
               {off > 0 ? (
-                <div className="text-[12px]">
-                  <span className="text-ink-4 line-through">{rupees(mrp)}</span> <span className="whitespace-nowrap font-semibold text-ok">{off}% off</span>
+                <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1 text-[12px] tabular-nums">
+                  <span className="text-ink-3 line-through">{rupees(mrp)}</span>
+                  <span className="whitespace-nowrap font-semibold text-ok">{off}% off</span>
                 </div>
               ) : null}
             </div>
@@ -81,14 +104,15 @@ export function ProductCard({ p, priority = false, layout = "grid" }: { p: P; pr
 
 export function ProductCardSkeleton({ layout = "grid" }: { layout?: "grid" | "rail" }) {
   return (
-    <div className={layout === "rail" ? "w-[158px] shrink-0 sm:w-[176px]" : ""}>
-      <div className="rounded-sm border border-line bg-surface p-2.5">
-        <div className="skeleton aspect-[3/4]" />
-        <div className="skeleton mt-2 h-3.5 w-11/12" />
-        <div className="skeleton mt-1.5 h-3.5 w-2/3" />
-        <div className="mt-3 flex items-end justify-between">
-          <div className="skeleton h-5 w-14" />
-          <div className="skeleton h-8 w-16" />
+    <div className={layout === "rail" ? RAIL_W : ""}>
+      {/* slop-ok[rounded]: brief v3 §6.1 r-lg, layout-matched skeleton */}
+      <div className="rounded-lg bg-surface p-1.5 sm:p-2">
+        <div className="skeleton skeleton-on-white aspect-[4/5]" />
+        <div className="skeleton skeleton-on-white mt-2.5 h-3 w-[90%] rounded-xs" />
+        <div className="skeleton skeleton-on-white mt-1.5 h-3 w-[60%] rounded-xs" />
+        <div className="mt-4 flex items-end justify-between">
+          <div className="skeleton skeleton-on-white h-4 w-[40%] rounded-xs" />
+          <div className="skeleton skeleton-on-white h-8 w-16" />
         </div>
       </div>
     </div>

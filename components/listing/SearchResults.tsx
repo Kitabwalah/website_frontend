@@ -17,8 +17,8 @@ import { track } from "@/lib/analytics";
 import { sellingPrice } from "@/lib/format";
 import type { Paged, ProductCard as P } from "@/lib/types";
 import { ProductCardSkeleton } from "@/components/product/ProductCard";
-import { ButtonLink } from "@/components/ui/Button";
-import { Container, EmptyState } from "@/components/ui/primitives";
+import { Container } from "@/components/ui/primitives";
+import { ButtonLink, EmptyState, Skeleton } from "@/components/checkout/kit";
 import { Icon } from "@/components/ui/Icon";
 import { ListingShell } from "./ListingShell";
 import { FilterRail } from "./FilterRail";
@@ -30,6 +30,9 @@ interface SearchPayload extends Paged<P> {
   matchMode: "all_words" | "any_word" | "fuzzy" | "none";
   searchId: number | null;
   historySaved?: boolean;
+  categorySlug?: string | null;
+  /** Search v2 (optional): the query looks like a used-book hunt. */
+  intent?: { usedBooks?: boolean } | null;
 }
 
 function recordClick(click: { searchId: number | null; productId: number; position: number }) {
@@ -83,8 +86,9 @@ export function SearchResults({ categories }: { categories: { slug: string; name
   if (q.length < 2) {
     return (
       <Container className="py-6">
-        <div className="rounded-sm border border-line bg-surface">
-          <EmptyState icon={<Icon name="search" size={36} />} title="Search the shop" body="Type at least two letters: a title, author, publisher, ISBN or subject." />
+        {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+        <div className="rounded-lg bg-surface">
+          <EmptyState icon={<Icon name="search" size={34} />} title="Search the shop" body="Type at least two letters: a title, author, publisher, ISBN or subject." />
         </div>
       </Container>
     );
@@ -94,9 +98,14 @@ export function SearchResults({ categories }: { categories: { slug: string; name
   const base = "/search";
   if (!d) {
     return (
-      <Container className="py-4">
-        <div className="skeleton mb-3 h-4 w-48" />
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+      <Container className="pb-12 pt-4">
+        <Skeleton className="h-4 w-40 rounded-xs" />
+        {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+        <Skeleton className="mt-4 h-10 w-72 max-w-full rounded-md" />
+        <div className="mt-4 flex gap-2">
+          {Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-9 w-24 circle" />)}
+        </div>
+        <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-5 lg:gap-4">
           {Array.from({ length: 10 }, (_, i) => <ProductCardSkeleton key={i} />)}
         </div>
         {res.isError ? <p className="mt-4 text-center text-ink-3">Search did not load. Please try again.</p> : null}
@@ -130,26 +139,80 @@ export function SearchResults({ categories }: { categories: { slug: string; name
         title={<>Results for &ldquo;{shownQuery}&rdquo;</>}
         intro={
           d.correctedQuery && d.correctedQuery.toLowerCase() !== q.toLowerCase() ? (
-            <p>
-              Showing results for <b>{d.correctedQuery}</b>. You searched for <span className="italic">{q}</span>.
+            <p className="text-[15px] text-ink-2">
+              Showing results for <b className="font-semibold text-ink">{d.correctedQuery}</b>.{" "}
+              <span className="text-ink-3">You searched for {q}.</span>
             </p>
           ) : d.matchMode === "any_word" || d.matchMode === "fuzzy" ? (
-            <p>No exact match for every word, so these are the closest results.</p>
+            <p className="text-[15px] text-ink-2">No exact match for every word, so these are the closest results.</p>
           ) : null
         }
+        chips={zero ? undefined : <IntentChips q={shownQuery} sp={sp} usedBooks={!!d.intent?.usedBooks} categories={categories} detected={d.categorySlug ?? null} />}
         data={d}
         filters={<FilterRail base={base} sp={sp} categoryFacet={categories} />}
         emptyTitle={`No results for "${q}"`}
         emptyBody="Check the spelling or try fewer words. If we do not stock it yet, request it and we will try to source it."
+        emptyArt={
+          zero ? (
+            <span className="mb-5 grid h-20 w-20 place-items-center circle bg-request-tint text-request" aria-hidden>
+              <Icon name="book" size={34} />
+            </span>
+          ) : undefined
+        }
         emptyAction={
           zero ? (
-            <div className="flex flex-col items-center gap-2">
-              <ButtonLink href={`/book-request?title=${encodeURIComponent(q)}`}>Request this book</ButtonLink>
-              <Link href="/shop" className="text-[13px] font-semibold text-ink-2 underline">Browse all products</Link>
-            </div>
+            <>
+              <ButtonLink href={`/book-request?title=${encodeURIComponent(q)}`} size="lg">
+                Request this book
+              </ButtonLink>
+              {d.intent?.usedBooks ? (
+                <ButtonLink href={`/used-books?q=${encodeURIComponent(q)}`} variant="outline" size="lg">
+                  See used books
+                </ButtonLink>
+              ) : (
+                <ButtonLink href="/shop" variant="outline" size="lg">
+                  Browse all products
+                </ButtonLink>
+              )}
+            </>
           ) : undefined
         }
       />
     </div>
+  );
+}
+
+/** Quick chips under the search title: used books (when search v2 flags the
+ *  intent), the detected category, in stock, and the top-level categories. */
+function IntentChips({ q, sp, usedBooks, categories, detected }: { q: string; sp: SP; usedBooks: boolean; categories: { slug: string; name: string }[]; detected: string | null }) {
+  const cur = new Set(Array.isArray(sp.cat) ? sp.cat : sp.cat ? [sp.cat] : []);
+  const instock = sp.instock === "1";
+  const base = `/search?q=${encodeURIComponent(q)}`;
+  const with_ = (extra: string) => `${base}${extra}`;
+  const chip = (on: boolean) =>
+    `inline-flex h-9 shrink-0 items-center gap-1.5 circle px-3.5 text-[14px] transition-[background-color,transform] duration-150 active:scale-[.97] ${on ? "bg-brand-tint font-semibold text-ink" : "bg-surface font-medium text-ink-2 hover:text-ink"}`;
+  const ordered = detected ? [...categories.filter((c) => c.slug === detected), ...categories.filter((c) => c.slug !== detected)] : categories;
+  return (
+    <nav className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 sm:mx-0 sm:px-0" aria-label="Refine search">
+      {usedBooks ? (
+        <Link href={`/used-books?q=${encodeURIComponent(q)}`} className={`${chip(false)} bg-used-tint text-used-deep`}>
+          <Icon name="recycle" size={16} />
+          See used books
+        </Link>
+      ) : null}
+      <Link rel="nofollow" href={instock ? base : with_("&instock=1")} className={chip(instock)} aria-pressed={instock}>
+        {instock ? <Icon name="check" size={16} strokeWidth={2.5} /> : null}
+        In stock
+      </Link>
+      {ordered.slice(0, 12).map((c) => {
+        const on = cur.has(c.slug);
+        return (
+          <Link key={c.slug} rel="nofollow" href={on ? base : with_(`&cat=${encodeURIComponent(c.slug)}`)} className={chip(on)} aria-pressed={on}>
+            {on ? <Icon name="check" size={16} strokeWidth={2.5} /> : null}
+            {c.name}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }

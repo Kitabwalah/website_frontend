@@ -30,7 +30,12 @@ export function BannerCarousel({ banners, priority = false, label = "Offers", co
   };
 
   return (
-    <section aria-roledescription="carousel" aria-label={label} className="group relative overflow-hidden rounded-sm">
+    <section
+      aria-roledescription="carousel"
+      aria-label={label}
+      // slop-ok[rounded]: brief v3 §6.1 r-xl / r-2xl poster; .lift is §6.2 e1
+      className={cn("group relative overflow-hidden", compact ? "rounded-lg" : "lift rounded-xl md:rounded-2xl")}
+    >
       <div /* slop-ok[scroll-snap]: horizontal product rail or gallery, standard swipe behaviour */ ref={ref} className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto">
         {banners.map((b, i) => {
           const href = actionHref(b);
@@ -38,7 +43,7 @@ export function BannerCarousel({ banners, priority = false, label = "Offers", co
           const body = (
             <div className="flex w-full justify-center" style={{ backgroundColor: b.colors?.sides || undefined }}>
               <div className={compact ? "relative aspect-[2/1] w-full max-w-[400px]" : "relative aspect-[2/1] w-full max-w-[760px]"}>
-                <Image src={b.imageUrl} alt={b.title || "Offer"} fill sizes="(max-width: 800px) 100vw, 760px" className="object-cover" priority={priority && i === 0} />
+                <Image src={b.imageUrl} alt={b.title || "Offer"} fill sizes="(max-width: 800px) 100vw, 760px" className="object-contain" priority={priority && i === 0} />
               </div>
             </div>
           );
@@ -59,10 +64,10 @@ export function BannerCarousel({ banners, priority = false, label = "Offers", co
       </div>
       {banners.length > 1 ? (
         <>
-          <button type="button" onClick={() => go(index - 1)} aria-label="Previous banner" className="absolute left-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-sm border border-line bg-surface text-ink opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 md:grid">
+          <button type="button" onClick={() => go(index - 1)} aria-label="Previous banner" className="material-control absolute left-3 top-1/2 hidden h-9 w-9 -translate-y-1/2 place-items-center circle text-ink opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 md:grid">
             <Icon name="chevronLeft" />
           </button>
-          <button type="button" onClick={() => go(index + 1)} aria-label="Next banner" className="absolute right-2 top-1/2 hidden h-10 w-10 -translate-y-1/2 place-items-center rounded-sm border border-line bg-surface text-ink opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 md:grid">
+          <button type="button" onClick={() => go(index + 1)} aria-label="Next banner" className="material-control absolute right-3 top-1/2 hidden h-9 w-9 -translate-y-1/2 place-items-center circle text-ink opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 md:grid">
             <Icon name="chevronRight" />
           </button>
           <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1.5">

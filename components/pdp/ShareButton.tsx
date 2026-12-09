@@ -1,14 +1,15 @@
 "use client";
 import { toast } from "@/components/ui/Toast";
 import { Icon } from "@/components/ui/Icon";
+import { iconBtn } from "@/components/checkout/kit";
 import { track } from "@/lib/analytics";
 
-export function ShareButton({ title, url }: { title: string; url: string }) {
+export function ShareButton({ title, url, material = false }: { title: string; url: string; material?: boolean }) {
   return (
     <button
       type="button"
       aria-label="Share"
-      className="grid h-10 w-10 place-items-center rounded-sm border border-line bg-surface text-ink-2 transition-colors hover:border-line-strong"
+      className={iconBtn(material)}
       onClick={async () => {
         track("share", { method: "web", content_type: "product", item_id: url });
         try {

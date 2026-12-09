@@ -5,7 +5,7 @@
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { cn, rupees, toNumber } from "@/lib/format";
-import { Icon } from "@/components/ui/Icon";
+import { IconTile } from "./kit";
 import { deliveryApi, type DeliveryPromiseRaw, type QuoteResponse } from "./commerce";
 import { useCheckout } from "./checkoutState";
 
@@ -40,10 +40,12 @@ export function DeliveryOptions({ promise, quote, loading }: { promise: Delivery
     if (option === "same_day" && promise && !sameDay) set({ deliveryOption: "standard" });
   }, [option, promise, sameDay, set]);
 
-  if (loading) return <div className="skeleton h-16 rounded-sm" />;
+  // slop-ok[rounded]: brief v3 §6.1 iOS radius scale
+  if (loading) return <div className="skeleton h-[72px] rounded-md" />;
   if (!promise) return null;
   if (!promise.deliverable) {
-    return <p className="rounded-sm bg-bad-ground px-3 py-2 text-[13px] text-bad">{promise.reason || "We do not deliver to this pincode yet."}</p>;
+    // slop-ok[rounded]: brief v3 §6.1 iOS radius scale
+    return <p className="rounded-md bg-bad-ground px-3.5 py-2.5 text-[13px] text-bad">{promise.reason || "We do not deliver to this pincode yet."}</p>;
   }
 
   const quoted = quote?.delivery?.option ?? null;
@@ -69,6 +71,7 @@ export function DeliveryOptions({ promise, quote, loading }: { promise: Delivery
 
   return (
     <div role="radiogroup" aria-label="Delivery option" className="space-y-2">
+      <div className="grid gap-2 sm:grid-cols-2">
       {rows.map((r) => {
         const on = option === r.key;
         return (
@@ -78,22 +81,24 @@ export function DeliveryOptions({ promise, quote, loading }: { promise: Delivery
             role="radio"
             aria-checked={on}
             onClick={() => set({ deliveryOption: r.key })}
-            className={cn("flex w-full items-center gap-3 rounded-sm border px-3 py-2.5 text-left", on ? "border-ink bg-surface" : "border-line hover:border-ink-3")}
+            className={cn(
+              // slop-ok[rounded]: brief v3 §6.1 iOS radius scale
+              "relative flex min-h-[72px] w-full items-start gap-3 rounded-md px-3.5 py-3 text-left transition-[background-color,box-shadow] duration-150",
+              on ? "bg-brand-tint-2 ring-2 ring-inset ring-brand" : "bg-surface ring-1 ring-inset ring-line hover:bg-surface-2",
+            )}
           >
-            <span className={cn("grid h-4 w-4 shrink-0 place-items-center circle border-2", on ? "border-ink" : "border-line-strong")} aria-hidden>
-              {on ? <span className="h-2 w-2 circle bg-ink" /> : null}
-            </span>
-            <Icon name={r.key === "same_day" ? "bolt" : "truck"} size={18} className="shrink-0 text-ink-2" />
+            <IconTile icon={r.key === "same_day" ? "bolt" : "truck"} tint={r.key === "same_day" ? "sameday" : "slate"} />
             <span className="min-w-0 flex-1">
-              <span className="block text-[14px] font-bold text-ink">{r.title}</span>
-              {r.when ? <span className="block text-[13px] text-ok">{r.when}</span> : null}
+              <span className="block text-[15px] font-semibold text-ink">{r.title}</span>
+              {r.when ? <span className="block text-[13px] leading-[18px] text-ok">{r.when}</span> : null}
             </span>
-            {r.charge ? <span className={cn("text-[13px] font-semibold tabular-nums", r.charge === "Free" ? "text-ok" : "text-ink")}>{r.charge}</span> : null}
+            {r.charge ? <span className={cn("pt-0.5 text-[14px] font-semibold tabular-nums", r.charge === "Free" ? "text-ok" : "text-ink")}>{r.charge}</span> : null}
           </button>
         );
       })}
+      </div>
       {sameDay && sameDay.orderWithinMinutes && sameDay.orderWithinMinutes > 0 ? (
-        <p className="text-[12px] text-ink-3">
+        <p className="text-[13px] text-ink-3">
           Order within {Math.floor(sameDay.orderWithinMinutes / 60) ? `${Math.floor(sameDay.orderWithinMinutes / 60)} h ` : ""}
           {Math.ceil(sameDay.orderWithinMinutes % 60)} m for same-day delivery.
         </p>

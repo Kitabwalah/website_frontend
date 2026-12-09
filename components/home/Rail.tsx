@@ -1,21 +1,34 @@
 "use client";
-import { useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { cn } from "@/lib/format";
+import { RAIL_INSET, RAIL_SCROLL_PAD, useRail } from "./PosterStrip";
 
-/** Horizontal scroller with arrow buttons on desktop and native swipe on touch. */
-export function RailScroller({ children, label }: { children: ReactNode; label: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const by = (dir: 1 | -1) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.85, behavior: "smooth" });
+/**
+ * Horizontal product rail (brief v3 §13.1): native swipe on touch, round
+ * control-material paddles over the covers on hover (desktop). `bleed` lines
+ * the first card up with the container and lets the rail run off the right
+ * edge (use it outside a Container).
+ */
+export function RailScroller({ children, label, bleed = false }: { children: ReactNode; label: string; bleed?: boolean }) {
+  const { ref: railRef, atStart, atEnd, by } = useRail();
+  const btn = "material-control press absolute top-[34%] z-10 hidden h-10 w-10 place-items-center circle text-ink opacity-0 transition-opacity duration-200 group-hover/rail:opacity-100 focus-visible:opacity-100 disabled:!opacity-0 md:grid";
   return (
     <div className="group/rail relative">
-      <div /* slop-ok[scroll-snap]: horizontal product rail or gallery, standard swipe behaviour */ ref={ref} role="list" aria-label={label} className="no-scrollbar flex snap-x gap-2.5 overflow-x-auto scroll-smooth pb-1">
+      <div
+        ref={railRef}
+        role="list"
+        aria-label={label}
+        // slop-ok[scroll-snap]: horizontal product rail, standard swipe behaviour
+        className={cn("no-scrollbar flex snap-x gap-2.5 overflow-x-auto scroll-smooth pb-1 sm:gap-3", bleed && cn(RAIL_INSET, RAIL_SCROLL_PAD))}
+      >
         {children}
       </div>
-      <button type="button" onClick={() => by(-1)} aria-label="Scroll left" className="absolute -left-3 top-[38%] hidden h-10 w-10 place-items-center rounded-sm border border-line-strong bg-surface text-ink opacity-0 transition-opacity group-hover/rail:opacity-100 focus-visible:opacity-100 md:grid">
-        <Icon name="chevronLeft" />
+      <button type="button" onClick={() => by(-1)} disabled={atStart} aria-label="Scroll left" className={cn(btn, bleed ? "left-4 xl:left-[max(16px,calc((100vw-var(--container-site))/2+12px))]" : "-left-3")}>
+        <Icon name="chevronLeft" strokeWidth={2.2} />
       </button>
-      <button type="button" onClick={() => by(1)} aria-label="Scroll right" className="absolute -right-3 top-[38%] hidden h-10 w-10 place-items-center rounded-sm border border-line-strong bg-surface text-ink opacity-0 transition-opacity group-hover/rail:opacity-100 focus-visible:opacity-100 md:grid">
-        <Icon name="chevronRight" />
+      <button type="button" onClick={() => by(1)} disabled={atEnd} aria-label="Scroll right" className={cn(btn, bleed ? "right-4 xl:right-6" : "-right-3")}>
+        <Icon name="chevronRight" strokeWidth={2.2} />
       </button>
     </div>
   );

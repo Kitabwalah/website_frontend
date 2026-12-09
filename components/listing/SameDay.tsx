@@ -14,8 +14,7 @@ import { useHydrated } from "@/lib/useHydrated";
 import { cleanDashes, cn, decodeEntities, rupees } from "@/lib/format";
 import type { Paged, ProductCard as P } from "@/lib/types";
 import { ProductCard, ProductCardSkeleton } from "@/components/product/ProductCard";
-import { Button } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/primitives";
+import { Button, EmptyState } from "@/components/checkout/kit";
 import { Icon } from "@/components/ui/Icon";
 
 interface SameDayInfo {
@@ -57,8 +56,9 @@ export function SameDay() {
 
   if (!pincode) {
     return (
-      <div className="rounded-sm border border-line bg-surface p-5">
-        <h2 className="text-[16px] font-extrabold text-ink">Enter your pincode</h2>
+      /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+      <div className="rounded-lg bg-surface p-5">
+        <h2 className="text-[17px] font-semibold text-ink">Enter your pincode</h2>
         <p className="mt-1 text-[13px] text-ink-3">Same-day delivery depends on where you are. Tell us your pincode to see what can reach you today.</p>
         <form
           className="mt-3 flex max-w-sm gap-2"
@@ -67,7 +67,8 @@ export function SameDay() {
             if (/^\d{6}$/.test(draft)) setLoc({ pincode: draft, label: draft });
           }}
         >
-          <input value={draft} onChange={(e) => setDraft(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" placeholder="6-digit pincode" aria-label="Pincode" className="h-10 flex-1 rounded-sm border border-line-strong bg-surface px-3 text-[14px] outline-none focus:border-ink-2" />
+          {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+          <input value={draft} onChange={(e) => setDraft(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" placeholder="6-digit pincode" aria-label="Pincode" className="h-10 flex-1 rounded-md border border-line bg-surface px-3.5 text-[14px] outline-none focus:border-brand-focus focus:ring-2 focus:ring-brand-focus/30" />
           <Button type="submit" disabled={draft.length !== 6}>Check</Button>
         </form>
         <button type="button" onClick={openPicker} className="mt-2 text-[13px] font-semibold text-ink-2 underline">Choose a saved address</button>
@@ -80,7 +81,8 @@ export function SameDay() {
 
   if (!available) {
     return (
-      <div className="rounded-sm border border-line bg-surface">
+      /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+      <div className="rounded-lg bg-surface">
         <EmptyState
           icon={<Icon name="bolt" size={36} />}
           title={`Same-day delivery is not available at ${pincode}`}
@@ -153,9 +155,10 @@ function CategoryGroup({ pincode, cat, onAll }: { pincode: string; cat: { slug: 
   const items = q.data?.items ?? [];
   if (!q.isLoading && !items.length) return null;
   return (
-    <section className="rounded-sm bg-surface p-3 sm:p-4" aria-label={decodeEntities(cat.name)}>
+    /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+    <section className="rounded-lg bg-surface p-3 sm:p-4" aria-label={decodeEntities(cat.name)}>
       <div className="mb-3 flex items-end justify-between">
-        <h2 className="text-[17px] font-extrabold text-ink">{decodeEntities(cat.name)}</h2>
+        <h2 className="text-[21px] font-semibold text-ink">{decodeEntities(cat.name)}</h2>
         {cat.count > items.length ? (
           <button type="button" onClick={onAll} className="flex items-center gap-0.5 text-[13px] font-bold text-ink-2 hover:underline">
             See all {cat.count}

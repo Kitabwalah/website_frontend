@@ -7,9 +7,8 @@ import { errorMessage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { cn, formatDate, rupees } from "@/lib/format";
 import { assertIntent, newIdempotencyKey, openRazorpay, takeLastFailure } from "@/lib/payments";
-import { Button } from "@/components/ui/Button";
+import { Button, EmptyState, Input } from "@/components/checkout/kit";
 import { Icon } from "@/components/ui/Icon";
-import { EmptyState, Input } from "@/components/ui/primitives";
 import { toast } from "@/components/ui/Toast";
 import { couponHeadline, getCoupons } from "@/components/checkout/commerce";
 import { ErrorPanel, ListSkeleton, PageTitle, Panel } from "./AccountShell";
@@ -79,7 +78,7 @@ export function Wallet() {
       <PageTitle title="Wallet" />
       <Panel>
         <p className="text-[13px] text-ink-3">Balance</p>
-        <p className="text-3xl font-extrabold tabular-nums">{balance != null ? rupees(balance) : "..."}</p>
+        <p className="text-3xl font-bold tabular-nums">{balance != null ? rupees(balance) : "..."}</p>
         <p className="mt-1 text-[13px] text-ink-3">Use it at checkout. Refunds to the wallet arrive instantly.</p>
         <form
           className="mt-4 flex flex-wrap items-end gap-2"
@@ -99,7 +98,7 @@ export function Wallet() {
       </Panel>
       <Panel>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[15px] font-extrabold">Transactions</h2>
+          <h2 className="text-[17px] font-semibold">Transactions</h2>
           <div className="flex gap-1">
             {(["", "credit", "debit"] as const).map((t) => (
               <button key={t} type="button" onClick={() => setType(t)} aria-pressed={type === t} className={cn("h-8 rounded-sm px-3 text-[13px] font-semibold", type === t ? "bg-ink text-surface" : "text-ink-2 hover:bg-surface-2")}>
@@ -184,10 +183,11 @@ export function Coupons() {
         q.data?.available.length ? (
           <ul className="grid gap-2 md:grid-cols-2">
             {q.data.available.map((c) => (
-              <li key={c.id} className="rounded-sm bg-surface p-4">
+              /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+              <li key={c.id} className="rounded-lg bg-surface p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-[16px] font-extrabold text-ok">{couponHeadline(c)}</p>
+                    <p className="text-[17px] font-semibold text-ok">{couponHeadline(c)}</p>
                     {c.description ? <p className="text-[13px] text-ink-2">{c.description}</p> : null}
                   </div>
                   <button type="button" onClick={() => copy(c.code)} className="flex items-center gap-1 rounded-sm border border-dashed border-ink-3 px-2 py-1 font-mono text-[13px] font-bold" aria-label={`Copy code ${c.code}`}>
@@ -210,12 +210,14 @@ export function Coupons() {
             ))}
           </ul>
         ) : (
-          <div className="rounded-sm bg-surface">
+          /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+          <div className="rounded-lg bg-surface">
             <EmptyState icon={<Icon name="tag" size={40} />} title="No coupons right now" body="New offers for your account will appear here." />
           </div>
         )
       ) : q.data?.used.length ? (
-        <ul className="divide-y divide-line rounded-sm bg-surface px-4">
+        /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+        <ul className="divide-y divide-line rounded-lg bg-surface px-4">
           {q.data.used.map((c) => (
             <li key={c.id} className="flex items-center justify-between gap-3 py-3">
               <div>
@@ -237,7 +239,8 @@ export function Coupons() {
           ))}
         </ul>
       ) : (
-        <div className="rounded-sm bg-surface">
+        /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+        <div className="rounded-lg bg-surface">
           <EmptyState title="You have not used a coupon yet" />
         </div>
       )}
@@ -308,9 +311,10 @@ export function BuyGiftCard({ onBought }: { onBought?: () => void }) {
 
   if (issued) {
     return (
-      <div className="rounded-sm bg-ok-ground p-4">
-        <p className="text-[15px] font-extrabold text-ok">Gift card ready: {rupees(issued.amount)}</p>
-        <p className="mt-2 font-mono text-[20px] font-extrabold tracking-widest">{issued.code}</p>
+      /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+      <div className="rounded-md bg-ok-ground p-4">
+        <p className="text-[17px] font-semibold text-ok">Gift card ready: {rupees(issued.amount)}</p>
+        <p className="mt-2 font-mono text-[20px] font-bold tracking-widest">{issued.code}</p>
         <p className="mt-1 text-[13px] text-ink-2">Share this code with the person you are gifting. It is also saved under Gift cards in your account.</p>
         <Button variant="secondary" className="mt-3" onClick={() => setIssued(null)}>
           Buy another
@@ -335,7 +339,8 @@ export function BuyGiftCard({ onBought }: { onBought?: () => void }) {
               ₹{a.toLocaleString("en-IN")}
             </button>
           ))}
-          <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))} placeholder="Other amount" aria-label="Other amount" className="h-10 w-36 rounded-sm border border-line-strong bg-surface px-3 text-[14px] outline-none focus:border-ink-2" />
+          {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+          <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))} placeholder="Other amount" aria-label="Other amount" className="h-10 w-36 rounded-md border border-line bg-surface px-3.5 text-[14px] outline-none focus:border-brand-focus focus:ring-2 focus:ring-brand-focus/30" />
         </div>
         <p className="mt-1 text-[12px] text-ink-3">₹100 to ₹10,000</p>
       </div>
@@ -346,7 +351,8 @@ export function BuyGiftCard({ onBought }: { onBought?: () => void }) {
       <Input label="Recipient email (optional)" name="gc-email" type="email" value={email} onChange={(e) => setEmail(e.target.value.trim())} maxLength={200} />
       <label className="block">
         <span className="mb-1 block text-[13px] font-semibold text-ink-2">Message (optional)</span>
-        <textarea value={message} onChange={(e) => setMessage(e.target.value.slice(0, 500))} rows={2} className="w-full rounded-sm border border-line-strong bg-surface px-3 py-2 text-[14px] outline-none focus:border-ink-2" />
+        {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+        <textarea value={message} onChange={(e) => setMessage(e.target.value.slice(0, 500))} rows={2} className="w-full rounded-md border border-line bg-surface px-3.5 py-2 text-[14px] outline-none focus:border-brand-focus focus:ring-2 focus:ring-brand-focus/30" />
       </label>
       {err ? <p className="text-[13px] text-bad">{err}</p> : null}
       <Button type="submit" size="lg" disabled={!!token && !valid} loading={busy}>
@@ -384,7 +390,8 @@ export function RedeemGiftCard({ onRedeemed }: { onRedeemed?: () => void }) {
       }}
     >
       <div className="flex gap-2">
-        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Gift card code" aria-label="Gift card code" maxLength={48} className="h-11 min-w-0 flex-1 rounded-sm border border-line-strong bg-surface px-3 text-[15px] uppercase outline-none focus:border-ink-2" />
+        {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+        <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Gift card code" aria-label="Gift card code" maxLength={48} className="h-11 min-w-0 flex-1 rounded-md border border-line bg-surface px-3.5 text-[15px] uppercase outline-none focus:border-brand-focus focus:ring-2 focus:ring-brand-focus/30" />
         <Button type="submit" disabled={norm.length < 6} loading={busy}>
           Redeem
         </Button>
@@ -406,11 +413,11 @@ export function GiftCards() {
     <div className="space-y-3">
       <PageTitle title="Gift cards" />
       <Panel>
-        <h2 className="mb-2 text-[15px] font-extrabold">Redeem a gift card</h2>
+        <h2 className="mb-2 text-[17px] font-semibold">Redeem a gift card</h2>
         <RedeemGiftCard onRedeemed={refresh} />
       </Panel>
       <Panel>
-        <h2 className="mb-3 text-[15px] font-extrabold">Buy a gift card</h2>
+        <h2 className="mb-3 text-[17px] font-semibold">Buy a gift card</h2>
         <BuyGiftCard onBought={refresh} />
       </Panel>
       {q.error ? <ErrorPanel message={errorMessage(q.error)} onRetry={() => void q.refetch()} /> : null}
@@ -419,7 +426,7 @@ export function GiftCards() {
           {(["purchased", "redeemed"] as const).map((k) =>
             q.data[k].length ? (
               <div key={k} className="mb-3 last:mb-0">
-                <h2 className="mb-2 text-[15px] font-extrabold">{k === "purchased" ? "Cards you bought" : "Cards you redeemed"}</h2>
+                <h2 className="mb-2 text-[17px] font-semibold">{k === "purchased" ? "Cards you bought" : "Cards you redeemed"}</h2>
                 <ul className="divide-y divide-line">
                   {q.data[k].map((c) => (
                     <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
@@ -463,7 +470,8 @@ export function Refunds() {
           ))}
         </ul>
       ) : !q.error ? (
-        <div className="rounded-sm bg-surface">
+        /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+        <div className="rounded-lg bg-surface">
           <EmptyState icon={<Icon name="wallet" size={40} />} title="No refunds" body="Refunds for cancelled orders and returns show up here." />
         </div>
       ) : null}
@@ -487,10 +495,11 @@ function RefundRow({ r, onChanged }: { r: RefundView; onChanged: () => void }) {
     }
   };
   return (
-    <li className="rounded-sm bg-surface p-4">
+    /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+    <li className="rounded-lg bg-surface p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="text-[16px] font-extrabold tabular-nums">{rupees(r.amount)}</p>
+          <p className="text-[17px] font-semibold tabular-nums">{rupees(r.amount)}</p>
           <p className="text-[13px] text-ink-3">
             {REFUND_SOURCE[r.source] ?? "Refund"}
             {r.orderNumber ? (

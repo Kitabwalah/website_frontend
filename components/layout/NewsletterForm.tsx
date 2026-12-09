@@ -43,10 +43,13 @@ export function NewsletterForm() {
       }}
     >
       <Honeypot />
-      <div className="flex">
+      <div className="flex gap-2">
         <label className="sr-only" htmlFor="nl-email">Email</label>
-        <input id="nl-email" name="email" type="email" required placeholder="Email for offers and new arrivals" aria-invalid={error ? true : undefined} aria-describedby={error ? "nl-error" : undefined} className="h-10 min-w-0 flex-1 rounded-l-sm border border-surface/20 bg-surface/5 px-3 text-surface placeholder:text-surface/45 outline-none focus:border-surface/60" />
-        <button disabled={busy} className="h-10 rounded-r-sm bg-brand px-4 text-[13px] font-bold text-brand-ink hover:bg-brand-dark disabled:opacity-60">
+        <input id="nl-email" name="email" type="email" required placeholder="Email for offers and new arrivals" aria-invalid={error ? true : undefined} aria-describedby={error ? "nl-error" : undefined}
+          // slop-ok[rounded]: brief v3 §6.1 r-md input
+          className="h-11 min-w-0 flex-1 rounded-md border-2 border-transparent bg-surface/10 px-3.5 text-[14px] text-surface placeholder:text-surface/50 outline-none transition-colors focus:border-brand-focus" />
+        {/* slop-ok[rounded]: brief v3 §6.1 r-md button */}
+        <button disabled={busy} className="press h-11 rounded-md bg-brand px-4 text-[14px] font-semibold text-brand-ink hover:bg-brand-hover disabled:opacity-60">
           {busy ? "Sending" : "Subscribe"}
         </button>
       </div>

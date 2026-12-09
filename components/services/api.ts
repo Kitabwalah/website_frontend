@@ -98,7 +98,7 @@ export function isPrintAvailable(s: Serviceability | null | undefined): boolean 
 /* ---------------- Print ---------------- */
 export const printApi = {
   pricing: () => api<PrintPricing>("/print/pricing"),
-  quote: (items: PrintItemInput[]) => api<PrintQuote>("/print/quote", { method: "POST", body: { items } }),
+  quote: (items: PrintItemInput[], addressId?: number | null) => api<PrintQuote>("/print/quote", { method: "POST", body: addressId ? { items, addressId } : { items } }),
   upload: (file: File, onProgress?: (f: number) => void, signal?: AbortSignal) => uploadFile<PrintDocument>("/print/documents", file, { onProgress, signal }),
   documents: async () => {
     const d = await api<PrintDocument[] | { items: PrintDocument[] }>("/print/documents");
@@ -110,6 +110,13 @@ export const printApi = {
     api<{ confirmed: boolean; outcome: string; message: string | null; order: PrintOrder }>("/print/orders/verify", { method: "POST", body }),
   orders: (page = 1, status?: string) => api<Paged<PrintOrder>>("/print/orders", { query: { page, limit: 20, status } }),
   order: (id: number | string) => api<PrintOrder>(`/print/orders/${encodeURIComponent(String(id))}`),
+  /** GST invoice PDF of a paid print order (raw PDF, so fetched as a blob with the session token). */
+  invoice: async (id: number) => {
+    const token = useAuth.getState().token;
+    const res = await fetch(`${BROWSER_API_BASE}/print/orders/${encodeURIComponent(String(id))}/invoice`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+    if (!res.ok) throw new ApiError(res.status, [res.status === 404 ? "No invoice for this order yet." : "Could not download the invoice."], null);
+    return res.blob();
+  },
   documentLink: (id: number) => api<{ url: string }>(`/print/documents/${id}/link`),
   newKey,
 };

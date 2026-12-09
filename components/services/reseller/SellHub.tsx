@@ -15,12 +15,13 @@ import { useAuth } from "@/lib/auth";
 import { cn, formatDate, rupees, toNumber } from "@/lib/format";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { EmptyState, Honeypot, Input, isBotSubmission } from "@/components/ui/primitives";
+import { EmptyState, Honeypot, isBotSubmission } from "@/components/ui/primitives";
 import { toast } from "@/components/ui/Toast";
 import { CONTACT } from "@/components/content/contact";
 import { resellerApi } from "../api";
-import { Chips, ErrorNote, InfoNote, ListSkeleton, Panel, StatusPill, Textarea, toneFor, useSignedIn, useStartedAt } from "../ui";
+import { Chips, ErrorNote, InfoNote, ListSkeleton, Panel, StatusPill, Textarea, toneFor, useSignedIn, useStartedAt, Field } from "../ui";
 import type { ResellerKyc } from "../types";
+import { r16 } from "../shape";
 
 type Gate = { state: "not_registered" | "deactivated" | "active"; kyc: ResellerKyc | null; code?: string };
 
@@ -71,7 +72,7 @@ export function SellHub() {
 function Landing({ onStart }: { onStart: () => void }) {
   return (
     <div className="grid gap-6 lg:grid-cols-12">
-      <section className="rounded-sm border border-line bg-surface p-5 sm:p-7 lg:col-span-7">
+      <section className={`${r16} bg-surface p-5 sm:p-7 lg:col-span-7`}>
         <h2 className="text-xl font-extrabold text-ink">Sell your used books on Kitabwalah</h2>
         <p className="mt-1.5 text-[15px] text-ink-3">Turn books you have finished with into money, with orders and payouts handled for you.</p>
         <ol className="mt-5 divide-y divide-line border-y border-line">
@@ -81,7 +82,7 @@ function Landing({ onStart }: { onStart: () => void }) {
             ["Sell and get paid", "Pack the order, hand it over and withdraw your earnings to your bank."],
           ].map(([t, d], i) => (
             <li key={t} className="flex gap-3 py-3.5">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-sm bg-yellow-ground text-[13px] font-bold text-ink">{i + 1}</span>
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-sm bg-brand-tint text-[13px] font-bold text-ink">{i + 1}</span>
               <span className="text-[14px] text-ink-2">
                 <span className="block font-bold text-ink">{t}</span>
                 {d}
@@ -210,12 +211,12 @@ function KycForm({ registered, kyc }: { registered: boolean; kyc: ResellerKyc | 
       >
         <Honeypot />
         <h3 className="text-[14px] font-bold text-ink">About you</h3>
-        <Input label="Full name (as on your ID)" name="fullName" maxLength={100} defaultValue={f?.fullName ?? ""} error={errors.fullName} />
+        <Field label="Full name (as on your ID)" name="fullName" maxLength={100} defaultValue={f?.fullName ?? ""} error={errors.fullName} />
         <Textarea label="Full address" name="address" maxLength={500} defaultValue={f?.address ?? ""} error={errors.address} className="min-h-[72px]" />
         <div /* slop-ok[three-up]: form field or data grid, not a feature-card row */ className="grid gap-4 sm:grid-cols-3">
-          <Input label="City" name="city" maxLength={80} defaultValue={f?.city ?? ""} error={errors.city} />
-          <Input label="State" name="state" maxLength={80} defaultValue={f?.state ?? ""} error={errors.state} />
-          <Input label="Pincode" name="pincode" inputMode="numeric" maxLength={6} defaultValue={f?.pincode ?? ""} error={errors.pincode} />
+          <Field label="City" name="city" maxLength={80} defaultValue={f?.city ?? ""} error={errors.city} />
+          <Field label="State" name="state" maxLength={80} defaultValue={f?.state ?? ""} error={errors.state} />
+          <Field label="Pincode" name="pincode" inputMode="numeric" maxLength={6} defaultValue={f?.pincode ?? ""} error={errors.pincode} />
         </div>
         <h3 className="pt-2 text-[14px] font-bold text-ink">Your ID</h3>
         <div>
@@ -231,7 +232,7 @@ function KycForm({ registered, kyc }: { registered: boolean; kyc: ResellerKyc | 
           />
           {errors.idType ? <p className="mt-1 text-[12px] text-bad">{errors.idType}</p> : null}
         </div>
-        <Input
+        <Field
           label={idType === "aadhaar" ? "Aadhaar number" : "PAN number"}
           name="idNumber"
           maxLength={14}
@@ -267,7 +268,7 @@ function KycForm({ registered, kyc }: { registered: boolean; kyc: ResellerKyc | 
         {!isRegistered ? (
           <>
             <h3 className="pt-2 text-[14px] font-bold text-ink">Your reseller code</h3>
-            <Input
+            <Field
               label="Reseller code (optional)"
               name="code"
               maxLength={20}
@@ -299,7 +300,7 @@ function Hub({ code }: { code?: string }) {
   return (
     <div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-sm border border-line-strong bg-surface p-1" role="tablist">
+        <div className={`${r16} inline-flex bg-surface p-1`} role="tablist">
           {(
             [
               ["overview", "Overview"],
@@ -331,7 +332,7 @@ function Overview({ code }: { code?: string }) {
     <div className="space-y-4">
       <div /* slop-ok[three-up]: form field or data grid, not a feature-card row */ className="grid gap-3 sm:grid-cols-3">
         {stats.map(([k, v]) => (
-          <div key={k} className="rounded-sm border border-line bg-surface p-4">
+          <div key={k} className={`${r16} bg-surface p-4`}>
             <p className="text-[13px] text-ink-3">{k}</p>
             {v === undefined ? <div className="skeleton mt-1 h-7 w-24" /> : <p className="mt-0.5 text-[22px] font-bold tabular-nums text-ink">{rupees(v)}</p>}
           </div>
@@ -363,12 +364,12 @@ function Orders() {
   const q = useQuery({ queryKey: ["seller-orders", page], queryFn: () => resellerApi.orders(page) });
   if (q.isLoading) return <ListSkeleton />;
   if (q.isError) return <ErrorNote text={errorMessage(q.error)} onRetry={() => q.refetch()} />;
-  if (!q.data?.items.length) return <div className="rounded-sm border border-line bg-surface"><EmptyState icon={<Icon name="box" size={36} />} title="No orders yet" body="When a customer buys one of your books, the order shows here." /></div>;
+  if (!q.data?.items.length) return <div className={`${r16} bg-surface`}><EmptyState icon={<Icon name="box" size={36} />} title="No orders yet" body="When a customer buys one of your books, the order shows here." /></div>;
   return (
     <div className="space-y-3">
       <InfoNote>Accept orders and mark them ready for pickup in the Kitabwalah app, where the packing steps and labels are.</InfoNote>
       {q.data.items.map((o) => (
-        <article key={o.orderId} className="rounded-sm border border-line bg-surface p-4">
+        <article key={o.orderId} className={`${r16} bg-surface p-4`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="font-bold text-ink">{o.orderNumber}</p>
@@ -452,7 +453,7 @@ function Withdrawals() {
                   }}
                 >
                   <label htmlFor="wd-amount" className="sr-only">Amount in rupees</label>
-                  <input id="wd-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))} placeholder="Amount (₹)" className="h-11 min-w-0 flex-1 rounded-sm border border-line-strong bg-surface px-3 text-[15px] outline-none focus:border-ink-2" />
+                  <input id="wd-amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))} placeholder="Amount (₹)" className={`${r16} h-11 min-w-0 flex-1 bg-surface px-3 text-[15px] outline-none focus:border-ink-2`} />
                   <Button type="submit" loading={busy} disabled={available <= 0}>Withdraw</Button>
                 </form>
               )}

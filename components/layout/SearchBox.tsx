@@ -193,20 +193,22 @@ function Inner() {
         aria-controls={listId}
         aria-autocomplete="list"
         aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
-        className="h-11 w-full rounded-md border border-transparent bg-surface-3 pl-11 pr-10 text-[14px] text-ink placeholder:text-ink-4 outline-none focus:border-brand-focus focus:bg-surface [&::-webkit-search-cancel-button]:hidden"
+        // slop-ok[rounded]: brief v3 §10.1 search field r-md, surface-3 fill, brand focus ring
+        className="h-11 w-full rounded-md border-2 border-transparent bg-surface-3 pl-11 pr-10 text-[15px] text-ink placeholder:text-ink-3 outline-none transition-[background-color,border-color] duration-150 focus:border-brand-focus focus:bg-surface [&::-webkit-search-cancel-button]:hidden"
         autoComplete="off"
         enterKeyHint="search"
         maxLength={255}
       />
       <Icon name="search" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-3" />
       {q ? (
-        <button type="button" aria-label="Clear search" onClick={() => { setQ(""); setActive(-1); inputRef.current?.focus(); }} className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-sm text-ink-3 hover:bg-surface-2">
+        <button type="button" aria-label="Clear search" onClick={() => { setQ(""); setActive(-1); inputRef.current?.focus(); }} className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center circle text-ink-4 hover:text-ink-2">
           <Icon name="close" size={16} />
         </button>
       ) : null}
 
       {showPanel ? (
-        <div className="absolute inset-x-0 top-[calc(100%+4px)] z-[70] max-h-[70dvh] overflow-y-auto rounded-lg border border-line bg-surface py-1.5 text-ink shadow-[var(--shadow-e2)]">
+        // slop-ok[rounded,shadow]: brief v3 §10.1 suggestions popover, r-lg with e2
+        <div className="absolute inset-x-0 top-[calc(100%+8px)] z-[70] max-h-[70dvh] overflow-y-auto rounded-lg bg-surface p-1.5 text-ink shadow-[var(--shadow-e2)]">
           {!typing && options.length ? (
             <div className="flex items-center justify-between px-3 pb-1 pt-0.5 text-[12px] font-bold text-ink-3">
               Recent searches
@@ -216,11 +218,11 @@ function Inner() {
           <ul id={listId} role="listbox" aria-label="Search suggestions">
             {options.map((o, i) => {
               const id = `${listId}-${i}`;
-              const cls = cn("flex w-full cursor-pointer items-center gap-3 px-3 text-left text-[14px]", i === active ? "bg-surface-2" : "hover:bg-surface-2");
+              const cls = cn("flex w-full cursor-pointer items-center gap-3 rounded-sm px-3 text-left text-[15px]", i === active ? "bg-surface-3" : "hover:bg-surface-3");
               if (o.kind === "product") {
                 const src = productImage(o.p, "thumbnail");
                 return (
-                  <li key={id} id={id} role="option" aria-selected={i === active} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(o)} className={cn(cls, "py-1.5", i === firstProduct && "mt-1 border-t border-line pt-2.5")}>
+                  <li key={id} id={id} role="option" aria-selected={i === active} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(o)} className={cn(cls, "py-1.5", i === firstProduct && "mt-1 border-t border-line-soft pt-2.5")}>
                     <span className="relative h-11 w-9 shrink-0 overflow-hidden rounded-xs bg-surface-2">
                       {src ? <Image src={src} alt="" fill sizes="36px" className="object-contain" /> : null}
                     </span>
@@ -233,7 +235,7 @@ function Inner() {
               }
               const text = o.kind === "suggest" ? o.s.text : o.text;
               return (
-                <li key={id} id={id} role="option" aria-selected={i === active} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(o)} className={cn(cls, "py-2", o.kind === "all" && "mt-1 border-t border-line font-semibold text-ink-2")}>
+                <li key={id} id={id} role="option" aria-selected={i === active} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(o)} className={cn(cls, "py-2", o.kind === "all" && "mt-1 border-t border-line-soft font-semibold text-ink-2")}>
                   <Icon name={o.kind === "recent" ? "clock" : o.kind === "suggest" && o.s.type === "author" ? "user" : "search"} size={16} className="shrink-0 text-ink-4" />
                   <span className="line-clamp-1 min-w-0 flex-1 text-ink">
                     {o.kind === "all" ? (
@@ -256,7 +258,8 @@ function Inner() {
 
 export function SearchBox() {
   return (
-    <Suspense fallback={<div className="h-11 w-full rounded-sm bg-surface" />}>
+    // slop-ok[rounded]: brief v3 §10.1 search field placeholder, r-md
+    <Suspense fallback={<div className="h-11 w-full rounded-md bg-surface-3" />}>
       <Inner />
     </Suspense>
   );

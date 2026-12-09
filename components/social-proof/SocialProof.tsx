@@ -14,6 +14,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { decodeEntities } from "@/lib/format";
 import { Icon } from "@/components/ui/Icon";
+import { darkCapsule, e2, r20 } from "@/components/services/shape";
 
 interface ProofItem {
   firstName: string;
@@ -110,19 +111,20 @@ export function SocialProof() {
     <div
       role="status"
       aria-live="polite"
-      className={`fixed bottom-[76px] left-3 z-30 w-[min(340px,calc(100vw-96px))] transition-[opacity,transform] duration-200 ease-[var(--ease-out)] motion-reduce:transition-none md:bottom-5 md:left-5 ${visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0"}`}
+      className={`fixed bottom-[calc(var(--kw-bottom-ui,76px)+12px)] md:bottom-6 left-3 z-30 w-[min(340px,calc(100vw-96px))] transition-[opacity,transform] duration-[350ms] motion-reduce:transition-none md:bottom-6 md:left-6 ${visible ? "translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-4 scale-[.96] opacity-0"}`}
+      style={{ transitionTimingFunction: visible ? "linear(0, 0.22 5%, 0.68 14%, 1.02 25%, 1.06 33%, 1.02 45%, 1 60%, 1)" : "cubic-bezier(.4,0,1,1)" }}
       aria-hidden={!visible}
     >
-      <div className="relative flex items-center gap-3 rounded-sm border border-line-strong bg-surface p-2.5 pr-8">
-        <div className="relative h-14 w-11 shrink-0 overflow-hidden rounded-xs bg-surface-2">
+      <div className={`relative flex items-center gap-3 p-2 pr-9 ${r20} ${darkCapsule} ${e2}`}>
+        <div className="relative h-14 w-11 shrink-0 overflow-hidden rounded-sm bg-surface">
           {current.imageUrl && imageHostOk(current.imageUrl) ? <Image src={current.imageUrl} alt="" fill sizes="44px" className="object-contain" /> : <Icon name="book" size={22} className="absolute inset-0 m-auto text-ink-4" />}
         </div>
-        <p className="min-w-0 text-[13px] leading-snug text-ink-2">
-          <span className="font-semibold text-ink">{who}</span> bought{" "}
-          <Link href={`/product/${current.productSlug}`} className="font-semibold text-ink underline-offset-2 hover:underline" tabIndex={visible ? 0 : -1}>
+        <p className="min-w-0 text-[14px] leading-[19px] text-surface/80">
+          <span className="font-semibold text-surface">{who}</span> bought{" "}
+          <Link href={`/product/${current.productSlug}`} className="font-semibold text-brand underline-offset-2 hover:underline" tabIndex={visible ? 0 : -1}>
             <span className="line-clamp-2">{title}</span>
           </Link>
-          <span className="block text-[12px] text-ink-3">{agoText(current.minutesAgo)}</span>
+          <span className="block text-[12px] text-surface/60">{agoText(current.minutesAgo)}</span>
         </p>
         <button
           type="button"
@@ -137,7 +139,7 @@ export function SocialProof() {
             setVisible(false);
             setItems([]);
           }}
-          className="absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-sm text-ink-3 hover:bg-surface-2 hover:text-ink"
+          className="circle absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center text-surface/60 hover:bg-surface/10 hover:text-surface"
           aria-label="Hide recent purchases"
         >
           <Icon name="close" size={14} />

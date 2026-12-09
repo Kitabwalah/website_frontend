@@ -10,9 +10,9 @@ import { errorMessage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { track } from "@/lib/analytics";
 import { Button } from "@/components/ui/Button";
-import { Honeypot, Input, isBotSubmission } from "@/components/ui/primitives";
+import { Honeypot, isBotSubmission } from "@/components/ui/primitives";
 import { createTaggedLead, EMAIL_RE, normalizeMobile, supportApi } from "@/components/services/api";
-import { InfoNote, Select, Textarea, useSignedIn, useStartedAt } from "@/components/services/ui";
+import { InfoNote, Select, Textarea, useSignedIn, useStartedAt, Field } from "@/components/services/ui";
 
 const TOPICS = ["An order", "Payment or refund", "Return or replacement", "Printing", "Used books", "Bulk or school order", "Something else"];
 
@@ -91,10 +91,10 @@ export function ContactForm() {
       }}
     >
       <Honeypot />
-      <Input label="Name" name="name" maxLength={200} defaultValue={user?.name ?? ""} error={errors.name} />
+      <Field label="Name" name="name" maxLength={200} defaultValue={user?.name ?? ""} error={errors.name} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Input label="Mobile number" name="phone" inputMode="tel" maxLength={14} defaultValue={user?.phone ? String(user.phone).replace(/^\+?91/, "") : ""} error={errors.phone} />
-        <Input label="Email" name="email" type="email" maxLength={200} defaultValue={user?.email ?? ""} error={errors.email} />
+        <Field label="Mobile number" name="phone" inputMode="tel" maxLength={14} defaultValue={user?.phone ? String(user.phone).replace(/^\+?91/, "") : ""} error={errors.phone} />
+        <Field label="Email" name="email" type="email" maxLength={200} defaultValue={user?.email ?? ""} error={errors.email} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Select label="Topic" optional name="topic" defaultValue="">
@@ -103,7 +103,7 @@ export function ContactForm() {
             <option key={t}>{t}</option>
           ))}
         </Select>
-        <Input label="Order number (optional)" name="order" maxLength={40} />
+        <Field label="Order number (optional)" name="order" maxLength={40} />
       </div>
       <Textarea label="Message" name="message" maxLength={4000} error={errors.message} placeholder="How can we help?" />
       {formError ? (

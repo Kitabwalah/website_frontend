@@ -6,24 +6,25 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { useHydrated } from "@/lib/useHydrated";
 import { cn } from "@/lib/format";
-import { Button } from "@/components/ui/Button";
+import { Button, EmptyState, IconTile, Row, Skeleton } from "@/components/checkout/kit";
+import type { Tint } from "@/components/checkout/kit";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { Container, EmptyState, Skeleton } from "@/components/ui/primitives";
+import { Container } from "@/components/ui/primitives";
 
-export const ACCOUNT_NAV: { href: string; label: string; icon: IconName }[] = [
-  { href: "/account", label: "Profile", icon: "user" },
-  { href: "/account/orders", label: "Orders", icon: "box" },
-  { href: "/account/returns", label: "Returns", icon: "return" },
-  { href: "/account/refunds", label: "Refunds", icon: "wallet" },
-  { href: "/account/wishlist", label: "Wishlist", icon: "heart" },
-  { href: "/account/wallet", label: "Wallet", icon: "wallet" },
-  { href: "/account/coupons", label: "Coupons", icon: "tag" },
-  { href: "/account/gift-cards", label: "Gift cards", icon: "gift" },
-  { href: "/account/addresses", label: "Addresses", icon: "pin" },
-  { href: "/account/reviews", label: "My reviews", icon: "star" },
-  { href: "/account/referrals", label: "Refer and earn", icon: "share" },
-  { href: "/account/notifications", label: "Notifications", icon: "bell" },
-  { href: "/account/billing", label: "GST billing details", icon: "doc" },
+export const ACCOUNT_NAV: { href: string; label: string; icon: IconName; tint?: Tint; group?: number }[] = [
+  { href: "/account", label: "Profile", icon: "user", tint: "slate", group: 0 },
+  { href: "/account/orders", label: "Orders", icon: "box", tint: "brand", group: 1 },
+  { href: "/account/returns", label: "Returns", icon: "return", tint: "warn", group: 1 },
+  { href: "/account/refunds", label: "Refunds", icon: "wallet", tint: "ok", group: 1 },
+  { href: "/account/wishlist", label: "Wishlist", icon: "heart", tint: "bad", group: 1 },
+  { href: "/account/wallet", label: "Wallet", icon: "wallet", tint: "brand", group: 2 },
+  { href: "/account/coupons", label: "Coupons", icon: "tag", tint: "ok", group: 2 },
+  { href: "/account/gift-cards", label: "Gift cards", icon: "gift", tint: "request", group: 2 },
+  { href: "/account/referrals", label: "Refer and earn", icon: "share", tint: "print", group: 2 },
+  { href: "/account/addresses", label: "Addresses", icon: "pin", tint: "print", group: 3 },
+  { href: "/account/reviews", label: "My reviews", icon: "star", tint: "used", group: 3 },
+  { href: "/account/notifications", label: "Notifications", icon: "bell", tint: "sameday", group: 3 },
+  { href: "/account/billing", label: "GST billing details", icon: "doc", tint: "slate", group: 3 },
 ];
 
 export function AccountShell({ children }: { children: React.ReactNode }) {
@@ -38,7 +39,8 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   if (!hydrated) {
     return (
       <Container className="py-6">
-        <Skeleton className="h-96 rounded-sm" />
+        {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+        <Skeleton className="h-96 rounded-lg" />
       </Container>
     );
   }
@@ -46,9 +48,14 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   if (!token) {
     return (
       <Container className="py-6">
-        <div className="mx-auto max-w-lg rounded-sm bg-surface">
+        {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+        <div className="mx-auto max-w-xl rounded-2xl bg-surface">
           <EmptyState
-            icon={<Icon name="user" size={44} />}
+            art={
+              <span className="mb-6 grid h-24 w-24 place-items-center circle bg-brand-tint text-ink" aria-hidden>
+                <Icon name="user" size={44} strokeWidth={1.5} />
+              </span>
+            }
             title="Log in to your account"
             body="See your orders, track deliveries, manage addresses and your wallet. Use the same number as the Kitabwalah app."
             action={
@@ -67,27 +74,39 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
 
   return (
     <Container className="py-4 lg:py-6">
-      <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
+      <div className="grid gap-6 lg:grid-cols-[264px_minmax(0,1fr)]">
         <aside className="hidden lg:block">
-          <div className="sticky top-[124px] rounded-sm bg-surface p-2">
-            <div className="border-b border-line px-3 pb-3 pt-2">
-              <p className="text-[12px] text-ink-3">Hello</p>
-              <p className="truncate text-[15px] font-extrabold">{name ?? user?.phone ?? "Your account"}</p>
+          <div className="sticky top-[124px] space-y-4">
+            {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+            <div className="flex items-center gap-3 rounded-lg bg-surface p-4">
+              <span className="grid h-11 w-11 shrink-0 place-items-center circle bg-brand text-[18px] font-bold text-ink">{(name ?? "K").slice(0, 1).toUpperCase()}</span>
+              <span className="min-w-0">
+                <span className="block text-[13px] text-ink-3">Hello</span>
+                <span className="block truncate text-[16px] font-semibold text-ink">{name ?? user?.phone ?? "Your account"}</span>
+              </span>
             </div>
-            <nav aria-label="Account" className="mt-1">
-              {ACCOUNT_NAV.map((n) => (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  aria-current={active(n.href) ? "page" : undefined}
-                  className={cn("flex items-center gap-3 rounded-sm px-3 py-2 text-[14px]", active(n.href) ? "bg-yellow-ground font-bold text-ink" : "text-ink-2 hover:bg-surface-2")}
-                >
-                  <Icon name={n.icon} size={18} className="text-ink-3" />
-                  {n.label}
-                </Link>
+            <nav aria-label="Account" className="space-y-4">
+              {[0, 1, 2, 3].map((g) => (
+                /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+                <ul key={g} className="overflow-hidden rounded-lg bg-surface py-1">
+                  {ACCOUNT_NAV.filter((x) => x.group === g).map((x) => (
+                    <li key={x.href}>
+                      <Link
+                        href={x.href}
+                        aria-current={active(x.href) ? "page" : undefined}
+                        // slop-ok[rounded]: brief v3 §6.1 iOS radius scale
+                        className={cn("mx-1 flex items-center gap-3 rounded-md px-3 py-2 text-[15px] transition-colors", active(x.href) ? "bg-brand-tint font-semibold text-ink" : "text-ink hover:bg-surface-2")}
+                      >
+                        <IconTile icon={x.icon} tint={x.tint} />
+                        {x.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               ))}
-              <button type="button" onClick={() => void logout()} className="mt-1 flex w-full items-center gap-3 rounded-sm border-t border-line px-3 py-2.5 text-left text-[14px] text-ink-2 hover:bg-surface-2">
-                <Icon name="logout" size={18} className="text-ink-3" />
+              {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+              <button type="button" onClick={() => void logout()} className="flex w-full items-center gap-3 rounded-lg bg-surface px-4 py-3 text-left text-[15px] font-semibold text-bad hover:bg-surface-2">
+                <IconTile icon="logout" tint="bad" />
                 Log out
               </button>
             </nav>
@@ -95,8 +114,8 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
         </aside>
         <div className="min-w-0">
           {!isRoot ? (
-            <Link href="/account" className="mb-2 inline-flex items-center gap-1 text-[13px] font-semibold text-ink-2 lg:hidden">
-              <Icon name="chevronLeft" size={16} /> Account
+            <Link href="/account" className="-ml-1 mb-2 inline-flex h-11 items-center gap-0.5 text-[17px] text-link lg:hidden">
+              <Icon name="chevronLeft" size={22} strokeWidth={2.25} /> Account
             </Link>
           ) : null}
           {children}
@@ -110,46 +129,43 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
 export function AccountMenuList() {
   const logout = useAuth((s) => s.logout);
   return (
-    <nav aria-label="Account" className="rounded-sm bg-surface lg:hidden">
-      <ul className="divide-y divide-line">
-        {ACCOUNT_NAV.slice(1).map((n) => (
-          <li key={n.href}>
-            <Link href={n.href} className="flex items-center gap-3 px-4 py-3.5 text-[15px] text-ink">
-              <Icon name={n.icon} size={20} className="text-ink-3" />
-              <span className="flex-1">{n.label}</span>
-              <Icon name="chevronRight" size={16} className="text-ink-4" />
-            </Link>
-          </li>
-        ))}
-        <li>
-          <button type="button" onClick={() => void logout()} className="flex w-full items-center gap-3 px-4 py-3.5 text-left text-[15px] text-ink">
-            <Icon name="logout" size={20} className="text-ink-3" />
-            Log out
-          </button>
-        </li>
-      </ul>
+    <nav aria-label="Account" className="space-y-6 lg:hidden">
+      {[1, 2, 3].map((g) => (
+        /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+        <div key={g} className="overflow-hidden rounded-lg bg-surface">
+          {ACCOUNT_NAV.filter((x) => x.group === g).map((x) => (
+            <Row key={x.href} href={x.href} icon={x.icon} tint={x.tint} title={x.label} />
+          ))}
+        </div>
+      ))}
+      {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+      <div className="overflow-hidden rounded-lg bg-surface">
+        <Row icon="logout" tint="bad" title="Log out" danger onClick={() => void logout()} />
+      </div>
     </nav>
   );
 }
 
 export function PageTitle({ title, action }: { title: string; action?: React.ReactNode }) {
   return (
-    <div className="mb-3 flex items-center justify-between gap-3">
-      <h1 className="text-xl font-extrabold">{title}</h1>
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <h1 className="text-[30px] font-bold leading-[36px] tracking-[-0.012em] text-ink sm:text-[34px] sm:leading-[40px]">{title}</h1>
       {action}
     </div>
   );
 }
 
 export function Panel({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <section className={cn("rounded-sm bg-surface p-4", className)}>{children}</section>;
+  // slop-ok[rounded]: brief v3 §6.1 iOS radius scale
+  return <section className={cn("rounded-lg bg-surface p-4 sm:p-5", className)}>{children}</section>;
 }
 
 export function ListSkeleton({ rows = 3 }: { rows?: number }) {
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       {Array.from({ length: rows }, (_, i) => (
-        <Skeleton key={i} className="h-20 rounded-sm" />
+        /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+        <Skeleton key={i} className="h-24 rounded-lg" />
       ))}
     </div>
   );
@@ -157,10 +173,11 @@ export function ListSkeleton({ rows = 3 }: { rows?: number }) {
 
 export function ErrorPanel({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-sm bg-bad-ground px-4 py-3 text-[14px] text-bad">
+    /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+    <div className="flex items-center justify-between gap-3 rounded-md bg-bad-ground px-4 py-3 text-[14px] text-bad">
       {message}
       {onRetry ? (
-        <Button size="sm" variant="secondary" onClick={onRetry}>
+        <Button size="sm" variant="outline" onClick={onRetry}>
           Retry
         </Button>
       ) : null}

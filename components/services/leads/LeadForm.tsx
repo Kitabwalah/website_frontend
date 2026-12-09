@@ -8,9 +8,9 @@ import { useState } from "react";
 import { errorMessage } from "@/lib/api";
 import { track } from "@/lib/analytics";
 import { Button } from "@/components/ui/Button";
-import { Honeypot, Input, isBotSubmission } from "@/components/ui/primitives";
+import { Honeypot, isBotSubmission } from "@/components/ui/primitives";
 import { EMAIL_RE, leadsApi, normalizeMobile, type LeadType } from "../api";
-import { Chips, InfoNote, Textarea, useStartedAt } from "../ui";
+import { Chips, InfoNote, Textarea, useStartedAt, Field } from "../ui";
 
 interface Choice {
   name: string;
@@ -80,14 +80,14 @@ export function LeadForm({ type, orgLabel, choices, notesLabel, notesPlaceholder
       }}
     >
       <Honeypot />
-      <Input label={orgLabel} name="organization" maxLength={255} error={errors.organization} />
+      <Field label={orgLabel} name="organization" maxLength={255} error={errors.organization} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Input label="Your name" name="contactName" maxLength={200} />
-        <Input label="City" name="city" maxLength={100} />
+        <Field label="Your name" name="contactName" maxLength={200} />
+        <Field label="City" name="city" maxLength={100} />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Input label="Mobile number" name="phone" inputMode="tel" maxLength={14} error={errors.phone} />
-        <Input label="Email" name="email" type="email" maxLength={200} error={errors.email} />
+        <Field label="Mobile number" name="phone" inputMode="tel" maxLength={14} error={errors.phone} />
+        <Field label="Email" name="email" type="email" maxLength={200} error={errors.email} />
       </div>
       {choices.map((c) => (
         <Chips key={c.name} name={c.name} label={c.label} value={picked[c.name] ?? null} onChange={(v) => setPicked((p) => ({ ...p, [c.name]: v }))} options={c.options.map((o) => ({ value: o, label: o }))} />

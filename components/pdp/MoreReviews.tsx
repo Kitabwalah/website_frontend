@@ -4,7 +4,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import type { Paged, Review } from "@/lib/types";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/checkout/kit";
 import { ReviewItem } from "./ReviewItem";
 
 const LIMIT = 10;

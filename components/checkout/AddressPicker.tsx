@@ -7,7 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/lib/auth";
 import { useLocation } from "@/lib/location";
 import { cn } from "@/lib/format";
-import { Button } from "@/components/ui/Button";
+import { Badge, IconTile, RadioMark } from "./kit";
 import { Icon } from "@/components/ui/Icon";
 import { addressApi, addressName, addressOneLine, deliveryApi, type AddressView } from "./commerce";
 import { useCheckout } from "./checkoutState";
@@ -59,23 +59,23 @@ export async function syncLocationTo(a: AddressView) {
 export function AddressSummary({ address, onChange }: { address: AddressView | null; onChange: () => void }) {
   return (
     <div className="flex items-start gap-3">
-      <Icon name="pin" size={20} className="mt-0.5 shrink-0 text-ink-2" />
+      <IconTile icon="pin" tint="brand" size={40} />
       <div className="min-w-0 flex-1">
         {address ? (
           <>
-            <p className="text-[14px] font-bold text-ink">
+            <p className="text-[16px] font-semibold leading-[21px] text-ink">
               Delivering to {address.label ? `${address.label}: ` : ""}
               {addressName(address)}
             </p>
-            <p className="line-clamp-2 text-[13px] text-ink-3">{addressOneLine(address)}</p>
+            <p className="mt-0.5 line-clamp-2 text-[14px] leading-[19px] text-ink-3">{addressOneLine(address)}</p>
           </>
         ) : (
-          <p className="text-[14px] font-semibold text-ink-2">Add a delivery address to see delivery charges</p>
+          <p className="pt-2 text-[15px] font-semibold text-ink">Add a delivery address to see delivery charges</p>
         )}
       </div>
-      <Button size="sm" variant="secondary" onClick={onChange}>
+      <button type="button" onClick={onChange} className="hit-44 shrink-0 pt-2 text-[15px] font-semibold text-link hover:underline">
         {address ? "Change" : "Add address"}
-      </Button>
+      </button>
     </div>
   );
 }
@@ -104,30 +104,39 @@ export function AddressChooser({ open, onClose, addresses, selectedId, startWith
           }}
         />
       ) : (
-        <div className="space-y-2">
-          {addresses.map((a) => (
-            <button
-              key={a.id}
-              type="button"
-              onClick={() => choose(a)}
-              className={cn("flex w-full items-start gap-3 rounded-sm border px-3 py-3 text-left hover:border-ink-3", selectedId === a.id ? "border-ink" : "border-line")}
-            >
-              <span className={cn("mt-1 grid h-4 w-4 shrink-0 place-items-center circle border-2", selectedId === a.id ? "border-ink" : "border-line-strong")} aria-hidden>
-                {selectedId === a.id ? <span className="h-2 w-2 circle bg-ink" /> : null}
-              </span>
-              <span className="min-w-0">
-                <span className="flex flex-wrap items-center gap-2 text-[14px] font-bold text-ink">
-                  {addressName(a) || "Address"}
-                  {a.label ? <span className="rounded-sm bg-surface-2 px-1.5 text-[11px] font-semibold text-ink-3">{a.label}</span> : null}
-                </span>
-                <span className="block text-[13px] text-ink-3">{addressOneLine(a)}</span>
-                {a.phone ? <span className="block text-[13px] text-ink-3">Phone {a.phone}</span> : null}
-              </span>
-            </button>
-          ))}
-          <button type="button" onClick={() => setAdding(true)} className="flex w-full items-center gap-2 rounded-sm border border-dashed border-line-strong px-3 py-3 text-[14px] font-semibold text-ink-2 hover:border-ink-3">
-            <Icon name="plus" size={18} /> Add a new address
+        <div className="space-y-3">
+          {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+          <button type="button" onClick={() => setAdding(true)} className="flex w-full items-center gap-3 rounded-lg bg-surface-2 px-4 py-3.5 text-left text-[16px] font-semibold text-link transition-colors hover:bg-surface-3">
+            <span className="grid h-8 w-8 place-items-center circle bg-surface text-link"><Icon name="plus" size={18} strokeWidth={2.25} /></span>
+            Add a new address
           </button>
+          {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+          <div role="radiogroup" aria-label="Saved addresses" className="overflow-hidden rounded-lg bg-surface-2">
+            {addresses.map((a) => {
+              const on = selectedId === a.id;
+              return (
+                <button
+                  key={a.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => choose(a)}
+                  className={cn("relative flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-surface-3 [&:not(:last-child)]:after:absolute [&:not(:last-child)]:after:bottom-0 [&:not(:last-child)]:after:left-[50px] [&:not(:last-child)]:after:right-0 [&:not(:last-child)]:after:h-px [&:not(:last-child)]:after:bg-line", on && "bg-brand-tint-2")}
+                >
+                  <span className="pt-0.5"><RadioMark on={on} /></span>
+                  <span className="min-w-0">
+                    <span className="flex flex-wrap items-center gap-2 text-[16px] font-semibold text-ink">
+                      {addressName(a) || "Address"}
+                      {a.label ? <Badge>{a.label}</Badge> : null}
+                      {a.isDefault ? <Badge tone="brand">Default</Badge> : null}
+                    </span>
+                    <span className="mt-0.5 block text-[14px] leading-[19px] text-ink-3">{addressOneLine(a)}</span>
+                    {a.phone ? <span className="block text-[14px] text-ink-3">Phone {a.phone}</span> : null}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
     </Sheet>

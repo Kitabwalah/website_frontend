@@ -11,7 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation, type Serviceability } from "@/lib/location";
 import { useAuth } from "@/lib/auth";
 import { errorMessage } from "@/lib/api";
-import { Button } from "@/components/ui/Button";
+import { Badge, Button, IconTile, RadioMark, fieldClass } from "@/components/checkout/kit";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/format";
 import { Sheet } from "@/components/checkout/Sheet";
@@ -99,14 +99,14 @@ function PickerBody({ onDone }: { onDone: () => void }) {
   const valid = /^[1-9]\d{5}$/.test(pin);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <form
         onSubmit={(e) => {
           e.preventDefault();
           if (valid) void run("pin", () => apply(pin, null, null));
         }}
       >
-        <label htmlFor="loc-pin" className="mb-1 block text-[13px] font-semibold text-ink-2">
+        <label htmlFor="loc-pin" className="mb-1.5 block text-[13px] font-semibold text-ink-2">
           Check delivery to a pincode
         </label>
         <div className="flex gap-2">
@@ -119,59 +119,67 @@ function PickerBody({ onDone }: { onDone: () => void }) {
             value={pin}
             onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
             placeholder="6-digit pincode"
-            className="h-11 min-w-0 flex-1 rounded-sm border border-line-strong bg-surface px-3 text-[15px] outline-none focus:border-ink-2"
+            className={`${fieldClass} min-w-0 flex-1 tabular-nums`}
           />
-          <Button type="submit" disabled={!valid} loading={busy === "pin"}>
+          <Button type="submit" variant="dark" disabled={!valid} loading={busy === "pin"}>
             Check
           </Button>
         </div>
       </form>
 
-      <button type="button" onClick={useGeo} disabled={busy !== null} className="flex w-full items-center gap-3 rounded-sm border border-line-strong px-3 py-3 text-left hover:border-ink-3 disabled:opacity-60">
-        <Icon name="pin" size={20} className="text-ink-2" />
-        <span>
-          <span className="block text-[14px] font-bold text-ink">{busy === "geo" ? "Finding your location..." : "Use my current location"}</span>
-          <span className="block text-[12px] text-ink-3">Your browser will ask for permission</span>
+      {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+      <button type="button" onClick={useGeo} disabled={busy !== null} className="flex w-full items-center gap-3 rounded-lg bg-surface-2 px-4 py-3 text-left transition-colors hover:bg-surface-3 disabled:opacity-60">
+        <IconTile icon="pin" tint="print" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[16px] font-semibold text-link">{busy === "geo" ? "Finding your location..." : "Use my current location"}</span>
+          <span className="block text-[13px] text-ink-3">Your browser will ask for permission</span>
         </span>
+        <Icon name="chevronRight" size={16} className="text-ink-4" />
       </button>
 
       {msg ? <p className={cn("rounded-sm px-3 py-2 text-[13px]", msg.tone === "bad" ? "bg-bad-ground text-bad" : "bg-ok-ground text-ok")}>{msg.text}</p> : null}
 
       <div>
-        <h3 className="mb-2 text-[14px] font-bold text-ink">Saved addresses</h3>
+        <h3 className="mb-2 px-1 text-[17px] font-semibold text-ink">Saved addresses</h3>
         {!token ? (
-          <button type="button" onClick={() => openLogin("Log in to use your saved addresses.")} className="text-[14px] font-semibold text-ink-2 underline underline-offset-2">
+          <button type="button" onClick={() => openLogin("Log in to use your saved addresses.")} className="px-1 text-[15px] font-semibold text-link hover:underline">
             Log in to see your saved addresses
           </button>
         ) : addresses.isLoading ? (
           <div className="space-y-2">
-            <div className="skeleton h-14 rounded-sm" />
-            <div className="skeleton h-14 rounded-sm" />
+            {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+            <div className="skeleton h-14 rounded-md" />
+            {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+            <div className="skeleton h-14 rounded-md" />
           </div>
         ) : addresses.data?.length ? (
-          <ul className="space-y-2">
+          /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+          <ul className="overflow-hidden rounded-lg bg-surface-2">
             {addresses.data.map((a) => (
-              <li key={a.id}>
+              <li key={a.id} className="relative [&:not(:last-child)]:after:absolute [&:not(:last-child)]:after:bottom-0 [&:not(:last-child)]:after:left-[50px] [&:not(:last-child)]:after:right-0 [&:not(:last-child)]:after:h-px [&:not(:last-child)]:after:bg-line">
                 <button
                   type="button"
                   onClick={() => pickAddress(a)}
                   disabled={busy !== null}
                   className={cn("w-full rounded-sm border px-3 py-2.5 text-left hover:border-ink-3 disabled:opacity-60", currentAddressId === a.id ? "border-ink" : "border-line")}
                 >
-                  <span className="flex items-center gap-2 text-[14px] font-bold text-ink">
+                  <span className="pt-0.5"><RadioMark on={currentAddressId === a.id} /></span>
+                  <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2 text-[16px] font-semibold text-ink">
                     {a.label || addressName(a) || "Address"}
-                    {a.isDefault ? <span className="rounded-sm bg-surface-2 px-1.5 text-[11px] font-semibold text-ink-3">Default</span> : null}
+                    {a.isDefault ? <Badge tone="brand">Default</Badge> : null}
                     {busy === a.id ? <span className="text-[12px] font-normal text-ink-3">Checking...</span> : null}
                   </span>
-                  <span className="mt-0.5 line-clamp-2 block text-[13px] text-ink-3">
+                  <span className="mt-0.5 line-clamp-2 block text-[14px] text-ink-3">
                     {[a.addressLine1, a.addressLine2, a.city].filter(Boolean).join(", ")} {a.pincode}
+                  </span>
                   </span>
                 </button>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-[13px] text-ink-3">No saved addresses yet. You can add one at checkout.</p>
+          <p className="px-1 text-[14px] text-ink-3">No saved addresses yet. You can add one at checkout.</p>
         )}
       </div>
     </div>

@@ -9,15 +9,16 @@ import { useEffect, useRef, useState } from "react";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { api, errorMessage } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { useCart, type CartItemIssue, type LineSource } from "@/lib/cart";
+import { useCart, MAX_LINE_QTY, type CartItemIssue, type LineSource } from "@/lib/cart";
 import { useLocation } from "@/lib/location";
 import { useHydrated } from "@/lib/useHydrated";
 import { track } from "@/lib/analytics";
 import { decodeEntities, img, rupees, toNumber } from "@/lib/format";
 import type { ImageVersions, ProductDetail } from "@/lib/types";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { Button, ButtonLink, EmptyState, IconTile, LargeTitle, Skeleton, kitStyles } from "@/components/checkout/kit";
+import { NumberRoll, Stepper } from "@/components/checkout/kitClient";
 import { Icon } from "@/components/ui/Icon";
-import { Container, EmptyState, Skeleton } from "@/components/ui/primitives";
+import { Container } from "@/components/ui/primitives";
 import { toast } from "@/components/ui/Toast";
 import { BillDetails, savingsOf } from "@/components/checkout/BillDetails";
 import { CouponBox } from "@/components/checkout/CouponBox";
@@ -25,7 +26,6 @@ import { AddressChooser, AddressSummary, useSelectedAddress } from "@/components
 import { DeliveryOptions, useDeliveryPromise } from "@/components/checkout/DeliveryOptions";
 import { useCheckout, useQuote } from "@/components/checkout/checkoutState";
 import { getCartRails } from "@/components/checkout/commerce";
-import { QtyStepper } from "./QtyStepper";
 import { CartRail } from "./CartRail";
 
 interface ViewLine {
@@ -162,25 +162,51 @@ export function CartPage() {
 
   if (!hydrated) {
     return (
-      <Container className="py-6">
-        <Skeleton className="h-8 w-40" />
-        <Skeleton className="mt-4 h-64 rounded-sm" />
+      <Container className="pb-12 pt-4">
+        {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+        <Skeleton className="h-10 w-40 rounded-md" />
+        <div className="mt-6 grid gap-6 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-8">
+            {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+            <Skeleton className="h-20 rounded-lg" />
+            {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+            <Skeleton className="h-64 rounded-lg" />
+          </div>
+          {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+          <Skeleton className="h-72 rounded-lg lg:col-span-4" />
+        </div>
       </Container>
     );
   }
 
   if (!view.length && !(signedIn && cartLoading && !server)) {
     return (
-      <Container className="py-6">
-        <div className="rounded-sm bg-surface">
+      <Container className="pb-12 pt-6">
+        {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+        <div className="rounded-2xl bg-surface">
           <EmptyState
-            icon={<Icon name="cart" size={48} />}
-            title="Your cart is empty"
+            art={
+              <span className="mb-6 grid h-28 w-28 place-items-center circle bg-brand-tint text-ink" aria-hidden>
+                <Icon name="cart" size={52} strokeWidth={1.5} />
+              </span>
+            }
+            title="Your cart is empty."
             body="Books, stationery and exam guides you add will show up here."
             action={
-              <ButtonLink href="/shop" size="lg">
-                Shop books
-              </ButtonLink>
+              signedIn ? (
+                <ButtonLink href="/shop" size="lg">
+                  Continue shopping
+                </ButtonLink>
+              ) : (
+                <>
+                  <Button size="lg" onClick={() => openLogin("Log in to see the cart you saved on the app.")}>
+                    Log in
+                  </Button>
+                  <ButtonLink href="/shop" size="lg" variant="outline">
+                    Continue shopping
+                  </ButtonLink>
+                </>
+              )
             }
           />
         </div>
@@ -230,87 +256,113 @@ export function CartPage() {
     return [...m.entries()];
   })();
 
+  const itemCount = view.reduce((n, v) => n + v.qty, 0);
+  const ctaLabel = !signedIn ? "Log in to proceed" : !address ? "Add address to proceed" : "Proceed to checkout";
+
   return (
-    <Container className="pb-28 pt-4 lg:pb-10">
-      <h1 className="text-xl font-extrabold sm:text-2xl">
-        Cart <span className="text-[15px] font-semibold text-ink-3">({view.reduce((n, v) => n + v.qty, 0)} items)</span>
-      </h1>
+    <Container className="pb-32 pt-4 lg:pb-12">
+      <LargeTitle title="Cart" meta={`${itemCount} ${itemCount === 1 ? "item" : "items"}`} />
       {loadError ? (
-        <div className="mt-3 flex items-center justify-between gap-3 rounded-sm bg-bad-ground px-3 py-2 text-[13px] text-bad">
+        /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-bad-ground px-4 py-3 text-[14px] text-bad">
           {loadError}
-          <Button size="sm" variant="secondary" onClick={() => refresh().then(() => setLoadError(null), (e) => setLoadError(errorMessage(e)))}>
+          <Button size="sm" variant="outline" onClick={() => refresh().then(() => setLoadError(null), (e) => setLoadError(errorMessage(e)))}>
             Retry
           </Button>
         </div>
       ) : null}
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="space-y-3">
+      <div className="mt-6 grid gap-6 lg:grid-cols-12">
+        <div className="min-w-0 space-y-4 lg:col-span-8">
           {signedIn ? (
-            <section className="rounded-sm bg-surface p-4">
-              {addrLoading ? <Skeleton className="h-10" /> : <AddressSummary address={address} onChange={() => setChooser(true)} />}
+            /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+            <section className="rounded-lg bg-surface p-4">
+              {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+              {addrLoading ? <Skeleton className="h-12 rounded-md" /> : <AddressSummary address={address} onChange={() => setChooser(true)} />}
               {address ? (
-                <div className="mt-3">
+                <div className="mt-4">
                   <DeliveryOptions promise={promise.data} quote={q} loading={promise.isLoading} />
                 </div>
               ) : null}
             </section>
           ) : promise.data?.standard ? (
-            <section className="flex items-center gap-3 rounded-sm bg-surface p-4 text-[14px]">
-              <Icon name="truck" size={20} className="text-ok" />
+            /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+            <section className="flex items-center gap-3 rounded-lg bg-surface px-4 py-3.5 text-[15px]">
+              <IconTile icon="truck" tint="ok" />
               <span>
-                <span className="font-bold text-ok">{promise.data.standard.label}</span>
+                <span className="font-semibold text-ok">{promise.data.standard.label}</span>
                 <span className="text-ink-3"> to {locPincode}</span>
               </span>
             </section>
           ) : null}
 
           {fd ? (
-            <section className="rounded-sm bg-surface px-4 py-3">
-              <p className="text-[13px] font-semibold text-ink">
-                {fd.done ? "You get free delivery on this order" : `Add items worth ${rupees(fd.remaining)} more for free delivery`}
-              </p>
-              <div className="mt-2 h-1.5 overflow-hidden circle bg-surface-2" aria-hidden>
-                <div className="h-full circle bg-ok transition-[width] duration-300 ease-[var(--ease-out)]" style={{ width: `${Math.round(fd.progress * 100)}%` }} />
+            /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+            <section className="rounded-lg bg-surface px-4 py-3.5">
+              <div className="flex items-center gap-3">
+                <IconTile icon="truck" tint={fd.done ? "ok" : "brand"} />
+                <p className="min-w-0 flex-1 text-[15px] font-semibold text-ink">
+                  {fd.done ? "You get free delivery on this order" : <>Add items worth <span className="tabular-nums">{rupees(fd.remaining)}</span> more for free delivery</>}
+                </p>
+              </div>
+              <div className="ml-11 mt-2.5 h-1.5 overflow-hidden circle bg-surface-3" aria-hidden>
+                <div className={fd.done ? "h-full circle bg-ok transition-[width] duration-300 ease-[var(--ease-out)]" : "h-full circle bg-brand transition-[width] duration-300 ease-[var(--ease-out)]"} style={{ width: `${Math.round(fd.progress * 100)}%` }} />
               </div>
             </section>
           ) : null}
 
           {groups.map(([store, items]) => (
-            <section key={store || "items"} className="rounded-sm bg-surface">
-              {store && groups.length > 1 ? <h2 className="border-b border-line px-4 py-2.5 text-[13px] font-bold text-ink-2">Shipped by {store}</h2> : null}
-              <ul className="divide-y divide-line">
-                {items.map((v) => (
-                  <li key={v.key} className="flex gap-3 p-4">
-                    <Link href={v.slug ? `/product/${v.slug}` : "#"} className="relative h-[84px] w-[64px] shrink-0 overflow-hidden rounded-sm bg-surface-2">
-                      {v.image ? <Image src={v.image} alt="" fill sizes="64px" className="object-contain p-1" /> : <Icon name="book" size={28} className="absolute inset-0 m-auto text-ink-4" />}
-                    </Link>
-                    <div className="min-w-0 flex-1">
-                      <Link href={v.slug ? `/product/${v.slug}` : "#"} className="line-clamp-2 text-[14px] font-semibold leading-snug text-ink hover:underline">
-                        {v.title}
+            /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+            <section key={store || "items"} className="overflow-hidden rounded-lg bg-surface">
+              {store && groups.length > 1 ? (
+                <h2 className="flex items-center gap-2 px-4 pb-1 pt-4 text-[17px] font-semibold text-ink">
+                  <Icon name="store" size={18} className="text-ink-3" />
+                  From {store}
+                </h2>
+              ) : null}
+              <ul>
+                {items.map((v) => {
+                  const off = toNumber(v.mrp) > toNumber(v.unitPrice) && toNumber(v.unitPrice) > 0 ? Math.round(((toNumber(v.mrp) - toNumber(v.unitPrice)) / toNumber(v.mrp)) * 100) : 0;
+                  return (
+                    <li key={v.key} className="relative flex gap-4 p-4 [&:not(:last-child)]:after:absolute [&:not(:last-child)]:after:bottom-0 [&:not(:last-child)]:after:left-4 [&:not(:last-child)]:after:right-0 [&:not(:last-child)]:after:h-px [&:not(:last-child)]:after:bg-line-soft">
+                      <Link href={v.slug ? `/product/${v.slug}` : "#"} className="relative h-[100px] w-[76px] shrink-0 overflow-hidden rounded-sm bg-surface-2">
+                        {v.image ? <Image src={v.image} alt="" fill sizes="76px" className="object-contain p-1.5" /> : <Icon name="book" size={28} className="absolute inset-0 m-auto text-ink-4" />}
                       </Link>
-                      {v.source === "usedbooks" ? <span className="mt-1 inline-block rounded-sm bg-surface-2 px-1.5 text-[11px] font-semibold text-ink-3">Used book</span> : null}
-                      <div className="mt-1 flex items-baseline gap-2 text-[13px]">
-                        {v.unitPrice != null ? <span className="font-bold tabular-nums text-ink">{rupees(v.unitPrice)}</span> : null}
-                        {toNumber(v.mrp) > toNumber(v.unitPrice) ? <span className="tabular-nums text-ink-4 line-through">{rupees(v.mrp)}</span> : null}
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        <Link href={v.slug ? `/product/${v.slug}` : "#"} className="line-clamp-2 text-[15px] font-semibold leading-[20px] text-ink hover:underline">
+                          {v.title}
+                        </Link>
+                        {v.source === "usedbooks" ? <span className="mt-1 inline-flex h-5 w-fit items-center rounded-xs bg-used-tint px-1.5 text-[11px] font-semibold text-used-deep">Used book</span> : null}
+                        <div className="mt-1 flex flex-wrap items-baseline gap-x-2 text-[13px]">
+                          {v.unitPrice != null ? <span className="font-display text-[17px] font-bold tabular-nums text-ink">{rupees(v.unitPrice)}</span> : null}
+                          {off > 0 ? (
+                            <>
+                              <span className="tabular-nums text-ink-3 line-through">{rupees(v.mrp)}</span>
+                              <span className="font-semibold text-ok">{off}% off</span>
+                            </>
+                          ) : null}
+                        </div>
+                        {v.issue ? <p className="mt-1 text-[13px] font-semibold text-bad">{ISSUE_TEXT[v.issue]}</p> : null}
+                        <div className="mt-auto flex items-end justify-between gap-3 pt-3">
+                          {v.issue === "unavailable" || v.issue === "out_of_stock" ? (
+                            <Button size="sm" variant="danger" onClick={() => void change(v, 0)}>
+                              <Icon name="trash" size={16} /> Remove
+                            </Button>
+                          ) : (
+                            <Stepper qty={v.qty} max={v.max !== undefined ? Math.min(MAX_LINE_QTY, v.max) : MAX_LINE_QTY} label={v.title} onChange={(nq) => void change(v, nq)} />
+                          )}
+                          {v.lineTotal != null ? <p className="font-display text-[17px] font-bold tabular-nums text-ink">{rupees(v.lineTotal)}</p> : null}
+                        </div>
                       </div>
-                      {v.issue ? <p className="mt-1 text-[12px] font-semibold text-bad">{ISSUE_TEXT[v.issue]}</p> : null}
-                      <div className="mt-2 flex items-center gap-3">
-                        {v.issue === "unavailable" || v.issue === "out_of_stock" ? null : <QtyStepper qty={v.qty} max={v.max} label={v.title} onChange={(n) => void change(v, n)} />}
-                        <button type="button" onClick={() => void change(v, 0)} className="text-[13px] font-semibold text-ink-3 hover:text-bad">
-                          Remove
-                        </button>
-                      </div>
-                    </div>
-                    {v.lineTotal != null ? <p className="shrink-0 text-[14px] font-bold tabular-nums">{rupees(v.lineTotal)}</p> : null}
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           ))}
 
           {rails.data ? (
-            <>
+            <div className="space-y-4 pt-2">
               {rails.data.completeTheSet.length ? (
                 <CartRail title="Complete your cart" note={rails.data.completeTheSet[0].reason} items={rails.data.completeTheSet.map((x) => x.product)} />
               ) : null}
@@ -318,51 +370,60 @@ export function CartPage() {
               <CartRail title="You might also need" items={rails.data.forYou} />
               <CartRail title="Bestsellers" items={rails.data.bestsellers} />
               <CartRail title="Under ₹199" items={rails.data.under199} />
-            </>
+            </div>
           ) : null}
         </div>
 
-        <aside className="space-y-3 lg:sticky lg:top-[124px] lg:self-start">
+        <aside className="space-y-4 lg:sticky lg:top-[124px] lg:col-span-4 lg:self-start">
           {signedIn ? <CouponBox quote={q} enabled={!!address} /> : null}
           <BillDetails
             quote={q}
             cartSubtotal={server?.subtotal ?? (guestTotal != null ? String(guestTotal) : null)}
-            pendingReason={!signedIn ? "Log in to see" : !address ? "Add address to see" : quote.isFetching ? "Calculating..." : null}
+            pendingReason={!signedIn ? "Log in to see" : !address ? "Add address to see" : quote.isFetching ? "Calculating" : null}
             error={quoteError}
             loading={quote.isFetching}
           />
-          {saved > 0 ? (
-            <p className="flex items-center gap-2 rounded-sm bg-ok-ground px-4 py-3 text-[13px] font-semibold text-ok">
-              <Icon name="shield" size={18} />
-              You save {rupees(saved)} on this order
-            </p>
-          ) : null}
+          {saved > 0 ? <SavingsRow amount={saved} /> : null}
           <div className="hidden lg:block">
-            <Button size="lg" className="w-full" onClick={proceed} disabled={signedIn && blocked && !!address}>
-              {!signedIn ? "Log in to proceed" : !address ? "Add address to proceed" : "Proceed to checkout"}
+            <Button size="lg" glow className="w-full" onClick={proceed} disabled={signedIn && blocked && !!address}>
+              {ctaLabel}
             </Button>
-            {unavailable > 0 ? <p className="mt-2 text-[12px] text-bad">Remove the unavailable items to continue.</p> : null}
+            {unavailable > 0 ? <p className="mt-2 text-[13px] text-bad">Remove the unavailable items to continue.</p> : null}
           </div>
-          <p className="px-1 text-[12px] leading-relaxed text-ink-3">
+          <p className="px-1 text-[13px] leading-[19px] text-ink-3">
             <span className="font-semibold text-ink-2">Cancellation policy:</span> Orders can be cancelled free of charge until they are shipped. If you have already paid, the full amount is refunded to your
             Kitabwalah wallet instantly, or to your original payment method in 5 to 7 working days.
           </p>
         </aside>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface px-3 py-2.5 lg:hidden">
+      {/* slop-ok[shadow]: brief v3 §6.2 elevation (floating layer, control thumb, cta glow or plate hover) */}
+      <div className={`material-bar fixed inset-x-0 bottom-0 z-40 border-t border-[rgba(15,23,42,.08)] px-4 pt-3 shadow-[0_-4px_16px_rgba(15,23,42,.08)] lg:hidden ${kitStyles.barIn}`} style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
         <div className="mx-auto flex max-w-[640px] items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-[16px] font-extrabold tabular-nums">{totalShown != null ? rupees(totalShown) : "..."}</p>
-            <p className="text-[11px] text-ink-3">{q ? "Total" : signedIn ? "Item total" : "Item total, before delivery"}</p>
+            <p className="font-display text-[18px] font-bold text-ink">{totalShown != null ? <NumberRoll value={toNumber(totalShown)} display={rupees(totalShown)} /> : "..."}</p>
+            <p className="text-[13px] text-ink-3">{q ? "To pay" : signedIn ? "Item total" : "Item total, before delivery"}</p>
           </div>
-          <Button size="lg" onClick={proceed} disabled={signedIn && blocked && !!address} className="min-w-[170px]">
-            {!signedIn ? "Log in to proceed" : !address ? "Add address" : "Proceed"}
+          <Button size="lg" onClick={proceed} disabled={signedIn && blocked && !!address} className="h-12 min-w-[160px]">
+            {!signedIn ? "Log in to proceed" : !address ? "Add address" : "Checkout"}
           </Button>
         </div>
       </div>
 
       {chooser ? <AddressChooser open onClose={() => setChooser(false)} addresses={addresses} selectedId={address?.id ?? null} /> : null}
     </Container>
+  );
+}
+
+/** "You save ₹N": the cart's authored moment, the number rolls and the tint flashes on change. */
+function SavingsRow({ amount }: { amount: number }) {
+  return (
+    /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+    <p key={amount} className={`flex items-center gap-3 rounded-lg bg-ok-ground px-4 py-3.5 text-[15px] font-semibold text-ok ${kitStyles.flash}`}>
+      <Icon name="tag" size={20} />
+      <span>
+        You save <NumberRoll value={amount} display={rupees(amount)} /> on this order
+      </span>
+    </p>
   );
 }

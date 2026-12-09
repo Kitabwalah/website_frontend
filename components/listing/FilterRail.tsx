@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { ProductFacets } from "@/lib/catalog";
 import { cn, decodeEntities } from "@/lib/format";
 import { Icon } from "@/components/ui/Icon";
+import { kitStyles as s } from "@/components/checkout/kit";
 import { DISCOUNTS, PRICE_BUCKETS, hrefWith, many, one, toggleHref, type SP } from "./query";
 
 export interface SubLink {
@@ -43,11 +44,11 @@ export function FilterRail({
   const keep = Object.entries(sp).filter(([k, v]) => v !== undefined && !["min", "max", "page"].includes(k));
 
   return (
-    <div className="divide-y divide-line text-[13px]">
-      <div className="flex items-center justify-between pb-3">
-        <h2 className="text-[17px] font-bold text-ink">Filters</h2>
+    <div className="text-[14px]">
+      <div className="flex items-center justify-between border-b border-line-soft pb-3">
+        <h2 className="text-[20px] font-semibold leading-[25px] text-ink">Filters</h2>
         {anyFilter ? (
-          <Link href={hrefWith(base, sp, { min: null, max: null, instock: null, condition: null, rating: null, discount: null, author: null, publisher: null, language: null, cat: null })} rel="nofollow" className="text-[12px] font-semibold text-ink-2 hover:underline">
+          <Link href={hrefWith(base, sp, { min: null, max: null, instock: null, condition: null, rating: null, discount: null, author: null, publisher: null, language: null, cat: null })} rel="nofollow" className="text-[15px] font-semibold text-link hover:underline">
             Clear all
           </Link>
         ) : null}
@@ -55,7 +56,7 @@ export function FilterRail({
 
       {subLinks && subLinks.length > 0 ? (
         <Group title={subTitle}>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {subLinks.map((s) => (
               <Chip key={s.href} href={s.href} on={!!s.active} label={decodeEntities(s.name)} count={s.count} follow />
             ))}
@@ -70,7 +71,7 @@ export function FilterRail({
       ) : null}
 
       <Group title="Price">
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {PRICE_BUCKETS.map((b) => {
             const active = (min ?? "") === String(b.min ?? "") && (max ?? "") === String(b.max ?? "");
             return (
@@ -83,14 +84,14 @@ export function FilterRail({
             );
           })}
         </div>
-        <form action={base} method="get" className="mt-3 flex items-center gap-1.5">
+        <form action={base} method="get" className="mt-3 flex items-center gap-2">
           {keep.flatMap(([k, v]) => (Array.isArray(v) ? v : [v as string]).map((x, i) => <input key={`${k}-${i}`} type="hidden" name={k} value={x} />))}
           <label className="sr-only" htmlFor={`min-${base}`}>Minimum price</label>
-          <input id={`min-${base}`} name="min" inputMode="numeric" pattern="[0-9]*" defaultValue={min} placeholder={facets?.priceRange.min ? `₹${Math.floor(Number(facets.priceRange.min))}` : "Min"} className="h-8 w-full min-w-0 rounded-sm border border-line-strong bg-surface px-2 text-[13px] outline-none focus:border-ink-2" />
-          <span className="text-ink-4">to</span>
+          <input id={`min-${base}`} name="min" inputMode="numeric" pattern="[0-9]*" defaultValue={min} placeholder={facets?.priceRange.min ? `₹${Math.floor(Number(facets.priceRange.min))}` : "Min"} className="h-10 w-full min-w-0 rounded-sm border-0 bg-surface-3 px-3 text-[15px] tabular-nums outline-none placeholder:text-ink-3 focus:bg-surface focus:ring-2 focus:ring-brand-focus" />
+          <span className="text-[13px] text-ink-3">to</span>
           <label className="sr-only" htmlFor={`max-${base}`}>Maximum price</label>
-          <input id={`max-${base}`} name="max" inputMode="numeric" pattern="[0-9]*" defaultValue={max} placeholder={facets?.priceRange.max ? `₹${Math.ceil(Number(facets.priceRange.max))}` : "Max"} className="h-8 w-full min-w-0 rounded-sm border border-line-strong bg-surface px-2 text-[13px] outline-none focus:border-ink-2" />
-          <button type="submit" className="h-8 shrink-0 rounded-sm border border-line-strong bg-surface px-2.5 text-[12px] font-bold text-ink hover:border-ink-3">Go</button>
+          <input id={`max-${base}`} name="max" inputMode="numeric" pattern="[0-9]*" defaultValue={max} placeholder={facets?.priceRange.max ? `₹${Math.ceil(Number(facets.priceRange.max))}` : "Max"} className="h-10 w-full min-w-0 rounded-sm border-0 bg-surface-3 px-3 text-[15px] tabular-nums outline-none placeholder:text-ink-3 focus:bg-surface focus:ring-2 focus:ring-brand-focus" />
+          <button type="submit" className="h-10 shrink-0 rounded-sm bg-ink px-3.5 text-[14px] font-semibold text-surface transition-transform active:scale-[.97]">Go</button>
         </form>
       </Group>
 
@@ -102,7 +103,7 @@ export function FilterRail({
 
       {facets && facets.condition.new > 0 && facets.condition.used > 0 ? (
         <Group title="Condition">
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {(["new", "used"] as const).map((c) => (
               <Chip key={c} href={hrefWith(base, sp, { condition: condition === c ? null : c })} on={condition === c} label={c === "new" ? "New" : "Used"} count={facets.condition[c]} />
             ))}
@@ -112,11 +113,11 @@ export function FilterRail({
 
       {facets && facets.ratings.some((r) => r.count > 0) ? (
         <Group title="Customer rating">
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {facets.ratings
               .filter((r) => r.count > 0 && r.minRating >= 2)
               .map((r) => (
-                <Chip key={r.minRating} href={hrefWith(base, sp, { rating: rating === String(r.minRating) ? null : String(r.minRating) })} on={rating === String(r.minRating)} label={`${r.minRating}★ & up`} count={r.count} />
+                <Chip key={r.minRating} href={hrefWith(base, sp, { rating: rating === String(r.minRating) ? null : String(r.minRating) })} on={rating === String(r.minRating)} label={`${r.minRating}★ and up`} count={r.count} />
               ))}
           </div>
         </Group>
@@ -124,7 +125,7 @@ export function FilterRail({
 
       {!facets || facets.onSale > 0 ? (
         <Group title="Discount">
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {DISCOUNTS.map((d) => (
               <Chip key={d} href={hrefWith(base, sp, { discount: discount === String(d) ? null : String(d) })} on={discount === String(d)} label={`${d}%+ off`} />
             ))}
@@ -155,38 +156,31 @@ export function FilterRail({
 
 function Group({ title, children, closed }: { title: string; children: ReactNode; closed?: boolean }) {
   return (
-    <details open={!closed} className="group py-4">
-      <summary className="font-display flex cursor-pointer list-none items-center justify-between text-[14px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
+    <details open={!closed} className="group/f border-b border-line-soft py-3.5 last:border-0">
+      <summary className="flex min-h-[28px] cursor-pointer list-none items-center justify-between font-display text-[16px] font-semibold tracking-[-0.01em] text-ink [&::-webkit-details-marker]:hidden">
         {title}
-        <Icon name="chevronDown" size={14} className="text-ink-4 transition-transform group-open:rotate-180" />
+        <Icon name="chevronDown" size={16} className="text-ink-4 transition-transform duration-200 ease-[cubic-bezier(.4,0,.6,1)] group-open/f:rotate-180" />
       </summary>
       <div className="mt-3">{children}</div>
     </details>
   );
 }
 
+/** iOS round checkbox, 22px, brand fill with an ink check when on. */
 function Box({ on }: { on: boolean }) {
   return (
-    <span className={cn("grid h-4 w-4 shrink-0 place-items-center rounded-xs border", on ? "border-ink-2 bg-ink-2 text-surface" : "border-line-strong bg-surface")} aria-hidden>
-      {on ? <Icon name="check" size={12} strokeWidth={3} /> : null}
+    <span className={cn("grid h-[22px] w-[22px] shrink-0 place-items-center circle border-[1.5px] transition-colors duration-150", on ? "border-brand bg-brand text-ink" : "border-line-strong bg-surface")} aria-hidden>
+      {on ? <Icon name="check" size={13} strokeWidth={2.75} /> : null}
     </span>
   );
 }
 
-function Radio({ on }: { on: boolean }) {
+function Toggle({ href, on, label, count }: { href: string; on: boolean; label: string; count?: number }) {
   return (
-    <span className={cn("grid h-4 w-4 shrink-0 place-items-center circle border", on ? "border-ink-2" : "border-line-strong")} aria-hidden>
-      {on ? <span className="h-2 w-2 circle bg-ink-2" /> : null}
-    </span>
-  );
-}
-
-function Toggle({ href, on, label, count, radio }: { href: string; on: boolean; label: string; count?: number; radio?: boolean }) {
-  return (
-    <Link href={href} rel="nofollow" aria-pressed={on} className={cn("flex items-center gap-2 rounded-sm px-1.5 py-1 hover:bg-surface-2", on ? "font-bold text-ink" : "text-ink-2")}>
-      {radio ? <Radio on={on} /> : <Box on={on} />}
+    <Link href={href} rel="nofollow" aria-pressed={on} className={cn("-mx-2 flex min-h-[40px] items-center gap-3 rounded-sm px-2 text-[15px] transition-colors hover:bg-surface-2 active:bg-surface-3", on ? "font-semibold text-ink" : "text-ink-2")}>
+      <Box on={on} />
       <span className="min-w-0 flex-1 truncate">{label}</span>
-      {count !== undefined ? <span className="shrink-0 text-[12px] text-ink-4 tabular-nums">{count}</span> : null}
+      {count !== undefined ? <span className="shrink-0 text-[12px] text-ink-3 tabular-nums">{count}</span> : null}
     </Link>
   );
 }
@@ -195,7 +189,7 @@ function CheckList({ base, sp, param, values }: { base: string; sp: SP; param: s
   const cur = many(sp[param]);
   const shown = values.slice(0, 12);
   return (
-    <ul className="space-y-0.5">
+    <ul>
       {shown.map((v) => (
         <li key={v.value}>
           <Toggle href={toggleHref(base, sp, param, v.value)} on={cur.includes(v.value)} label={v.label} count={v.count} />
@@ -205,7 +199,7 @@ function CheckList({ base, sp, param, values }: { base: string; sp: SP; param: s
   );
 }
 
-/** A filter as a tappable chip: dark when on. */
+/** Filter chip (§10.2): capsule, surface-3 at rest on white, brand-tint with a check when on. */
 function Chip({ href, on, label, count, follow }: { href: string; on: boolean; label: string; count?: number; follow?: boolean }) {
   return (
     <Link
@@ -213,12 +207,17 @@ function Chip({ href, on, label, count, follow }: { href: string; on: boolean; l
       rel={follow ? undefined : "nofollow"}
       aria-pressed={on}
       className={cn(
-        "inline-flex h-8 items-center gap-1.5 rounded-sm border px-2.5 text-[13px] transition-colors",
-        on ? "border-ink bg-ink font-semibold text-surface" : "border-line-strong bg-surface text-ink-2 hover:border-ink-3 hover:text-ink",
+        "inline-flex h-9 items-center gap-1 circle px-3.5 text-[14px] transition-[background-color,transform] duration-150 active:scale-[.97]",
+        on ? "bg-brand-tint font-semibold text-ink" : "bg-surface-3 font-medium text-ink-2 hover:bg-[#e9edf2] hover:text-ink",
       )}
     >
+      {on ? (
+        <span className={s.chipCheck}>
+          <Icon name="check" size={16} strokeWidth={2.5} />
+        </span>
+      ) : null}
       {label}
-      {count !== undefined ? <span className={cn("text-[11px] tabular-nums", on ? "text-surface/70" : "text-ink-4")}>{count}</span> : null}
+      {count !== undefined ? <span className="ml-0.5 text-[12px] font-normal text-ink-3 tabular-nums">{count}</span> : null}
     </Link>
   );
 }

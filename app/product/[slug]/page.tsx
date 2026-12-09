@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getProduct, getRelated } from "@/lib/catalog";
-import { decodeEntities, discountPercent, img, plainText, rupees, sellingPrice, toNumber } from "@/lib/format";
+import { decodeEntities, discountPercent, img, rupees, sellingPrice, toNumber } from "@/lib/format";
 import { sanitize } from "@/lib/sanitize";
 import type { ProductCard as P, ProductDetail } from "@/lib/types";
-import { absoluteUrl, pageMetadata, productLd, type Crumb } from "@/lib/seo";
+import { absoluteUrl, pageMetadata, productDescription, productLd, productTitle, seoOf, type Crumb } from "@/lib/seo";
 import { Container } from "@/components/ui/primitives";
 import { Icon } from "@/components/ui/Icon";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
@@ -22,6 +22,7 @@ import { MoreReviews } from "@/components/pdp/MoreReviews";
 import { WriteReview } from "@/components/pdp/WriteReview";
 import { RecentlyViewed } from "@/components/pdp/RecentlyViewed";
 import { TrackView } from "@/components/pdp/TrackView";
+import { ReadMore } from "@/components/pdp/ReadMore";
 
 export const revalidate = 300;
 
@@ -53,18 +54,21 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { slug } = await params;
   const { product: p } = await resolve(slug);
   if (!p) return { title: "Product not found", robots: { index: false } };
-  const title = decodeEntities(p.title);
   const price = sellingPrice(p);
-  const bits = [p.author && `by ${p.author}`, p.publisher, `${rupees(price)}`].filter(Boolean).join(", ");
-  const desc = plainText(p.shortDescription || p.description, 140) || `Buy ${title} online at Kitabwalah.`;
   return {
     ...pageMetadata({
-      title: title.length > 60 ? `${title.slice(0, 57).trimEnd()}…` : title,
-      description: `${desc}${bits ? ` (${bits})` : ""}`,
+      title: productTitle(p),
+      description: productDescription(p),
       path: `/product/${p.slug}`,
       image: img(p.images[0]?.versions, "large"),
+      seo: seoOf(p),
     }),
-    other: { "product:price:amount": price.toFixed(2), "product:price:currency": "INR" },
+    other: {
+      "product:price:amount": price.toFixed(2),
+      "product:price:currency": "INR",
+      "product:availability": p.inStock ? "in stock" : "out of stock",
+      "product:condition": p.condition === "used_condition" ? "used" : "new",
+    },
   };
 }
 
@@ -117,163 +121,171 @@ export default async function ProductPage({ params }: { params: Params }) {
     <>
       <JsonLd data={productLd(p)} />
       <TrackView id={p.id} name={title} price={price} category={mainCat ? decodeEntities(mainCat.name) : undefined} />
-      <Container className="pb-24 pt-3 md:pb-8">
+      <Container className="pb-28 pt-3 md:pb-12">
         <Breadcrumbs crumbs={crumbs} className="mb-3" />
 
-        <div className="grid gap-4 rounded-sm bg-surface p-3 sm:p-4 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-8 lg:p-6">
-          <div className="md:sticky md:top-[124px] md:self-start">
-            <Gallery images={images} title={title} badge={used ? "Used" : null} />
+        <div className="grid gap-4 md:grid-cols-12 lg:gap-8">
+          <div className="md:col-span-6 md:sticky md:top-[124px] md:self-start">
+            <Gallery
+              images={images}
+              title={title}
+              badge={used ? "Used" : null}
+              actions={
+                <>
+                  <WishlistButton productId={p.id} title={title} />
+                  <ShareButton title={title} url={absoluteUrl(`/product/${p.slug}`)} />
+                </>
+              }
+            />
           </div>
 
-          <div className="min-w-0">
-            <div className="flex items-start justify-between gap-3">
-              <h1 className="text-[19px] font-extrabold leading-snug text-ink sm:text-[24px]">{title}</h1>
-              <div className="flex shrink-0 gap-2">
-                <WishlistButton productId={p.id} title={title} />
-                <ShareButton title={title} url={absoluteUrl(`/product/${p.slug}`)} />
-              </div>
-            </div>
+          <div className="min-w-0 space-y-4 md:col-span-6">
+            {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+            <section className="rounded-lg bg-surface p-4 sm:p-6" aria-label="Buy">
+              <h1 className="text-[24px] font-bold leading-[30px] tracking-[-0.008em] text-ink sm:text-[28px] sm:leading-[34px] lg:text-[32px] lg:leading-[38px]">{title}</h1>
 
-            {p.author || p.publisher ? (
-              <p className="mt-1 text-[14px] text-ink-3">
-                {p.author ? (
-                  <>
-                    by{" "}
-                    <Link href={`/search?q=${encodeURIComponent(p.author)}`} className="font-semibold text-ink-2 hover:underline">{p.author}</Link>
-                  </>
-                ) : null}
-                {p.author && p.publisher ? <span className="mx-1.5 text-ink-4">|</span> : null}
-                {p.publisher ? (
-                  <Link href={`/search?q=${encodeURIComponent(p.publisher)}`} className="font-semibold text-ink-2 hover:underline">{p.publisher}</Link>
-                ) : null}
-              </p>
-            ) : null}
-
-            {count > 0 ? (
-              <a href="#reviews" className="mt-2 inline-flex items-center gap-2 text-[13px] text-ink-3 hover:underline">
-                <RatingChip value={avg} />
-                {count} {count === 1 ? "rating" : "ratings"}
-              </a>
-            ) : null}
-
-            <div className="mt-4 border-t border-line pt-4">
-              {off > 0 ? <p className="text-[13px] font-bold text-ok">Special price</p> : null}
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="text-[28px] font-bold tabular-nums text-ink">{rupees(price)}</span>
-                {off > 0 ? (
-                  <>
-                    <span className="text-[15px] text-ink-4">
-                      MRP <span className="line-through">{rupees(mrp)}</span>
+              {p.author || p.publisher ? (
+                <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[15px] text-ink-3">
+                  {p.author ? (
+                    <span>
+                      by{" "}
+                      <Link href={`/search?q=${encodeURIComponent(p.author)}`} className="font-semibold text-link hover:underline">{p.author}</Link>
                     </span>
-                    <span className="text-[15px] font-bold text-ok">{off}% off</span>
-                  </>
-                ) : null}
-              </div>
-              {p.cityPrices?.length > 1 ? (
-                <ul className="mt-1 text-[12px] text-ink-3">
-                  {p.cityPrices.map((c) => (
-                    <li key={c.citySlug ?? c.cityName}>{c.cityName}: {rupees(c.price)}</li>
-                  ))}
-                </ul>
+                  ) : null}
+                  {p.publisher ? (
+                    <Link href={`/search?q=${encodeURIComponent(p.publisher)}`} className="font-semibold text-link hover:underline">{p.publisher}</Link>
+                  ) : null}
+                </p>
               ) : null}
-              <p className={p.inStock ? "mt-2 text-[14px] font-bold text-ok" : "mt-2 text-[14px] font-bold text-bad"}>
-                {p.inStock ? (lowStock ? `In stock, only ${p.stockQuantity} left` : "In stock") : "Out of stock"}
-              </p>
-            </div>
 
-            <div className="mt-4 hidden md:block">
-              <BuyActions product={snap} />
-            </div>
-            {!p.inStock ? (
-              <p className="mt-3 text-[13px] text-ink-3">
-                Want this book?{" "}
-                <Link href={`/book-request?title=${encodeURIComponent(title)}`} className="font-semibold text-ink-2 underline">Request it</Link> and we will try to source it.
-              </p>
-            ) : null}
+              {count > 0 ? (
+                <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-[14px] text-ink-3 hover:underline">
+                  <RatingChip value={avg} />
+                  {count} {count === 1 ? "rating" : "ratings"}
+                </a>
+              ) : null}
 
-            <div className="mt-4 grid gap-3 lg:grid-cols-2">
-              <PincodeCheck productId={p.id} />
-              <div className="rounded-sm border border-line p-3 text-[13px]">
-                <div className="flex items-center gap-2 font-bold text-ink">
-                  <Icon name="store" size={18} />
-                  Sold by
+              <div className="mt-5">
+                {off > 0 ? <p className="mb-1 text-[12px] font-semibold text-ok">Special price</p> : null}
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="font-display text-[30px] font-bold leading-[36px] tracking-[-0.01em] tabular-nums text-ink sm:text-[34px] sm:leading-[40px]">{rupees(price)}</span>
+                  {off > 0 ? (
+                    <>
+                      <span className="text-[15px] text-ink-3">
+                        MRP <span className="line-through">{rupees(mrp)}</span>
+                      </span>
+                      <span className="inline-flex h-[22px] items-center rounded-xs bg-ok-ground px-2 text-[12px] font-bold text-ok">{off}% off</span>
+                    </>
+                  ) : null}
                 </div>
-                <p className="mt-1.5">
-                  {p.vendor?.storeSlug ? (
-                    <Link href={`/store/${p.vendor.storeSlug}`} className="font-bold text-ink-2 hover:underline">{p.vendor.storeName}</Link>
-                  ) : (
-                    <span className="font-bold text-ink-2">{p.vendor?.storeName ?? "Kitabwalah"}</span>
-                  )}
-                  {p.vendor?.isVerified ? <span className="ml-1.5 rounded-sm bg-ok-ground px-1.5 py-0.5 text-[11px] font-bold text-ok">Verified</span> : null}
-                </p>
-                {p.vendor?.city ? <p className="text-ink-3">{[p.vendor.city, p.vendor.state].filter(Boolean).join(", ")}</p> : null}
-                {p.vendor?.vacationMode ? <p className="mt-1 font-semibold text-warn">This seller is away right now; orders may take longer.</p> : null}
-                <p className="mt-2 flex items-start gap-1.5 text-ink-2">
-                  <Icon name="return" size={16} className="mt-0.5 shrink-0" />
-                  {p.returnable ? (p.returnWindow ? `Returnable within ${p.returnWindow} days of delivery` : "Returnable") : "Not returnable"}
+                {p.cityPrices?.length > 1 ? (
+                  <ul className="mt-2 flex flex-wrap gap-x-3 text-[13px] text-ink-3">
+                    {p.cityPrices.map((c) => (
+                      <li key={c.citySlug ?? c.cityName}>{c.cityName}: <span className="tabular-nums">{rupees(c.price)}</span></li>
+                    ))}
+                  </ul>
+                ) : null}
+                <p className={p.inStock ? "mt-3 text-[15px] font-semibold text-ok" : "mt-3 text-[15px] font-semibold text-bad"}>
+                  {p.inStock ? (lowStock ? `In stock, only ${p.stockQuantity} left` : "In stock") : "Out of stock"}
                 </p>
               </div>
-            </div>
 
-            {short ? <div className="prose-kw mt-4 text-[14px]" dangerouslySetInnerHTML={{ __html: short }} /> : null}
-
-            <section className="mt-6" aria-labelledby="specs">
-              <h2 id="specs" className="mb-2 text-[17px] font-extrabold text-ink">Product details</h2>
-              <div className="overflow-hidden rounded-sm border border-line">
-                <Specs p={p} />
+              <div className="mt-5">
+                <BuyActions product={snap} />
               </div>
+              {!p.inStock ? (
+                <p className="mt-3 text-[14px] text-ink-2">
+                  Want this book?{" "}
+                  <Link href={`/book-request?title=${encodeURIComponent(title)}`} className="font-semibold text-link hover:underline">Request it</Link> and we will try to source it.
+                </p>
+              ) : null}
+
+              {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+              <div className="mt-6 overflow-hidden rounded-lg bg-surface-2">
+                <PincodeCheck productId={p.id} />
+                <div className="relative flex items-start gap-3 px-4 py-3.5 before:absolute before:left-[60px] before:right-0 before:top-0 before:h-px before:bg-line">
+                  {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[8px] bg-surface text-ink-2" aria-hidden><Icon name="store" size={18} /></span>
+                  <div className="min-w-0 flex-1 text-[15px]">
+                    <p className="text-[13px] text-ink-3">Sold by</p>
+                    <p className="flex flex-wrap items-center gap-2">
+                      {p.vendor?.storeSlug ? (
+                        <Link href={`/store/${p.vendor.storeSlug}`} className="font-semibold text-ink hover:underline">{p.vendor.storeName}</Link>
+                      ) : (
+                        <span className="font-semibold text-ink">{p.vendor?.storeName ?? "Kitabwalah"}</span>
+                      )}
+                      {p.vendor?.isVerified ? <span className="inline-flex h-5 items-center rounded-xs bg-ok-ground px-1.5 text-[11px] font-semibold text-ok">Verified</span> : null}
+                    </p>
+                    {p.vendor?.city ? <p className="text-[13px] text-ink-3">{[p.vendor.city, p.vendor.state].filter(Boolean).join(", ")}</p> : null}
+                    {p.vendor?.vacationMode ? <p className="mt-1 text-[13px] font-semibold text-warn">This seller is away right now; orders may take longer.</p> : null}
+                  </div>
+                </div>
+                <div className="relative flex items-center gap-3 px-4 py-3.5 before:absolute before:left-[60px] before:right-0 before:top-0 before:h-px before:bg-line">
+                  {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[8px] bg-surface text-ink-2" aria-hidden><Icon name="return" size={18} /></span>
+                  <p className="text-[15px] text-ink">{p.returnable ? (p.returnWindow ? `Returnable within ${p.returnWindow} days of delivery` : "Returnable") : "Not returnable"}</p>
+                </div>
+              </div>
+
+              {short ? <div className="prose-kw mt-5 text-[15px]" dangerouslySetInnerHTML={{ __html: short }} /> : null}
             </section>
 
+            <Specs p={p} />
+
             {description ? (
-              <section className="mt-6" aria-labelledby="desc">
-                <h2 id="desc" className="mb-2 text-[17px] font-extrabold text-ink">Description</h2>
-                <div className="prose-kw text-[14px]" dangerouslySetInnerHTML={{ __html: description }} />
+              /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+              <section className="rounded-lg bg-surface p-4 sm:p-6" aria-labelledby="desc">
+                <h2 id="desc" className="mb-2 text-[21px] font-semibold leading-[26px] text-ink">Description</h2>
+                <ReadMore>
+                  <div className="prose-kw text-[15px]" dangerouslySetInnerHTML={{ __html: description }} />
+                </ReadMore>
               </section>
             ) : null}
           </div>
         </div>
 
-        <section id="reviews" className="mt-3 scroll-mt-32 rounded-sm bg-surface p-3 sm:p-4 lg:p-6" aria-labelledby="reviews-h">
-          <h2 id="reviews-h" className="text-[17px] font-extrabold text-ink sm:text-xl">Ratings and reviews</h2>
-          <div className="mt-3 grid gap-6 md:grid-cols-[280px_minmax(0,1fr)]">
+        {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+        <section id="reviews" className="mt-8 scroll-mt-32 rounded-lg bg-surface p-4 sm:p-6" aria-labelledby="reviews-h">
+          <h2 id="reviews-h" className="text-[24px] font-bold leading-[30px] text-ink sm:text-[28px] sm:leading-[34px]">Ratings and reviews</h2>
+          <div className="mt-5 grid gap-8 md:grid-cols-[300px_minmax(0,1fr)]">
             <div>
               {count > 0 ? (
                 <>
-                  <div className="flex items-center gap-3">
-                    <span className="text-[34px] font-extrabold tabular-nums text-ink">{avg.toFixed(1)}</span>
-                    <span className="text-[13px] text-ink-3">
+                  <div className="flex items-end gap-3">
+                    <span className="font-display text-[56px] font-bold leading-none tracking-[-0.02em] tabular-nums text-ink">{avg.toFixed(1)}</span>
+                    <span className="pb-1 text-[14px] leading-tight text-ink-3">
                       out of 5
                       <br />
                       {count} {count === 1 ? "rating" : "ratings"}
                     </span>
                   </div>
-                  <ul className="mt-3 space-y-1.5">
-                    {[5, 4, 3, 2, 1].map((s) => {
-                      const n = Number(dist[String(s)] ?? 0);
-                      const pct = count ? Math.round((n / count) * 100) : 0;
+                  <ul className="mt-5 space-y-2">
+                    {[5, 4, 3, 2, 1].map((st) => {
+                      const nn = Number(dist[String(st)] ?? 0);
+                      const pct = count ? Math.round((nn / count) * 100) : 0;
                       return (
-                        <li key={s} className="flex items-center gap-2 text-[12px] text-ink-3">
-                          <span className="w-6 tabular-nums">{s}★</span>
-                          <span className="h-2 flex-1 overflow-hidden circle bg-surface-2">
-                            <span className={s >= 3 ? "block h-full bg-ok" : s === 2 ? "block h-full bg-warn" : "block h-full bg-bad"} style={{ width: `${pct}%` }} />
+                        <li key={st} className="flex items-center gap-3 text-[13px] text-ink-3">
+                          <span className="w-7 tabular-nums">{st}★</span>
+                          <span className="h-2 flex-1 overflow-hidden circle bg-surface-3">
+                            <span className={st >= 3 ? "block h-full circle bg-ok" : st === 2 ? "block h-full circle bg-warn" : "block h-full circle bg-bad"} style={{ width: `${pct}%` }} />
                           </span>
-                          <span className="w-8 text-right tabular-nums">{n}</span>
+                          <span className="w-8 text-right tabular-nums">{nn}</span>
                         </li>
                       );
                     })}
                   </ul>
                 </>
               ) : (
-                <p className="text-[14px] text-ink-3">No reviews yet. Bought this? Tell other readers what you think.</p>
+                <p className="text-[15px] text-ink-2">No reviews yet. Bought this? Tell other readers what you think.</p>
               )}
-              <div className="mt-4">
+              <div className="mt-5">
                 <WriteReview productId={p.id} />
               </div>
             </div>
             <div className="min-w-0">
               {reviews.length ? (
                 <>
-                  <ul className="divide-y divide-line">
+                  <ul className="divide-y divide-line-soft">
                     {reviews.map((r) => (
                       <ReviewItem key={r.id} r={r} />
                     ))}
@@ -285,12 +297,12 @@ export default async function ProductPage({ params }: { params: Params }) {
           </div>
         </section>
 
-        <div className="mt-3 space-y-3">
+        <div className="mt-8 space-y-8">
           <ProductRail title="You may also like" items={related} href={mainCat ? `/product-category/${mainCat.slug}` : undefined} />
           <RecentlyViewed current={toCard(p)} />
         </div>
       </Container>
-      <StickyBuyBar product={snap} price={rupees(price)} mrp={off > 0 ? rupees(mrp) : null} />
+      <StickyBuyBar product={snap} price={rupees(price)} mrp={off > 0 ? rupees(mrp) : null} off={off} />
     </>
   );
 }

@@ -1,26 +1,33 @@
 import Link from "next/link";
 import type { ProductCard as P } from "@/lib/types";
 import { ProductCard } from "@/components/product/ProductCard";
+import { Container, SectionHeading } from "@/components/ui/primitives";
 import { Icon } from "@/components/ui/Icon";
 import { RailScroller } from "./Rail";
 
-/** A titled product rail with a "See all" link. Hidden when empty. */
-export function ProductRail({ title, items, href, seeAllLabel = "See all" }: { title: string; items: P[]; href?: string; seeAllLabel?: string }) {
-  if (!items.length) return null;
+export function SeeAll({ href, label = "See all" }: { href: string; label?: string }) {
   return (
-    <section className="rounded-sm bg-surface p-3 sm:p-4" aria-label={title}>
-      <div className="mb-3 flex items-end justify-between gap-4">
-        <h2 className="text-[17px] font-extrabold leading-tight text-ink sm:text-xl">{title}</h2>
-        {href ? (
-          <Link href={href} className="flex shrink-0 items-center gap-0.5 text-[13px] font-bold text-ink-2 hover:underline">
-            {seeAllLabel}
-            <Icon name="chevronRight" size={14} />
-          </Link>
-        ) : null}
-      </div>
-      <RailScroller label={title}>
+    <Link href={href} className="flex shrink-0 items-center gap-0.5 pb-1 text-[15px] font-semibold text-link hover:underline">
+      {label}
+      <Icon name="chevronRight" size={16} strokeWidth={2.2} />
+    </Link>
+  );
+}
+
+/**
+ * A titled product rail with a "See all" link. Hidden when empty. Cards sit
+ * straight on the page (no box around the section, brief v3 §3.1). `bleed`
+ * (home) lets the rail run to the right edge; put it outside a Container.
+ */
+export function ProductRail({ title, items, href, seeAllLabel = "See all", bleed = false }: { title: string; items: P[]; href?: string; seeAllLabel?: string; bleed?: boolean }) {
+  if (!items.length) return null;
+  const head = <SectionHeading title={title} action={href ? <SeeAll href={href} label={seeAllLabel} /> : undefined} />;
+  return (
+    <section aria-label={title}>
+      {bleed ? <Container>{head}</Container> : head}
+      <RailScroller label={title} bleed={bleed}>
         {items.map((p) => (
-          <div role="listitem" key={p.id} className="snap-start [&>article]:h-full">
+          <div role="listitem" key={p.id} className="snap-start">
             <ProductCard p={p} layout="rail" />
           </div>
         ))}

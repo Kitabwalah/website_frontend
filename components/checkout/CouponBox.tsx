@@ -3,8 +3,7 @@
  *  summary.coupon (applied, or refused with the server's message). */
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Button } from "@/components/ui/Button";
-import { Icon } from "@/components/ui/Icon";
+import { Button, IconTile, Row, Skeleton, fieldClass } from "./kit";
 import { formatDate } from "@/lib/format";
 import { couponHeadline, getCoupons, type QuoteResponse } from "./commerce";
 import { useCheckout } from "./checkoutState";
@@ -30,84 +29,83 @@ export function CouponBox({ quote, enabled }: { quote: QuoteResponse | null | un
   const applied = verdict?.applied ? verdict : null;
 
   return (
-    <section className="rounded-sm bg-surface p-4">
-      <div className="flex items-center gap-2">
-        <Icon name="tag" size={18} className="text-ink-2" />
-        <h2 className="text-[15px] font-extrabold">Coupons and offers</h2>
-      </div>
+    /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+    <section className="overflow-hidden rounded-lg bg-surface">
       {applied ? (
-        <div className="mt-3 flex items-center justify-between gap-3 rounded-sm bg-ok-ground px-3 py-2">
-          <p className="text-[13px] text-ok">
-            <span className="font-bold">{applied.code}</span> {applied.autoApplied ? "applied automatically" : "applied"}
+        <div className="flex items-center gap-3 bg-brand-tint-2 px-4 py-3.5">
+          <IconTile icon="tag" tint="ok" />
+          <p className="min-w-0 flex-1 text-[15px] text-ink">
+            <span className="font-semibold">{applied.code}</span> <span className="text-ok">{applied.autoApplied ? "applied automatically" : "applied"}</span>
           </p>
           {!applied.autoApplied || code ? (
-            <button type="button" onClick={() => set({ couponCode: null })} className="text-[13px] font-semibold text-ink-2 underline underline-offset-2">
+            <button type="button" onClick={() => set({ couponCode: null })} className="hit-44 text-[15px] font-semibold text-link hover:underline">
               Remove
             </button>
           ) : null}
         </div>
       ) : null}
       {refused ? (
-        <div className="mt-3 flex items-start justify-between gap-3 rounded-sm bg-bad-ground px-3 py-2">
-          <p className="text-[13px] text-bad">
-            <span className="font-bold">{code}</span>: {verdict?.message ?? "This coupon cannot be applied to this order."}
+        <div className="flex items-start gap-3 bg-bad-ground px-4 py-3.5">
+          <IconTile icon="info" tint="bad" />
+          <p className="min-w-0 flex-1 text-[14px] text-bad">
+            <span className="font-semibold">{code}</span>: {verdict?.message ?? "This coupon cannot be applied to this order."}
           </p>
-          <button type="button" onClick={() => set({ couponCode: null })} className="shrink-0 text-[13px] font-semibold text-ink-2 underline underline-offset-2">
+          <button type="button" onClick={() => set({ couponCode: null })} className="hit-44 shrink-0 text-[15px] font-semibold text-link hover:underline">
             Remove
           </button>
         </div>
       ) : null}
       {!enabled ? (
-        <p className="mt-2 text-[13px] text-ink-3">Choose a delivery address to apply a coupon.</p>
+        <Row icon="tag" tint="brand" title="Coupons and offers" subtitle="Choose a delivery address to apply a coupon." />
       ) : (
-        <>
-          <form
-            className="mt-3 flex gap-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              apply(text);
-            }}
-          >
-            <input
-              value={text}
-              onChange={(e) => setText(e.target.value.toUpperCase())}
-              placeholder="Enter coupon code"
-              aria-label="Coupon code"
-              maxLength={40}
-              className="h-10 min-w-0 flex-1 rounded-sm border border-line-strong bg-surface px-3 text-[14px] uppercase outline-none placeholder:normal-case focus:border-ink-2"
-            />
-            <Button type="submit" variant="secondary" disabled={!text.trim()}>
-              Apply
-            </Button>
-          </form>
-          <button type="button" onClick={() => setOpen(true)} className="mt-2 text-[13px] font-semibold text-ink-2 underline underline-offset-2">
-            See available coupons
-          </button>
-        </>
+        <Row icon="tag" tint="brand" title={applied ? "Change coupon" : "Apply a coupon"} subtitle="See offers for your account" onClick={() => setOpen(true)} chevron />
       )}
-      <Sheet open={open} onClose={() => setOpen(false)} title="Available coupons">
+      <Sheet open={open} onClose={() => setOpen(false)} title="Coupons and offers">
+        <form
+          className="flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            apply(text);
+          }}
+        >
+          <input
+            value={text}
+            onChange={(e) => setText(e.target.value.toUpperCase())}
+            placeholder="Enter coupon code"
+            aria-label="Coupon code"
+            maxLength={40}
+            className={`${fieldClass} min-w-0 flex-1 uppercase placeholder:normal-case`}
+          />
+          <Button type="submit" variant="dark" disabled={!text.trim()}>
+            Apply
+          </Button>
+        </form>
+        <h3 className="mb-2 mt-6 text-[17px] font-semibold text-ink">Available for you</h3>
         {coupons.isLoading ? (
-          <div className="space-y-2">
-            <div className="skeleton h-20 rounded-sm" />
-            <div className="skeleton h-20 rounded-sm" />
+          <div className="space-y-3">
+            {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+            <Skeleton className="h-24 rounded-lg" />
+            {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+            <Skeleton className="h-24 rounded-lg" />
           </div>
         ) : coupons.error ? (
-          <p className="text-[13px] text-bad">Could not load coupons. Try again.</p>
+          <p className="text-[14px] text-bad">Could not load coupons. Try again.</p>
         ) : coupons.data?.available.length ? (
-          <ul className="space-y-2">
+          <ul className="space-y-3">
             {coupons.data.available.map((c) => (
-              <li key={c.id} className="rounded-sm border border-line p-3">
+              /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+              <li key={c.id} className="relative overflow-hidden rounded-lg bg-surface-2 p-4 pl-5 before:absolute before:inset-y-0 before:left-0 before:w-1.5 before:bg-brand">
                 <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="font-mono text-[14px] font-bold tracking-wide text-ink">{c.code}</p>
-                    <p className="text-[13px] font-semibold text-ok">{couponHeadline(c)}</p>
+                  <div className="min-w-0">
+                    <p className="inline-flex rounded-xs border border-dashed border-line-strong bg-surface px-2 py-0.5 font-mono text-[14px] font-bold tracking-wide text-ink">{c.code}</p>
+                    <p className="mt-1.5 text-[15px] font-semibold text-ok">{couponHeadline(c)}</p>
                   </div>
-                  <Button size="sm" variant="secondary" onClick={() => apply(c.code)}>
+                  <Button size="sm" onClick={() => apply(c.code)}>
                     Apply
                   </Button>
                 </div>
-                {c.description ? <p className="mt-1 text-[13px] text-ink-2">{c.description}</p> : null}
-                <p className="mt-1 text-[12px] text-ink-3">
+                {c.description ? <p className="mt-1 text-[14px] text-ink-2">{c.description}</p> : null}
+                <p className="mt-1 text-[13px] text-ink-3">
                   {[c.minOrderAmount ? `On orders above ₹${Number(c.minOrderAmount)}` : null, c.prepaidOnly ? "Online payment only" : null, c.isFirstOrderOnly ? "First order only" : null, c.validUntil ? `Valid till ${formatDate(c.validUntil)}` : null]
                     .filter(Boolean)
                     .join(". ")}
@@ -116,7 +114,7 @@ export function CouponBox({ quote, enabled }: { quote: QuoteResponse | null | un
             ))}
           </ul>
         ) : (
-          <p className="text-[13px] text-ink-3">No coupons are available for your account right now.</p>
+          <p className="text-[14px] text-ink-3">No coupons are available for your account right now.</p>
         )}
       </Sheet>
     </section>

@@ -7,6 +7,7 @@ import { cn } from "@/lib/format";
 import { track } from "@/lib/analytics";
 import { toast } from "@/components/ui/Toast";
 import { Icon } from "@/components/ui/Icon";
+import { iconBtn, kitStyles } from "@/components/checkout/kit";
 
 interface Row {
   productId?: number;
@@ -28,7 +29,7 @@ export function useWishlistIds() {
   });
 }
 
-export function WishlistButton({ productId, title, className }: { productId: number; title: string; className?: string }) {
+export function WishlistButton({ productId, title, className, material = false }: { productId: number; title: string; className?: string; material?: boolean }) {
   const token = useAuth((s) => s.token);
   const qc = useQueryClient();
   const ids = useWishlistIds();
@@ -61,9 +62,9 @@ export function WishlistButton({ productId, title, className }: { productId: num
       disabled={m.isPending}
       aria-pressed={saved}
       aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
-      className={cn("grid h-10 w-10 place-items-center rounded-sm border border-line bg-surface transition-colors hover:border-line-strong", saved ? "text-bad" : "text-ink-2", className)}
+      className={iconBtn(material, 40, cn(saved ? "text-bad" : "text-ink", className))}
     >
-      <Icon name="heart" size={20} fill={saved ? "currentColor" : "none"} />
+      <Icon key={saved ? "on" : "off"} name="heart" size={20} fill={saved ? "currentColor" : "none"} className={saved ? kitStyles.pop : undefined} />
     </button>
   );
 }

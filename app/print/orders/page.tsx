@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
-import { Container } from "@/components/ui/primitives";
-import { ButtonLink } from "@/components/ui/Button";
-import { ListSkeleton, PageTitle } from "@/components/services/ui";
+import { ListSkeleton, ServiceHero } from "@/components/services/ui";
+import { primaryCta } from "@/components/services/shape";
 import { PrintOrders } from "@/components/services/print/PrintOrders";
 
 export const metadata: Metadata = {
@@ -12,11 +12,13 @@ export const metadata: Metadata = {
 
 export default function PrintOrdersPage() {
   return (
-    <Container className="max-w-[920px] py-6">
-      <PageTitle title="My print orders" action={<ButtonLink href="/print" size="sm">New print order</ButtonLink>} />
-      <Suspense fallback={<ListSkeleton />}>
-        <PrintOrders />
-      </Suspense>
-    </Container>
+    <div className="pb-12">
+      <ServiceHero tone="print" compact overlap title="My print orders" intro="Status, files and invoices for everything you sent to print." actions={<Link href="/print" className={primaryCta("h-11 px-5 text-[16px] shadow-none")}>New print order</Link>} />
+      <div className="relative mx-auto -mt-20 w-full max-w-[920px] px-4 md:px-6">
+        <Suspense fallback={<ListSkeleton />}>
+          <PrintOrders />
+        </Suspense>
+      </div>
+    </div>
   );
 }

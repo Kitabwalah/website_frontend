@@ -34,18 +34,19 @@ const services: [string, string][] = [
 
 export function Footer({ categories }: { categories: Category[] }) {
   return (
-    <footer className="mt-12 bg-ink text-[13px] text-surface/75">
-      <Container className="grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-12">
+    <footer className="mt-14 bg-header text-[13px] text-line-strong md:mt-20">
+      <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-12 lg:py-16">
         <div className="lg:col-span-4">
           <Link href="/" className="flex items-center gap-2 text-surface">
-            <Image src="/brand/kicon.png" alt="" width={34} height={34} className="rounded-sm" />
             <Image src="/brand/kitabwalah-logo-dark-bg.svg" alt="Kitabwalah" width={150} height={41} className="h-[40px] w-auto" unoptimized />
           </Link>
-          <p className="mt-3 max-w-xs leading-relaxed">New and used books, stationery and printing, delivered from shops in Bihar.</p>
+          <p className="mt-4 max-w-xs text-[14px] leading-relaxed">New and used books, stationery and printing, delivered from shops in Bihar.</p>
           <div className="mt-5">
             <NewsletterForm />
           </div>
-          <a href={PLAY_STORE_URL} target="_blank" rel="noopener" className="mt-5 inline-flex items-center gap-2 rounded-sm border border-surface/25 px-3 py-2 font-semibold text-surface hover:border-surface/60">
+          <a href={PLAY_STORE_URL} target="_blank" rel="noopener"
+          // slop-ok[rounded]: brief v3 §6.1 r-md button
+            className="press mt-6 inline-flex h-11 items-center gap-2 rounded-md bg-surface/10 px-4 text-[14px] font-semibold text-surface transition-colors hover:bg-surface/15">
             Get the Android app
           </a>
         </div>
@@ -55,7 +56,7 @@ export function Footer({ categories }: { categories: Category[] }) {
         <FooterCol title="Company" links={company} className="lg:col-span-2" />
       </Container>
       <div className="border-t border-surface/10">
-        <Container className="flex flex-col gap-2 py-4 text-[12px] sm:flex-row sm:items-center sm:justify-between">
+        <Container className="flex flex-col gap-2 py-5 text-[12px] text-ink-4 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Kitabwalah. All rights reserved.</p>
           <nav className="flex flex-wrap gap-x-4 gap-y-1">
             <Link href="/pages/privacy-policy" className="hover:text-surface">Privacy policy</Link>
@@ -71,11 +72,11 @@ export function Footer({ categories }: { categories: Category[] }) {
 function FooterCol({ title, links, className }: { title: string; links: [string, string][]; className?: string }) {
   return (
     <div className={className}>
-      <h3 className="mb-3 text-[14px] font-bold text-surface">{title}</h3>
-      <ul className="space-y-2">
+      <h3 className="mb-4 text-[14px] font-semibold text-surface">{title}</h3>
+      <ul className="space-y-2.5">
         {links.map(([href, label]) => (
           <li key={href}>
-            <Link href={href} className="hover:text-surface hover:underline">
+            <Link href={href} className="transition-colors hover:text-surface">
               {label}
             </Link>
           </li>

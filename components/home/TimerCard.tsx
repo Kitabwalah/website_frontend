@@ -1,7 +1,8 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useHydrated } from "@/lib/useHydrated";
+import { NumberRoll } from "@/components/motion/NumberRoll";
+import { ButtonLink } from "@/components/ui/Button";
 
 export interface TimerCardData {
   examTitle: string;
@@ -31,26 +32,31 @@ export function TimerCard({ card }: { card: TimerCardData }) {
   if (hydrated && target - now <= 0) return null;
   const cells: [string, number][] = [["Days", left.d], ["Hours", left.h], ["Min", left.m], ["Sec", left.s]];
   return (
-    <section className="flex flex-col gap-4 rounded-sm bg-ink p-4 text-surface sm:flex-row sm:items-center sm:justify-between sm:p-5" aria-label={card.examTitle}>
+    <section
+      // slop-ok[rounded]: brief v3 §13.1 item 7, the deal timer on a sale-tint r-xl tile
+      className="flex flex-col gap-5 rounded-xl bg-sale-ground p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+      aria-label={card.examTitle}
+    >
       <div>
-        <h2 className="text-[18px] font-extrabold leading-tight sm:text-[22px]">{card.examTitle}</h2>
-        {card.subtitle ? <p className="mt-1 text-[13px] text-surface/75">{card.subtitle}</p> : null}
+        <h2 className="text-[22px] font-bold leading-tight tracking-[-0.004em] text-ink sm:text-[28px]">{card.examTitle}</h2>
+        {card.subtitle ? <p className="mt-1 text-[15px] text-ink-2">{card.subtitle}</p> : null}
       </div>
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4">
         <div>
-          {card.countdownTitle ? <p className="mb-1 text-[12px] font-semibold text-surface/75">{card.countdownTitle}</p> : null}
-          <div className="flex gap-1.5" aria-live="off">
+          {card.countdownTitle ? <p className="mb-1.5 text-[13px] font-semibold text-sale">{card.countdownTitle}</p> : null}
+          <div className="flex gap-2" aria-live="off">
             {cells.map(([label, v]) => (
-              <span key={label} className="grid min-w-[52px] place-items-center rounded-sm bg-surface/10 px-2 py-1.5">
-                <span className="text-[20px] font-extrabold tabular-nums leading-none">{hydrated ? String(v).padStart(2, "0") : "--"}</span>
-                <span className="mt-1 text-[10px] text-surface/70">{label}</span>
+              // slop-ok[rounded]: brief v3 §6.1 r-md timer cells
+              <span key={label} className="grid min-w-[56px] place-items-center rounded-md bg-surface px-2 py-2">
+                <span className="font-display text-[22px] font-bold leading-none text-sale">{hydrated ? <NumberRoll value={v} format={(n) => String(n).padStart(2, "0")} /> : "--"}</span>
+                <span className="mt-1 text-[11px] font-medium text-ink-3">{label}</span>
               </span>
             ))}
           </div>
         </div>
-        <Link href={`/search?q=${encodeURIComponent(card.examTitle)}`} className="inline-flex h-10 shrink-0 items-center rounded-sm bg-brand px-4 text-[13px] font-bold text-brand-ink hover:bg-brand-dark">
+        <ButtonLink href={`/search?q=${encodeURIComponent(card.examTitle)}`} size="md" glow>
           {card.buttonLabel || "Shop books"}
-        </Link>
+        </ButtonLink>
       </div>
     </section>
   );

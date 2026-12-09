@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { api } from "@/lib/api";
-import { Container } from "@/components/ui/primitives";
-import { ButtonLink } from "@/components/ui/Button";
-import { PageTitle } from "@/components/services/ui";
+import { ServiceHero } from "@/components/services/ui";
+import { primaryCta, r12 } from "@/components/services/shape";
 import { UsedBooksBrowser } from "@/components/services/usedbooks/UsedBooksBrowser";
 import type { UsedBookCard, UsedCategory, UsedPage } from "@/components/services/types";
 
@@ -26,22 +26,30 @@ async function load() {
 export default async function UsedBooksPage() {
   const { cats, first } = await load();
   return (
-    <Container className="py-6">
-      <PageTitle
+    <div className="pb-12">
+      <ServiceHero
+        tone="used"
         title="Used books"
         intro="Pre-owned books graded by condition, so you know what you get before you order."
-        action={
-          <div className="flex flex-wrap gap-2">
-            <ButtonLink href="/used-books/sell" size="sm">Sell or donate books</ButtonLink>
-            <ButtonLink href="/book-request" variant="secondary" size="sm">Request a book</ButtonLink>
-          </div>
+        actions={
+          <>
+            <Link href="/used-books/sell" className={primaryCta("h-11 px-5 text-[16px] shadow-none")}>
+              Sell or donate books
+            </Link>
+            <Link href="/book-request" className={`${r12} inline-flex h-11 items-center border border-used-deep/25 px-5 text-[16px] font-semibold text-used-deep hover:bg-surface/60`}>
+              Request a book
+            </Link>
+          </>
         }
+        art={<Image src="/illustrations/print/books-box.webp" alt="" width={735} height={671} priority className="h-[220px] w-auto" />}
       />
-      <UsedBooksBrowser categories={cats} initial={first} />
-      <p className="mt-8 text-[13px] text-ink-3">
-        Used books can be returned only when the wrong book arrives or its condition is far below what was listed. Read the{" "}
-        <Link href="/pages/refund-policy" className="underline underline-offset-2">refund policy</Link>.
-      </p>
-    </Container>
+      <div className="mx-auto w-full max-w-[var(--container-site)] px-4 md:px-6 xl:px-8">
+        <UsedBooksBrowser categories={cats} initial={first} />
+        <p className="mt-10 text-[14px] text-ink-3">
+          Used books can be returned only when the wrong book arrives or its condition is far below what was listed. Read the{" "}
+          <Link href="/pages/refund-policy" className="font-semibold text-link hover:underline">refund policy</Link>.
+        </p>
+      </div>
+    </div>
   );
 }

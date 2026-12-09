@@ -5,6 +5,7 @@ import { LoginModal } from "@/components/auth/LoginModal";
 import { LocationPicker } from "@/components/layout/LocationPicker";
 import { Toaster } from "@/components/ui/Toast";
 import { CartSync } from "@/components/cart/CartSync";
+import { MotionProvider } from "@/components/motion/MotionProvider";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [client] = useState(
@@ -15,11 +16,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
   );
   return (
     <QueryClientProvider client={client}>
-      {children}
-      <LoginModal />
-      <LocationPicker />
-      <CartSync />
-      <Toaster />
+      <MotionProvider>
+        {children}
+        <LoginModal />
+        <LocationPicker />
+        <CartSync />
+        <Toaster />
+      </MotionProvider>
     </QueryClientProvider>
   );
 }

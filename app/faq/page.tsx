@@ -7,6 +7,8 @@ import { FAQ_ITEMS } from "@/components/content/faq";
 import { FaqList } from "@/components/content/FaqList";
 import { Prose } from "@/components/content/Prose";
 import { getAdminPage } from "@/components/content/pages";
+import { ServiceHero } from "@/components/services/ui";
+import { r20 } from "@/components/services/shape";
 
 export const revalidate = 3600;
 
@@ -24,19 +26,23 @@ export default async function FaqPage() {
     mainEntity: FAQ_ITEMS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
   };
   return (
-    <Container className="max-w-[880px] py-6">
+    <>
       {!admin ? <JsonLd data={ld} /> : null}
-      <h1 className="text-2xl font-extrabold text-ink sm:text-[28px]">Frequently asked questions</h1>
-      <div className="mt-5">{admin ? <div className="rounded-sm bg-surface p-5 sm:p-8"><Prose html={admin.content} /></div> : <FaqList items={FAQ_ITEMS} openFirst />}</div>
-      <div className="mt-6 flex flex-col items-start gap-3 rounded-sm border border-line bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
+      <ServiceHero tone="brand" compact overlap title="Frequently asked questions" intro="Delivery, orders, returns, used-book grades, printing and payments." />
+    <Container className="relative -mt-20 pb-12">
+    <div className="mx-auto max-w-[880px]">
+      <div>{admin ? <div className={`${r20} bg-surface p-5 sm:p-8`}><Prose html={admin.content} /></div> : <FaqList items={FAQ_ITEMS} openFirst />}</div>
+      <div className={`${r20} mt-6 flex flex-col items-start gap-4 bg-surface p-6 sm:flex-row sm:items-center sm:justify-between`}>
         <div>
-          <h2 className="text-[16px] font-bold text-ink">Still need help?</h2>
-          <p className="text-sm text-ink-3">
+          <h2 className="text-[20px] font-semibold text-ink">Still need help?</h2>
+          <p className="mt-1 text-[15px] text-ink-2">
             Chat with our team from <Link href="/support" className="underline underline-offset-2">Help and support</Link>, or see the <Link href="/pages/refund-policy" className="underline underline-offset-2">refund policy</Link>.
           </p>
         </div>
         <ButtonLink href="/contact">Contact us</ButtonLink>
       </div>
-    </Container>
+    </div>
+      </Container>
+    </>
   );
 }

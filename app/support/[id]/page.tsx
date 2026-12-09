@@ -10,7 +10,7 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
   const n = Number(id);
   if (!Number.isInteger(n) || n < 1) notFound();
   return (
-    <Container className="py-6">
+    <Container className="py-6 md:py-10">
       <TicketThread id={n} />
     </Container>
   );

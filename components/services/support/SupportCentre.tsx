@@ -13,13 +13,14 @@ import { errorMessage } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { EmptyState, Honeypot, Input, isBotSubmission } from "@/components/ui/primitives";
+import { EmptyState, Honeypot, isBotSubmission } from "@/components/ui/primitives";
 import { toast } from "@/components/ui/Toast";
 import { CONTACT } from "@/components/content/contact";
 import { FAQ_ITEMS } from "@/components/content/faq";
 import { accountApi, supportApi } from "../api";
-import { Chips, ErrorNote, ListSkeleton, LoginPrompt, Panel, Select, StatusPill, SubNav, Textarea, timeAgo, toneFor, useSignedIn, useStartedAt } from "../ui";
+import { Chips, ErrorNote, ListSkeleton, LoginPrompt, Panel, Select, StatusPill, SubNav, Textarea, timeAgo, toneFor, useSignedIn, useStartedAt, Field } from "../ui";
 import { ISSUE_CATEGORIES, SUPPORT_STATUS_LABELS, type IssueCategory } from "../types";
+import { r16 } from "../shape";
 
 type View = "help" | "new" | "report" | "issues";
 
@@ -75,7 +76,7 @@ function HelpHome({ signedIn, ready }: { signedIn: boolean; ready: boolean }) {
           <ul /* slop-ok[three-up]: form field or data grid, not a feature-card row */ className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {SHORTCUTS.map((s) => (
               <li key={s.href}>
-                <Link href={s.href} className="flex h-full items-start gap-3 rounded-sm border border-line bg-surface p-3 transition-colors hover:border-line-strong">
+                <Link href={s.href} className={`${r16} flex h-full items-start gap-3 bg-surface p-3 transition-colors hover:border-line-strong`}>
                   <Icon name={s.icon} size={22} className="mt-0.5 shrink-0 text-ink-2" />
                   <span>
                     <span className="block text-[14px] font-bold text-ink">{s.title}</span>
@@ -216,7 +217,7 @@ function NewTicket() {
       >
         <Honeypot />
         <OrderPicker value={orderId} onChange={setOrderId} />
-        <Input label="Subject" name="subject" maxLength={200} defaultValue={orderRef ? `Print order ${orderRef}` : ""} placeholder="For example: Book arrived damaged" error={errors.subject} />
+        <Field label="Subject" name="subject" maxLength={200} defaultValue={orderRef ? `Print order ${orderRef}` : ""} placeholder="For example: Book arrived damaged" error={errors.subject} />
         <Textarea label="Message" name="message" maxLength={5000} placeholder="Describe the problem in a few lines" error={errors.message} />
         {formError ? <p className="text-[13px] text-bad" role="alert">{formError}</p> : null}
         <Button type="submit" size="lg" loading={busy}>

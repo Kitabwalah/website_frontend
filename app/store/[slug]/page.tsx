@@ -45,7 +45,8 @@ export default async function StorePage({ params, searchParams }: { params: Para
         <span className="flex items-center gap-2">
           <Icon name="store" size={22} />
           {store.storeName}
-          {store.isVerified ? <span className="rounded-sm bg-ok-ground px-1.5 py-0.5 text-[11px] font-bold text-ok">Verified</span> : null}
+          {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+          {store.isVerified ? <span className="rounded-md bg-ok-ground px-1.5 py-0.5 text-[11px] font-bold text-ok">Verified</span> : null}
         </span>
       }
       data={data}

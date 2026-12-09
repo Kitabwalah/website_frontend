@@ -46,7 +46,7 @@ export default async function ExamPage({ params, searchParams }: { params: Param
       filters={
         cats.length ? (
           <div>
-            <h2 className="mb-2 text-[15px] font-extrabold text-ink">Categories</h2>
+            <h2 className="mb-2 text-[17px] font-semibold text-ink">Categories</h2>
             <ul className="space-y-0.5 text-[13px]">
               {cats.map((c) => (
                 <li key={c.slug}>
@@ -63,8 +63,9 @@ export default async function ExamPage({ params, searchParams }: { params: Param
       }
       bottom={
         html ? (
-          <section className="rounded-sm border border-line bg-surface p-4">
-            <h2 className="mb-2 text-[16px] font-extrabold text-ink">About {name}</h2>
+          /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+          <section className="rounded-lg bg-surface p-4">
+            <h2 className="mb-2 text-[17px] font-semibold text-ink">About {name}</h2>
             <div className="prose-kw text-[14px]" dangerouslySetInnerHTML={{ __html: html }} />
           </section>
         ) : null

@@ -1,20 +1,25 @@
 import { Suspense, type ReactNode } from "react";
 import type { ProductCard as P, Paged } from "@/lib/types";
-import { Container, EmptyState } from "@/components/ui/primitives";
-import { ButtonLink } from "@/components/ui/Button";
+import { Container } from "@/components/ui/primitives";
 import { Icon } from "@/components/ui/Icon";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { itemListLd, type Crumb } from "@/lib/seo";
+import { ButtonLink, EmptyState, LargeTitle } from "@/components/checkout/kit";
 import { FILTER_KEYS, hasFilters, type SP } from "./query";
-import { SortList, SortTabs, sortLabel } from "./SortTabs";
+import { SortList, SortSegmented, sortHrefs, sortLabel } from "./SortTabs";
 import { Pagination } from "./Pagination";
 import { ProductGrid } from "./ProductGrid";
 import { MobileSheets } from "./MobileSheets";
 import { ActiveFilters } from "./ActiveFilters";
+import { ListingPending, PendingVeil } from "./ListingPending";
 
-/** Shared layout for every product listing: breadcrumb, heading + count,
- *  filter rail (desktop) / sheets (mobile), sort tabs, grid, pagination. */
+const n = (x: number) => x.toLocaleString("en-IN");
+
+/** Shared layout for every product listing (DESIGN_DIRECTION §13.2): large
+ *  title + count, optional hero, a white filter rail card on desktop and
+ *  bottom sheets on phones, segmented sort, removable filter capsules, the
+ *  grid and pagination. Filter links dim the grid while the next page loads. */
 export function ListingShell({
   base,
   sp,
@@ -31,6 +36,8 @@ export function ListingShell({
   hero,
   emptyTitle,
   emptyBody,
+  emptyArt,
+  chips,
 }: {
   base: string;
   sp: SP;
@@ -51,6 +58,9 @@ export function ListingShell({
   sortable?: boolean;
   emptyTitle?: string;
   emptyBody?: string;
+  emptyArt?: ReactNode;
+  /** Quick chips row under the title (search intent chips). */
+  chips?: ReactNode;
 }) {
   const items = data?.items ?? [];
   const page = data?.page ?? 1;
@@ -59,71 +69,92 @@ export function ListingShell({
   const from = total ? (page - 1) * limit + 1 : 0;
   const to = Math.min(total, page * limit);
   const filterCount = FILTER_KEYS.filter((k) => k !== "sort" && sp[k]).length;
+  const countLine = data === null ? "Could not load products right now." : total ? `Showing ${n(from)} to ${n(to)} of ${n(total)}` : "No products match.";
 
   return (
-    <Container className="py-4">
-      <Breadcrumbs crumbs={crumbs} className="mb-3" />
-      {hero}
-      <div className="flex gap-4">
-        <aside className="hidden w-[248px] shrink-0 lg:block" aria-label="Filters">
-          <div className="sticky top-[124px] max-h-[calc(100dvh-140px)] overflow-y-auto rounded-sm border border-line bg-surface p-4">{filters}</div>
-        </aside>
-        <section className="min-w-0 flex-1">
-          <div className="rounded-sm border border-line bg-surface px-3 pt-3 sm:px-4">
-            {hero ? (
-              <h2 className="text-[18px] font-bold leading-tight text-ink sm:text-[20px]">All {title}</h2>
-            ) : (
-              <h1 className="text-[18px] font-extrabold leading-tight text-ink sm:text-[22px]">{title}</h1>
-            )}
-            <p className="mt-1 text-[13px] text-ink-3">
-              {data === null ? "Could not load products right now." : total ? `Showing ${from.toLocaleString("en-IN")} to ${to.toLocaleString("en-IN")} of ${total.toLocaleString("en-IN")} products` : "No products match."}
-            </p>
-            {intro ? <div className="mt-2 text-[13px] text-ink-2">{intro}</div> : null}
-            {top ? <div className="mt-3">{top}</div> : null}
-            {sortable ? (
-              <>
-                <div className="mt-2 hidden border-t border-line pt-1 lg:block">
-                  <SortTabs base={base} sp={sp} search={search} />
-                </div>
-                <div className="mt-3 lg:hidden">
-                  <Suspense fallback={<div className="h-11" />}>
-                    <MobileSheets filters={filters} sort={<SortList base={base} sp={sp} search={search} />} sortLabel={sortLabel(sp, search)} filterCount={filterCount} />
-                  </Suspense>
-                </div>
-              </>
-            ) : null}
-            <ActiveFilters base={base} sp={sp} />
-            <div className="h-3" />
+    <ListingPending>
+      <Container className="pb-12 pt-3 lg:pt-4">
+        <Breadcrumbs crumbs={crumbs} className="mb-3" />
+        {hero ?? (
+          <div className="mb-5">
+            <LargeTitle title={title} meta={total ? `${n(total)} products` : undefined} />
+            {intro ? <div className="mt-2 text-[15px] text-ink-2">{intro}</div> : null}
           </div>
+        )}
+        {hero && intro ? <div className="mb-4 text-[15px] text-ink-2">{intro}</div> : null}
+        {chips ? <div className="mb-4">{chips}</div> : null}
 
-          <div className="mt-3">
-            {items.length > 0 ? (
-              <>
-                <ProductGrid items={items} />
-                <Pagination base={base} sp={sp} page={page} totalPages={data?.totalPages ?? 1} />
-                <JsonLd data={itemListLd(items, from - 1)} />
-              </>
-            ) : (
-              <div className="rounded-sm border border-line bg-surface">
-                <EmptyState
-                  icon={<Icon name="search" size={36} />}
-                  title={emptyTitle && data !== null && !hasFilters(sp) ? emptyTitle : data === null ? "Products did not load" : hasFilters(sp) ? "No products match these filters" : "Nothing here yet"}
-                  body={emptyBody && data !== null && !hasFilters(sp) ? emptyBody : data === null ? "Please refresh the page in a moment." : hasFilters(sp) ? "Remove a filter or widen the price range." : "Check back soon or search the whole shop."}
-                  action={
-                    emptyAction ??
-                    (hasFilters(sp) ? (
-                      <ButtonLink href={base} variant="secondary" rel="nofollow">Clear filters</ButtonLink>
-                    ) : (
-                      <ButtonLink href="/shop" variant="secondary">Browse all products</ButtonLink>
-                    ))
-                  }
-                />
+        <div className="flex gap-6">
+          <aside className="hidden w-[264px] shrink-0 lg:block" aria-label="Filters">
+            {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+            <div className="no-scrollbar sticky top-[124px] max-h-[calc(100dvh-140px)] overflow-y-auto rounded-lg bg-surface px-5 pb-3 pt-4">{filters}</div>
+          </aside>
+
+          <section className="min-w-0 flex-1" aria-label="Products">
+            {/* Desktop results header: title + count left, segmented sort right */}
+            <div className="mb-3 hidden items-end justify-between gap-4 lg:flex">
+              <div className="min-w-0">
+                {hero ? <h2 className="truncate text-[21px] font-semibold leading-[26px] text-ink">All {title}</h2> : null}
+                <p className="text-[13px] text-ink-3">{countLine}</p>
               </div>
-            )}
-          </div>
-          {bottom ? <div className="mt-6">{bottom}</div> : null}
-        </section>
-      </div>
-    </Container>
+              {sortable ? (
+                <div className="w-full max-w-[600px] shrink">
+                  <SortSegmented items={sortHrefs(base, sp, search)} />
+                </div>
+              ) : null}
+            </div>
+
+            {/* Phone results bar: sticky material with Sort and Filters capsules */}
+            <div className="contents lg:hidden">
+              {hero ? <h2 className="mb-1 text-[20px] font-semibold leading-[25px] text-ink">All {title}</h2> : null}
+              {sortable ? (
+                <Suspense fallback={<div className="h-14" />}>
+                  <MobileSheets filters={filters} sort={<SortList base={base} sp={sp} search={search} />} sortLabel={sortLabel(sp, search)} filterCount={filterCount} countLine={countLine} />
+                </Suspense>
+              ) : (
+                <p className="mb-2 text-[13px] text-ink-3">{countLine}</p>
+              )}
+            </div>
+
+            {top ? <div className="mb-3">{top}</div> : null}
+            <ActiveFilters base={base} sp={sp} />
+
+            <div className="relative">
+              <PendingVeil />
+              {items.length > 0 ? (
+                <div className="transition-opacity duration-200 group-data-[pending=true]/listing:opacity-40">
+                  <ProductGrid items={items} />
+                  <Pagination base={base} sp={sp} page={page} totalPages={data?.totalPages ?? 1} />
+                  <JsonLd data={itemListLd(items, from - 1)} />
+                </div>
+              ) : (
+                /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+                <div className="rounded-lg bg-surface">
+                  <EmptyState
+                    art={emptyArt}
+                    icon={<Icon name="search" size={34} />}
+                    title={emptyTitle && data !== null && !hasFilters(sp) ? emptyTitle : data === null ? "Products did not load" : hasFilters(sp) ? "No products match these filters" : "Nothing here yet"}
+                    body={emptyBody && data !== null && !hasFilters(sp) ? emptyBody : data === null ? "Please refresh the page in a moment." : hasFilters(sp) ? "Remove a filter or widen the price range." : "Check back soon or search the whole shop."}
+                    action={
+                      emptyAction ??
+                      (hasFilters(sp) ? (
+                        <ButtonLink href={base} variant="outline" size="lg" rel="nofollow">
+                          Clear filters
+                        </ButtonLink>
+                      ) : (
+                        <ButtonLink href="/shop" variant="outline" size="lg">
+                          Browse all products
+                        </ButtonLink>
+                      ))
+                    }
+                  />
+                </div>
+              )}
+            </div>
+            {bottom ? <div className="mt-8">{bottom}</div> : null}
+          </section>
+        </div>
+      </Container>
+    </ListingPending>
   );
 }

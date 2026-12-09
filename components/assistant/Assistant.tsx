@@ -23,6 +23,8 @@ import { accountApi, bookRequestsApi, deliveryApi, isPrintAvailable, supportApi 
 import { useStartedAt } from "@/components/services/ui";
 import { extractPincode, extractQuery, matchIntent, type Intent } from "./intents";
 import { Mascot } from "./Mascot";
+import { capsule, e2, e3, r20, r28, tailMine, tailTheirs } from "@/components/services/shape";
+import mo from "@/components/services/motion.module.css";
 
 type Action = { type: "intent"; intent: Intent } | { type: "search"; q: string } | { type: "request"; title: string };
 interface Chip {
@@ -59,7 +61,8 @@ interface Saved {
 }
 
 const STORE_KEY = "kw-assistant";
-const HIDDEN_ON = [/^\/checkout/];
+// Pages with their own sticky bottom bar: hide the launcher (on phones for product pages).
+const HIDDEN_ON = [/^\/checkout/, /^\/cart/, /^\/order\//];
 const uid = () => Math.random().toString(36).slice(2, 10);
 
 const HELP_CHIPS: Chip[] = [
@@ -356,11 +359,11 @@ export function Assistant() {
         aria-expanded={open}
         aria-controls="kw-assistant"
         className={cn(
-          "fixed bottom-[76px] right-3 z-40 flex h-12 items-center gap-2 rounded-sm border border-brand-dark bg-brand pl-2 pr-2 text-[14px] font-bold text-brand-ink transition-colors hover:bg-brand-dark md:bottom-5 md:right-5 md:pr-4",
+          capsule, e2, pathname.startsWith("/product/") && "max-md:hidden", "fixed bottom-[calc(var(--kw-bottom-ui,76px)+12px)] md:bottom-6 right-3 z-40 flex h-14 items-center gap-2 bg-brand pl-2 pr-2 text-[15px] font-semibold text-brand-ink transition-[background-color,transform] duration-150 hover:bg-brand-dark active:scale-[.96] md:bottom-6 md:right-6 md:pr-5", mo.vars,
           open && "max-md:hidden",
         )}
       >
-        <Mascot size={34} />
+        <span className={cn("circle grid h-11 w-11 place-items-center overflow-hidden bg-surface", !open && mo.wave)}><Mascot size={36} /></span>
         <span className="hidden md:inline">{open ? "Close" : "Ask Kitabwalah"}</span>
         <span className="sr-only md:hidden">Ask Kitabwalah</span>
       </button>
@@ -373,12 +376,12 @@ export function Assistant() {
           aria-modal="true"
           aria-labelledby={titleId}
           onKeyDown={onKeyDown}
-          className="fixed inset-x-2 bottom-[72px] top-16 z-50 flex flex-col overflow-hidden rounded-sm border border-line-strong bg-surface md:inset-x-auto md:bottom-20 md:right-5 md:top-auto md:h-[min(600px,calc(100dvh-120px))] md:w-[390px]"
+          className={cn(r28, e3, mo.dialogIn, "fixed inset-x-2 bottom-[72px] top-16 z-50 flex origin-bottom-right flex-col overflow-hidden bg-surface md:inset-x-auto md:bottom-24 md:right-6 md:top-auto md:h-[min(620px,calc(100dvh-140px))] md:w-[400px]")}
         >
-          <header className="flex items-center gap-2.5 border-b border-line bg-yellow-ground px-3 py-2.5">
+          <header className="flex items-center gap-3 border-b border-line-soft bg-brand-tint px-4 py-3.5">
             <Mascot size={32} />
             <div className="min-w-0 flex-1">
-              <h2 id={titleId} className="text-[15px] font-extrabold text-ink">
+              <h2 id={titleId} className="text-[17px] font-semibold text-ink">
                 Ask Kitabwalah
               </h2>
               <p className="text-[12px] text-ink-3">Answers from our shop and your account</p>
@@ -388,16 +391,16 @@ export function Assistant() {
               onClick={() => {
                 setState({ messages: [WELCOME], awaiting: null });
               }}
-              className="rounded-sm px-2 py-1 text-[12px] font-semibold text-ink-2 hover:bg-surface"
+              className={cn(capsule, "px-3 py-1.5 text-[13px] font-semibold text-ink-2 hover:bg-surface")}
             >
               Start over
             </button>
-            <button type="button" onClick={close} className="grid h-8 w-8 place-items-center rounded-sm text-ink-2 hover:bg-surface" aria-label="Close assistant">
+            <button type="button" onClick={close} className="circle grid h-8 w-8 place-items-center bg-surface/80 text-ink-2 hover:bg-surface" aria-label="Close assistant">
               <Icon name="close" size={18} />
             </button>
           </header>
 
-          <div ref={logRef} className="flex-1 space-y-3 overflow-y-auto px-3 py-3" role="log" aria-live="polite" aria-relevant="additions">
+          <div ref={logRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4" role="log" aria-live="polite" aria-relevant="additions">
             {state.messages.map((m, i) => (
               <MessageView
                 key={m.id}
@@ -419,7 +422,7 @@ export function Assistant() {
           </div>
 
           <form
-            className="flex gap-2 border-t border-line p-2.5"
+            className="flex gap-2 border-t border-line-soft p-3"
             onSubmit={(e) => {
               e.preventDefault();
               onSubmit(text);
@@ -437,9 +440,9 @@ export function Assistant() {
               autoComplete="off"
               placeholder={state.awaiting === "pincode" ? "6-digit pincode" : state.awaiting === "search" ? "Book title, author or class" : "For example: NCERT class 10 science"}
               inputMode={state.awaiting === "pincode" ? "numeric" : undefined}
-              className="h-11 min-w-0 flex-1 rounded-sm border border-line-strong bg-surface px-3 text-[15px] text-ink placeholder:text-ink-4 outline-none focus:border-ink-2"
+              className={cn(capsule, "h-11 min-w-0 flex-1 bg-surface-3 px-4 text-[16px] text-ink placeholder:text-ink-4 outline-none focus:bg-surface focus:ring-2 focus:ring-brand-focus")}
             />
-            <button type="submit" disabled={!text.trim() || busy} className="grid h-11 w-11 place-items-center rounded-sm bg-ink text-surface disabled:opacity-40" aria-label="Send">
+            <button type="submit" disabled={!text.trim() || busy} className="circle grid h-11 w-11 shrink-0 place-items-center bg-brand text-brand-ink transition-[transform,opacity] active:scale-[.92] disabled:opacity-40" aria-label="Send">
               <Icon name="send" size={18} />
             </button>
           </form>
@@ -465,11 +468,11 @@ function MessageView({
   if (m.from === "user") {
     return (
       <div className="flex justify-end">
-        <p className="max-w-[85%] whitespace-pre-line rounded-sm bg-ink px-3 py-2 text-[14px] text-surface">{m.text}</p>
+        <p className={cn(r20, tailMine, "max-w-[85%] whitespace-pre-line bg-brand px-4 py-2.5 text-[15px] text-brand-ink", mo.rise)}>{m.text}</p>
       </div>
     );
   }
-  const shell = (children: React.ReactNode) => <div className="max-w-[92%] rounded-sm bg-surface-2 px-3 py-2.5 text-[14px] text-ink">{children}</div>;
+  const shell = (children: React.ReactNode) => <div className={cn(r20, tailTheirs, "max-w-[92%] bg-surface-3 px-4 py-3 text-[15px] text-ink", mo.rise)}>{children}</div>;
 
   switch (m.kind) {
     case "text":
@@ -482,7 +485,7 @@ function MessageView({
                 <ul className="mt-2 space-y-1">
                   {m.links.map((l) => (
                     <li key={l.href}>
-                      <Link href={l.href} target={l.external ? "_blank" : undefined} rel={l.external ? "noopener" : undefined} className="inline-flex items-center gap-1 font-semibold text-ink-2 underline underline-offset-2">
+                      <Link href={l.href} target={l.external ? "_blank" : undefined} rel={l.external ? "noopener" : undefined} className="inline-flex items-center gap-1 font-semibold text-link hover:underline">
                         {l.label}
                         {l.external ? <Icon name="external" size={13} /> : <Icon name="chevronRight" size={14} />}
                       </Link>
@@ -495,7 +498,7 @@ function MessageView({
           {m.chips?.length && last ? (
             <div className="flex flex-wrap gap-1.5">
               {m.chips.map((c) => (
-                <button key={c.label} type="button" onClick={() => onAction(c.action, c.label)} className="rounded-sm border border-line-strong bg-surface px-2.5 py-1.5 text-[13px] font-semibold text-ink-2 hover:border-ink-3 hover:text-ink">
+                <button key={c.label} type="button" onClick={() => onAction(c.action, c.label)} className="rounded-sm bg-surface px-3 py-2 text-[13px] font-semibold text-ink ring-1 ring-line transition-colors hover:bg-brand-tint hover:text-ink">
                   {c.label}
                 </button>
               ))}
@@ -512,7 +515,7 @@ function MessageView({
               const src = productImage(p, "thumbnail");
               const off = discountPercent(p);
               return (
-                <li key={p.id} className="flex items-center gap-2.5 rounded-sm border border-line bg-surface p-2">
+                <li key={p.id} className="flex items-center gap-2.5 rounded-sm bg-surface p-2">
                   <Link href={`/product/${p.slug}`} className="relative h-14 w-11 shrink-0 overflow-hidden rounded-xs bg-surface-2">
                     {src ? <Image src={src} alt="" fill sizes="44px" className="object-contain" /> : null}
                   </Link>
@@ -530,15 +533,15 @@ function MessageView({
               );
             })}
           </ul>
-          <Link href={`/search?q=${encodeURIComponent(m.query)}`} className="mt-2 inline-flex items-center gap-1 font-semibold text-ink-2 underline underline-offset-2">
+          <Link href={`/search?q=${encodeURIComponent(m.query)}`} className="mt-2 inline-flex items-center gap-1 font-semibold text-link hover:underline">
             See all results <Icon name="chevronRight" size={14} />
           </Link>
           {last ? (
             <div className="mt-2 flex flex-wrap gap-1.5">
-              <button type="button" onClick={() => onAction({ type: "request", title: m.query }, "Not what I need, request it")} className="rounded-sm border border-line-strong bg-surface px-2.5 py-1.5 text-[13px] font-semibold text-ink-2 hover:border-ink-3">
+              <button type="button" onClick={() => onAction({ type: "request", title: m.query }, "Not what I need, request it")} className="rounded-sm bg-surface px-3 py-2 text-[13px] font-semibold text-ink ring-1 ring-line transition-colors hover:bg-brand-tint">
                 Not here? Request it
               </button>
-              <button type="button" onClick={() => onAction({ type: "intent", intent: "find_book" }, "Search another book")} className="rounded-sm border border-line-strong bg-surface px-2.5 py-1.5 text-[13px] font-semibold text-ink-2 hover:border-ink-3">
+              <button type="button" onClick={() => onAction({ type: "intent", intent: "find_book" }, "Search another book")} className="rounded-sm bg-surface px-3 py-2 text-[13px] font-semibold text-ink ring-1 ring-line transition-colors hover:bg-brand-tint">
                 Search another book
               </button>
             </div>
@@ -552,7 +555,7 @@ function MessageView({
           <ul className="space-y-1.5">
             {m.items.map((o) => (
               <li key={`${o.source ?? "kw"}-${o.id}`}>
-                <Link href={`/account/orders/${o.id}${o.source === "usedbooks" ? "?source=usedbooks" : ""}`} className="flex items-center justify-between gap-2 rounded-sm border border-line bg-surface px-2.5 py-2 hover:border-line-strong">
+                <Link href={`/account/orders/${o.id}${o.source === "usedbooks" ? "?source=usedbooks" : ""}`} className="flex items-center justify-between gap-2 rounded-sm bg-surface px-2.5 py-2 hover:border-line-strong">
                   <span className="min-w-0">
                     <span className="block truncate text-[13px] font-bold text-ink">{o.orderNumber}</span>
                     <span className="block text-[12px] text-ink-3">{formatDate(o.date)}</span>
@@ -562,7 +565,7 @@ function MessageView({
               </li>
             ))}
           </ul>
-          <Link href="/account/orders" className="mt-2 inline-flex items-center gap-1 font-semibold text-ink-2 underline underline-offset-2">
+          <Link href="/account/orders" className="mt-2 inline-flex items-center gap-1 font-semibold text-link hover:underline">
             All orders <Icon name="chevronRight" size={14} />
           </Link>
         </>,

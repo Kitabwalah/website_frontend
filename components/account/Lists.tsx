@@ -9,9 +9,8 @@ import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 import { SITE_URL } from "@/lib/config";
 import { cn, decodeEntities, formatDate, img, rupees, toNumber } from "@/lib/format";
-import { Button } from "@/components/ui/Button";
+import { Button, EmptyState, Input } from "@/components/checkout/kit";
 import { Icon } from "@/components/ui/Icon";
-import { EmptyState, Input } from "@/components/ui/primitives";
 import { toast } from "@/components/ui/Toast";
 import { Sheet } from "@/components/checkout/Sheet";
 import { AddressForm } from "@/components/checkout/AddressForm";
@@ -55,7 +54,8 @@ export function Returns() {
           ))}
         </ul>
       ) : !q.error ? (
-        <div className="rounded-sm bg-surface">
+        /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+        <div className="rounded-lg bg-surface">
           <EmptyState icon={<Icon name="return" size={40} />} title="No return requests" body="To return something, open the delivered order and choose the item. Returns are open for 7 days after delivery." action={<Link href="/account/orders" className="text-[14px] font-semibold underline">Go to your orders</Link>} />
         </div>
       ) : null}
@@ -86,7 +86,8 @@ function ReturnRow({ r, onChanged }: { r: ReturnView; onChanged: () => void }) {
     }
   };
   return (
-    <li className="rounded-sm bg-surface p-4">
+    /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+    <li className="rounded-lg bg-surface p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-[14px] font-bold">{r.productName}</p>
@@ -165,7 +166,8 @@ export function Wishlist() {
             const price = w.cityPrice ?? w.effectivePrice;
             const canBuy = w.isPurchasable && w.inStock;
             return (
-              <li key={w.id} className="flex flex-col rounded-sm border border-line bg-surface p-2.5">
+              /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+              <li key={w.id} className="flex flex-col rounded-lg bg-surface p-2.5">
                 <Link href={`/product/${w.slug}`} className="relative block aspect-[3/4] overflow-hidden rounded-sm bg-surface-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {src ? <img src={src} alt="" loading="lazy" className="h-full w-full object-contain p-1.5" /> : <Icon name="book" size={32} className="absolute inset-0 m-auto text-ink-4" />}
@@ -194,7 +196,8 @@ export function Wishlist() {
           })}
         </ul>
       ) : !q.error ? (
-        <div className="rounded-sm bg-surface">
+        /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+        <div className="rounded-lg bg-surface">
           <EmptyState icon={<Icon name="heart" size={40} />} title="Your wishlist is empty" body="Tap the heart on any book to save it here." action={<Link href="/shop" className="text-[14px] font-semibold underline">Shop books</Link>} />
         </div>
       ) : null}
@@ -252,7 +255,8 @@ export function Addresses() {
       ) : q.data?.length ? (
         <ul className="grid gap-2 md:grid-cols-2">
           {q.data.map((a) => (
-            <li key={a.id} className="flex flex-col rounded-sm bg-surface p-4">
+            /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+            <li key={a.id} className="flex flex-col rounded-lg bg-surface p-4">
               <p className="flex flex-wrap items-center gap-2 text-[14px] font-bold">
                 {addressName(a) || "Address"}
                 {a.label ? <Chip>{a.label}</Chip> : null}
@@ -277,7 +281,8 @@ export function Addresses() {
           ))}
         </ul>
       ) : !q.error ? (
-        <div className="rounded-sm bg-surface">
+        /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+        <div className="rounded-lg bg-surface">
           <EmptyState icon={<Icon name="pin" size={40} />} title="No saved addresses" body="Save an address to check out faster." />
         </div>
       ) : null}
@@ -304,7 +309,8 @@ export function Reviews() {
       ) : q.data?.items.length ? (
         <ul className="space-y-2">
           {q.data.items.map((r) => (
-            <li key={r.id} className="flex gap-3 rounded-sm bg-surface p-4">
+            /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+            <li key={r.id} className="flex gap-3 rounded-lg bg-surface p-4">
               <LineThumb src={r.product.imageUrl ?? img(r.product.primaryImage, "thumbnail")} />
               <div className="min-w-0 flex-1">
                 <Link href={`/product/${r.product.slug}`} className="line-clamp-1 text-[14px] font-bold hover:underline">
@@ -328,7 +334,8 @@ export function Reviews() {
           ))}
         </ul>
       ) : !q.error ? (
-        <div className="rounded-sm bg-surface">
+        /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+        <div className="rounded-lg bg-surface">
           <EmptyState icon={<Icon name="star" size={40} />} title="No reviews yet" body="Rate the books you bought from their product page." />
         </div>
       ) : null}
@@ -388,7 +395,8 @@ function EditReview({ r, onClose, onSaved }: { r: MyReview; onClose: () => void;
         <Input label="Title" name="rv-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={255} />
         <label className="block">
           <span className="mb-1 block text-[13px] font-semibold text-ink-2">Review</span>
-          <textarea value={content} onChange={(e) => setContent(e.target.value)} rows={4} maxLength={5000} className="w-full rounded-sm border border-line-strong bg-surface px-3 py-2 text-[14px] outline-none focus:border-ink-2" />
+          {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+          <textarea value={content} onChange={(e) => setContent(e.target.value)} rows={4} maxLength={5000} className="w-full rounded-md border border-line bg-surface px-3.5 py-2 text-[14px] outline-none focus:border-brand-focus focus:ring-2 focus:ring-brand-focus/30" />
         </label>
       </div>
       {err ? <p className="mt-2 text-[13px] text-bad">{err}</p> : null}
@@ -439,20 +447,21 @@ export function Referrals() {
           <Panel>
             {toNumber(r.rewardPerReferral) > 0 ? (
               <p className="text-[15px] text-ink-2">
-                Earn <span className="font-extrabold text-ink">{rupees(r.rewardPerReferral)}</span> in your wallet when a friend signs up with your code and places their first order.
+                Earn <span className="font-bold text-ink">{rupees(r.rewardPerReferral)}</span> in your wallet when a friend signs up with your code and places their first order.
               </p>
             ) : (
               <p className="text-[15px] text-ink-2">Share your code with friends who buy books.</p>
             )}
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span className="rounded-sm border border-dashed border-ink-3 bg-yellow-ground px-4 py-2 font-mono text-[20px] font-extrabold tracking-widest">{r.referralCode}</span>
+              <span className="rounded-sm border border-dashed border-ink-3 bg-yellow-ground px-4 py-2 font-mono text-[20px] font-bold tracking-widest">{r.referralCode}</span>
               <Button variant="secondary" onClick={() => copy(r.referralCode, "Code")}>
                 <Icon name="copy" size={16} /> Copy code
               </Button>
               <Button onClick={share}>
                 <Icon name="share" size={16} /> Share
               </Button>
-              <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-sm border border-line-strong px-4 text-sm font-semibold hover:border-ink-3">
+              {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+              <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-md border border-line px-4 text-sm font-semibold hover:border-ink-3">
                 <Icon name="whatsapp" size={16} /> WhatsApp
               </a>
             </div>
@@ -463,15 +472,16 @@ export function Referrals() {
               ["Rewarded", String(r.rewardedReferrals)],
               ["Total earned", rupees(r.totalEarned)],
             ].map(([k, v]) => (
-              <div key={k} className="rounded-sm bg-surface p-3">
+              /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+              <div key={k} className="rounded-lg bg-surface p-3">
                 <p className="text-[12px] text-ink-3">{k}</p>
-                <p className="text-[18px] font-extrabold tabular-nums">{v}</p>
+                <p className="text-[18px] font-bold tabular-nums">{v}</p>
               </div>
             ))}
           </div>
           {r.referrals.length ? (
             <Panel>
-              <h2 className="mb-2 text-[15px] font-extrabold">Your referrals</h2>
+              <h2 className="mb-2 text-[17px] font-semibold">Your referrals</h2>
               <ul className="divide-y divide-line">
                 {r.referrals.map((f, i) => (
                   <li key={`${f.name}-${i}`} className="flex items-center justify-between py-2.5 text-[14px]">
@@ -524,7 +534,8 @@ export function Notifications() {
       {q.isLoading ? (
         <ListSkeleton />
       ) : items.length ? (
-        <ul className="divide-y divide-line rounded-sm bg-surface">
+        /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+        <ul className="divide-y divide-line rounded-lg bg-surface">
           {items.map((n) => (
             <li key={n.id}>
               <button type="button" onClick={() => open(n)} className="flex w-full gap-3 px-4 py-3 text-left hover:bg-surface-2">
@@ -539,7 +550,8 @@ export function Notifications() {
           ))}
         </ul>
       ) : !q.error ? (
-        <div className="rounded-sm bg-surface">
+        /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+        <div className="rounded-lg bg-surface">
           <EmptyState icon={<Icon name="bell" size={40} />} title="No notifications" />
         </div>
       ) : null}
@@ -579,7 +591,7 @@ function Preferences() {
   };
   return (
     <Panel>
-      <h2 className="mb-1 text-[15px] font-extrabold">Notification settings</h2>
+      <h2 className="mb-1 text-[17px] font-semibold">Notification settings</h2>
       {q.isLoading ? (
         <ListSkeleton rows={2} />
       ) : q.data ? (

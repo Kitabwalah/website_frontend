@@ -11,7 +11,7 @@ import { useAuth } from "@/lib/auth";
 import { useCart } from "@/lib/cart";
 import { cn, formatDate, rupees, toNumber } from "@/lib/format";
 import { payForOrder } from "@/lib/payments";
-import { Button } from "@/components/ui/Button";
+import { Button, kitStyles } from "@/components/checkout/kit";
 import { Icon } from "@/components/ui/Icon";
 import { toast } from "@/components/ui/Toast";
 import { Sheet } from "@/components/checkout/Sheet";
@@ -38,7 +38,7 @@ export function OrderDetail({ id }: { id: string }) {
       <Header o={o} onChanged={() => void q.refetch()} />
       {shipments.data?.length ? (
         <Panel>
-          <h2 className="mb-2 text-[15px] font-extrabold">{shipments.data.length > 1 ? `Parcels (${shipments.data.length})` : "Parcel"}</h2>
+          <h2 className="mb-3 text-[20px] font-semibold">{shipments.data.length > 1 ? `Parcels (${shipments.data.length})` : "Parcel"}</h2>
           <div className="space-y-4">
             {shipments.data.map((s, i) => (
               <ShipmentCard key={s.id} s={s} n={shipments.data.length > 1 ? i + 1 : null} />
@@ -49,16 +49,17 @@ export function OrderDetail({ id }: { id: string }) {
       <Items o={o} onChanged={() => void q.refetch()} />
       <div className="grid gap-3 md:grid-cols-2">
         <Panel>
-          <h2 className="mb-2 text-[15px] font-extrabold">Delivery address</h2>
+          <h2 className="mb-2 text-[17px] font-semibold">Delivery address</h2>
           <AddressBlock a={o.shippingAddress} />
           {o.customerNote ? <p className="mt-2 text-[13px] text-ink-3">Note: {o.customerNote}</p> : null}
         </Panel>
         <Panel>
-          <h2 className="mb-2 text-[15px] font-extrabold">Payment</h2>
+          <h2 className="mb-2 text-[17px] font-semibold">Payment</h2>
           {o.payment?.label ? <p className="mb-2 text-[13px] text-ink-3">{o.payment.label}</p> : null}
           <OrderTotals o={o} />
           {o.refundAmount ? (
-            <p className="mt-2 rounded-sm bg-ok-ground px-3 py-2 text-[13px] text-ok">
+            /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+            <p className="mt-2 rounded-md bg-ok-ground px-3.5 py-2.5 text-[13px] text-ok">
               {rupees(o.refundAmount)} refunded{o.refundedAt ? ` on ${formatDate(o.refundedAt)}` : ""}. <Link href="/account/refunds" className="font-semibold underline">See refunds</Link>
             </p>
           ) : null}
@@ -130,31 +131,44 @@ function Header({ o, onChanged }: { o: OrderView; onChanged: () => void }) {
     <Panel>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-extrabold">Order {o.orderNumber}</h1>
-          <p className="text-[13px] text-ink-3">Placed {placedOn(o)}</p>
+          <h1 className="text-[26px] font-bold leading-[32px] tracking-[-0.008em] tabular-nums text-ink sm:text-[30px] sm:leading-[36px]">Order {o.orderNumber}</h1>
+          <p className="text-[14px] text-ink-3">Placed {placedOn(o)}</p>
         </div>
         <Chip tone={statusTone(o.status)}>{orderHeadline(o)}</Chip>
       </div>
 
       {o.status === "cancelled" ? (
-        <p className="mt-3 rounded-sm bg-bad-ground px-3 py-2 text-[13px] text-bad">
+        /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+        <p className="mt-3 rounded-md bg-bad-ground px-3.5 py-2.5 text-[13px] text-bad">
           Cancelled{o.cancelledAt ? ` on ${formatDate(o.cancelledAt)}` : ""}
           {o.cancellationReason ? `. Reason: ${o.cancellationReason}` : ""}
         </p>
       ) : step !== null ? (
         <div className="mt-4">
-          <ol className="grid grid-cols-7 gap-1" aria-label="Order progress">
-            {STEPS.map((s, i) => (
-              <li key={s} className="min-w-0">
-                <span className={cn("block h-1.5 circle", i <= step ? "bg-ok" : "bg-surface-2")} />
-                <span className={cn("mt-1 hidden text-[11px] sm:block", i <= step ? "font-semibold text-ink" : "text-ink-4")}>{s}</span>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-2 text-[14px] font-bold text-ink">{o.tracking?.label}</p>
-          {o.tracking?.detail ? <p className="text-[13px] text-ink-3">{o.tracking.detail}</p> : null}
-          {o.tracking?.etaLabel ?? o.delivery?.displayLabel ? <p className="text-[13px] font-semibold text-ok">{o.tracking?.etaLabel ?? o.delivery?.displayLabel}</p> : null}
-          {o.tracking?.nextStep ? <p className="text-[12px] text-ink-3">{o.tracking.nextStep}</p> : null}
+          {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+          <div className="rounded-lg bg-surface-2 p-4">
+            <p className="text-[17px] font-semibold text-ink">{o.tracking?.label}</p>
+            {o.tracking?.detail ? <p className="text-[14px] text-ink-3">{o.tracking.detail}</p> : null}
+            {o.tracking?.etaLabel ?? o.delivery?.displayLabel ? <p className="mt-1 text-[14px] font-semibold text-ok">{o.tracking?.etaLabel ?? o.delivery?.displayLabel}</p> : null}
+            <ol className="mt-4 hidden grid-cols-7 gap-1 sm:grid" aria-label="Order progress">
+              {STEPS.map((st, i) => (
+                <li key={st} className="min-w-0" aria-current={i === step ? "step" : undefined}>
+                  <span className={cn("block h-1 circle", i <= step ? "bg-ok" : "bg-line")} />
+                  <span className={cn("mt-1.5 block truncate text-[12px]", i === step ? "font-semibold text-ink" : i < step ? "text-ink-2" : "text-ink-3")}>{st}</span>
+                </li>
+              ))}
+            </ol>
+            <ol className="mt-4 sm:hidden" aria-label="Order progress">
+              {STEPS.map((st, i) => (
+                <li key={st} className="relative flex gap-3 pb-3 last:pb-0" aria-current={i === step ? "step" : undefined}>
+                  {i < STEPS.length - 1 ? <span className={cn("absolute left-[5px] top-3 h-full w-0.5", i < step ? "bg-ok" : "bg-line")} aria-hidden /> : null}
+                  <span className={cn("relative mt-1 h-3 w-3 shrink-0 circle", i < step ? "bg-ok" : i === step ? `bg-ok ${kitStyles.beat}` : "border-2 border-line-strong bg-surface")} aria-hidden />
+                  <span className={cn("text-[14px]", i === step ? "font-semibold text-ink" : i < step ? "text-ink-2" : "text-ink-3")}>{st}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          {o.tracking?.nextStep ? <p className="mt-2 text-[13px] text-ink-3">{o.tracking.nextStep}</p> : null}
         </div>
       ) : o.delivery?.displayLabel ? (
         <p className="mt-3 text-[14px] font-semibold text-ok">{o.delivery.displayLabel}</p>
@@ -206,7 +220,7 @@ function Header({ o, onChanged }: { o: OrderView; onChanged: () => void }) {
             Cancel order
           </Button>
         ) : null}
-        <Link href={`/support?order=${encodeURIComponent(o.orderNumber)}`} className="inline-flex h-10 items-center px-2 text-[13px] font-semibold text-ink-2 underline underline-offset-2">
+        <Link href={`/support?order=${encodeURIComponent(o.orderNumber)}`} className="inline-flex h-11 items-center px-2 text-[15px] font-semibold text-link hover:underline">
           Need help with this order?
         </Link>
       </div>
@@ -251,24 +265,25 @@ function CancelSheet({ o, onClose, onDone }: { o: OrderView; onClose: () => void
         <div className="space-y-1.5">
           {CANCEL_REASONS.map((r) => (
             <label key={r} className="flex items-center gap-2 text-[14px]">
-              <input type="radio" name="reason" checked={reason === r} onChange={() => setReason(r)} className="accent-[var(--color-ink)]" />
+              <input type="radio" name="reason" checked={reason === r} onChange={() => setReason(r)} className="accent-[var(--color-brand)]" />
               {r}
             </label>
           ))}
         </div>
-        {reason === "Other" ? <textarea value={other} onChange={(e) => setOther(e.target.value)} rows={2} maxLength={500} placeholder="Tell us more" className="mt-2 w-full rounded-sm border border-line-strong bg-surface px-3 py-2 text-[14px] outline-none focus:border-ink-2" /> : null}
+        {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+        {reason === "Other" ? <textarea value={other} onChange={(e) => setOther(e.target.value)} rows={2} maxLength={500} placeholder="Tell us more" className="mt-2 w-full rounded-md border border-line bg-surface px-3.5 py-2 text-[14px] outline-none focus:border-brand-focus focus:ring-2 focus:ring-brand-focus/30" /> : null}
       </fieldset>
       {paid ? (
         <fieldset className="mt-4">
           <legend className="mb-2 text-[14px] font-bold">Where should the refund go?</legend>
           <label className="flex items-start gap-2 text-[14px]">
-            <input type="radio" name="refund" checked={method === "wallet"} onChange={() => setMethod("wallet")} className="mt-1 accent-[var(--color-ink)]" />
+            <input type="radio" name="refund" checked={method === "wallet"} onChange={() => setMethod("wallet")} className="mt-1 accent-[var(--color-brand)]" />
             <span>
               Kitabwalah wallet <span className="block text-[12px] text-ink-3">Instant</span>
             </span>
           </label>
           <label className="mt-1.5 flex items-start gap-2 text-[14px]">
-            <input type="radio" name="refund" checked={method === "original_payment"} onChange={() => setMethod("original_payment")} className="mt-1 accent-[var(--color-ink)]" />
+            <input type="radio" name="refund" checked={method === "original_payment"} onChange={() => setMethod("original_payment")} className="mt-1 accent-[var(--color-brand)]" />
             <span>
               Original payment method <span className="block text-[12px] text-ink-3">5 to 7 working days</span>
             </span>
@@ -296,8 +311,8 @@ function Items({ o, onChanged }: { o: OrderView; onChanged: () => void }) {
   const open = until !== null && Date.now() <= until;
   return (
     <Panel>
-      <h2 className="text-[15px] font-extrabold">Items</h2>
-      <ul className="divide-y divide-line">
+      <h2 className="text-[17px] font-semibold">Items</h2>
+      <ul className="divide-y divide-line-soft">
         {o.items.map((l, i) => (
           <li key={l.id ?? i} className="flex items-center gap-3 py-3">
             <LineThumb src={l.productImage} />
@@ -309,7 +324,7 @@ function Items({ o, onChanged }: { o: OrderView; onChanged: () => void }) {
                 {l.status && l.status !== "active" ? `. ${l.status.replace(/_/g, " ")}` : ""}
               </p>
               {open && l.id && (!l.status || l.status === "active") ? (
-                <button type="button" onClick={() => setRet(l)} className="mt-1 text-[13px] font-semibold text-ink-2 underline underline-offset-2">
+                <button type="button" onClick={() => setRet(l)} className="mt-1 text-[14px] font-semibold text-link hover:underline">
                   Return this item
                 </button>
               ) : null}
@@ -386,7 +401,7 @@ function ReturnSheet({ o, line, onClose, onDone }: { o: OrderView; line: OrderLi
         <div className="space-y-1.5">
           {RETURN_REASONS.map((r) => (
             <label key={r.value} className="flex items-center gap-2 text-[14px]">
-              <input type="radio" name="ret-reason" checked={reason === r.value} onChange={() => setReason(r.value)} className="accent-[var(--color-ink)]" />
+              <input type="radio" name="ret-reason" checked={reason === r.value} onChange={() => setReason(r.value)} className="accent-[var(--color-brand)]" />
               {r.label}
             </label>
           ))}
@@ -394,12 +409,14 @@ function ReturnSheet({ o, line, onClose, onDone }: { o: OrderView; line: OrderLi
       </fieldset>
       <label className="mt-3 block">
         <span className="mb-1 block text-[13px] font-semibold text-ink-2">{reason === "other" ? "Describe the problem" : "Details (optional)"}</span>
-        <textarea value={desc} onChange={(e) => setDesc(e.target.value.slice(0, 2000))} rows={3} className="w-full rounded-sm border border-line-strong bg-surface px-3 py-2 text-[14px] outline-none focus:border-ink-2" />
+        {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+        <textarea value={desc} onChange={(e) => setDesc(e.target.value.slice(0, 2000))} rows={3} className="w-full rounded-md border border-line bg-surface px-3.5 py-2 text-[14px] outline-none focus:border-brand-focus focus:ring-2 focus:ring-brand-focus/30" />
       </label>
       {(line.quantity ?? 1) > 1 ? (
         <label className="mt-3 flex items-center gap-2 text-[14px]">
           Quantity to return
-          <select value={qty} onChange={(e) => setQty(Number(e.target.value))} className="h-9 rounded-sm border border-line-strong bg-surface px-2">
+          {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+          <select value={qty} onChange={(e) => setQty(Number(e.target.value))} className="h-9 rounded-md border border-line bg-surface px-2">
             {Array.from({ length: line.quantity ?? 1 }, (_, i) => i + 1).map((n) => (
               <option key={n} value={n}>
                 {n}
@@ -432,11 +449,11 @@ function ReturnSheet({ o, line, onClose, onDone }: { o: OrderView; line: OrderLi
       <fieldset className="mt-4">
         <legend className="mb-2 text-[14px] font-bold">Refund to</legend>
         <label className="flex items-center gap-2 text-[14px]">
-          <input type="radio" name="ret-method" checked={method === "wallet"} onChange={() => setMethod("wallet")} className="accent-[var(--color-ink)]" />
+          <input type="radio" name="ret-method" checked={method === "wallet"} onChange={() => setMethod("wallet")} className="accent-[var(--color-brand)]" />
           Kitabwalah wallet
         </label>
         <label className="mt-1.5 flex items-center gap-2 text-[14px]">
-          <input type="radio" name="ret-method" checked={method === "original_payment"} onChange={() => setMethod("original_payment")} className="accent-[var(--color-ink)]" />
+          <input type="radio" name="ret-method" checked={method === "original_payment"} onChange={() => setMethod("original_payment")} className="accent-[var(--color-brand)]" />
           Original payment method
         </label>
       </fieldset>
@@ -462,9 +479,10 @@ const SHIPMENT_STATUS: Record<string, string> = {
 function ShipmentCard({ s, n }: { s: Shipment; n: number | null }) {
   const events = [...(s.events ?? [])].sort((a, b) => new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime());
   return (
-    <div className="rounded-sm border border-line p-3">
+    /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+    <div className="rounded-lg bg-surface-2 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[14px] font-bold">
+        <p className="text-[16px] font-semibold">
           {n ? `Parcel ${n}: ` : ""}
           {SHIPMENT_STATUS[s.status] ?? s.status.replace(/_/g, " ")}
         </p>
@@ -475,9 +493,10 @@ function ShipmentCard({ s, n }: { s: Shipment; n: number | null }) {
       {s.actualDeliveredAt ? <p className="mt-1 text-[13px] text-ok">Delivered {formatDate(s.actualDeliveredAt, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</p> : null}
       {s.failedReason ? <p className="mt-1 text-[13px] text-bad">{s.failedReason}</p> : null}
       {s.deliveryOtp && !s.otpVerifiedAt && s.status !== "delivered" ? (
-        <div className="mt-2 inline-flex items-center gap-3 rounded-sm bg-yellow-ground px-3 py-2">
+        /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+        <div className="mt-3 inline-flex items-center gap-3 rounded-md bg-brand-tint px-4 py-2.5">
           <span className="text-[13px] text-ink-2">Delivery code</span>
-          <span className="font-mono text-[20px] font-extrabold tracking-[0.2em]">{s.deliveryOtp}</span>
+          <span className="font-mono text-[20px] font-bold tracking-[0.2em]">{s.deliveryOtp}</span>
         </div>
       ) : null}
       {s.deliveryOtp && !s.otpVerifiedAt && s.status !== "delivered" ? <p className="mt-1 text-[12px] text-ink-3">Share this code with the delivery partner only when you receive the parcel.</p> : null}
@@ -504,16 +523,19 @@ function ShipmentCard({ s, n }: { s: Shipment; n: number | null }) {
         </p>
       ) : null}
       {events.length ? (
-        <ol className="mt-3 space-y-2 border-l border-line pl-4">
+        <ol className="mt-4">
           {events.map((e, i) => (
-            <li key={`${e.occurredAt}-${i}`} className="relative">
-              <span className={cn("absolute -left-[20.5px] top-1.5 h-2.5 w-2.5 circle", i === 0 ? "bg-ok" : "bg-line-strong")} aria-hidden />
-              <p className="text-[13px] font-semibold text-ink">{e.label}</p>
+            <li key={`${e.occurredAt}-${i}`} className="relative flex gap-3 pb-4 last:pb-0">
+              {i < events.length - 1 ? <span className="absolute left-[5px] top-3 h-full w-0.5 bg-line" aria-hidden /> : null}
+              <span className={cn("relative mt-1 h-3 w-3 shrink-0 circle", i === 0 ? `bg-ok ${kitStyles.beat}` : "border-2 border-line-strong bg-surface")} aria-hidden />
+              <div className="min-w-0">
+              <p className={cn("text-[14px]", i === 0 ? "font-semibold text-ink" : "text-ink-2")}>{e.label}</p>
               <p className="text-[12px] text-ink-3">
                 {formatDate(e.occurredAt, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
                 {e.location ? `, ${e.location}` : ""}
               </p>
               {e.remarks ? <p className="text-[12px] text-ink-3">{e.remarks}</p> : null}
+              </div>
             </li>
           ))}
         </ol>

@@ -14,7 +14,7 @@ export default function SameDayPage() {
   return (
     <Container className="py-4">
       <Breadcrumbs crumbs={[{ name: "Same-day delivery", href: "/same-day" }]} className="mb-3" />
-      <h1 className="mb-3 text-[22px] font-extrabold text-ink">Same-day delivery</h1>
+      <h1 className="mb-3 text-[22px] font-bold text-ink">Same-day delivery</h1>
       <SameDay />
     </Container>
   );

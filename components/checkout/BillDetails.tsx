@@ -3,15 +3,11 @@
  *  is never added on top). Before a quote exists only the server cart subtotal
  *  is shown and the rest says what is missing; nothing is estimated. */
 import { rupees, toNumber, cn } from "@/lib/format";
+import { Line } from "./kit";
 import type { QuoteResponse } from "./commerce";
 
 function Row({ label, value, tone, strong }: { label: React.ReactNode; value: React.ReactNode; tone?: "ok" | "muted"; strong?: boolean }) {
-  return (
-    <div className={cn("flex items-baseline justify-between gap-4 py-1.5", strong && "pt-3 text-[15px] font-extrabold")}>
-      <span className={cn(strong ? "text-ink" : "text-ink-2")}>{label}</span>
-      <span className={cn("tabular-nums", tone === "ok" && "font-semibold text-ok", tone === "muted" && "text-ink-3", !tone && !strong && "font-semibold text-ink")}>{value}</span>
-    </div>
-  );
+  return <Line label={label} value={value} tone={tone} strong={strong} className={strong ? "pt-3" : undefined} />;
 }
 
 export function BillDetails({
@@ -43,9 +39,11 @@ export function BillDetails({
   const partial = quote?.payment?.partialCod;
 
   return (
-    <section className={cn("rounded-sm bg-surface p-4", loading && "opacity-70 transition-opacity")} aria-busy={loading || undefined}>
-      <h2 className="mb-1 text-[15px] font-extrabold">Bill details</h2>
-      {error ? <p className="my-2 rounded-sm bg-bad-ground px-3 py-2 text-[13px] text-bad">{error}</p> : null}
+    /* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */
+    <section className={cn("rounded-lg bg-surface px-4 pb-4 pt-4 transition-opacity duration-200", loading && "opacity-70")} aria-busy={loading || undefined}>
+      <h2 className="mb-2 text-[20px] font-semibold leading-[25px] text-ink">Bill details</h2>
+      {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+      {error ? <p className="my-2 rounded-md bg-bad-ground px-3.5 py-2.5 text-[13px] text-bad">{error}</p> : null}
       <Row label="Item total" value={s ? rupees(s.itemsSubtotal) : cartSubtotal != null ? rupees(cartSubtotal) : "..."} />
       <Row
         label="Delivery fee"
@@ -56,8 +54,8 @@ export function BillDetails({
       {prepaid > 0 ? <Row label={`Prepaid offer${s?.prepaidOffer?.percent ? ` (${Number(s.prepaidOffer.percent)}%)` : ""}`} value={`-${rupees(prepaid)}`} tone="ok" /> : null}
       {platformFee > 0 ? <Row label="Platform fee" value={rupees(platformFee)} /> : null}
       {cod > 0 ? <Row label="Cash on delivery charge" value={rupees(cod)} /> : null}
-      <div className="mt-1 border-t border-line">
-        <Row label="Grand total" value={s ? rupees(s.total) : loading ? "..." : pendingReason ?? "..."} strong />
+      <div className="mt-2 border-t border-dashed border-line-strong">
+        <Row label="To pay" value={s ? rupees(s.total) : loading ? "..." : pendingReason ?? "..."} tone={s ? undefined : "muted"} strong />
       </div>
       {showPayable && s && walletApplied > 0 ? <Row label="Paid from wallet" value={`-${rupees(walletApplied)}`} tone="ok" /> : null}
       {showPayable && s && partial ? (
@@ -68,12 +66,12 @@ export function BillDetails({
       ) : showPayable && s && walletApplied > 0 ? (
         <Row label="To pay" value={rupees(quote?.payment.amountToCollect ?? s.payable)} strong />
       ) : null}
-      {s?.coupon?.applied && s.coupon.note ? <p className="mt-2 text-[12px] text-ink-3">{s.coupon.note}</p> : null}
+      {s?.coupon?.applied && s.coupon.note ? <p className="mt-2 text-[13px] text-ink-3">{s.coupon.note}</p> : null}
       {s?.prepaidOffer && !s.prepaidOffer.applied && s.prepaidOffer.message && toNumber(s.prepaidOffer.potentialDiscount) > 0 ? (
-        <p className="mt-2 text-[12px] font-semibold text-ok">{s.prepaidOffer.message}</p>
+        <p className="mt-2 text-[13px] font-semibold text-ok">{s.prepaidOffer.message}</p>
       ) : null}
       {s?.orders && s.orders.length > 1 ? (
-        <p className="mt-2 text-[12px] text-ink-3">This checkout creates {s.orders.length} orders: new books and used books are billed separately.</p>
+        <p className="mt-2 text-[13px] text-ink-3">This checkout creates {s.orders.length} orders: new books and used books are billed separately.</p>
       ) : null}
     </section>
   );

@@ -63,11 +63,13 @@ export function PincodeCheck({ productId }: { productId: number }) {
   const deliverable = pr?.deliverable ?? svc?.deliverable ?? svc?.serviceable;
 
   return (
-    <div className="rounded-sm border border-line p-3">
-      <div className="flex items-center gap-2 text-[13px] font-bold text-ink">
+    <div className="flex items-start gap-3 px-4 py-3.5">
+      {/* slop-ok[rounded]: brief v3 §6.1 iOS radius scale */}
+      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[8px] bg-surface text-ink-2" aria-hidden>
         <Icon name="truck" size={18} />
-        Delivery
-      </div>
+      </span>
+      <div className="min-w-0 flex-1">
+      <p className="text-[13px] text-ink-3">Delivery</p>
       {showForm ? (
         <form onSubmit={submit} className="mt-2 flex gap-2">
           <input
@@ -77,20 +79,20 @@ export function PincodeCheck({ productId }: { productId: number }) {
             autoComplete="postal-code"
             placeholder="Enter pincode"
             aria-label="Delivery pincode"
-            className="h-10 min-w-0 flex-1 rounded-sm border border-line-strong bg-surface px-3 text-[14px] outline-none focus:border-ink-2"
+            className="h-10 min-w-0 flex-1 rounded-sm border border-line bg-surface px-3 text-[16px] tabular-nums sm:text-[15px] outline-none focus:border-brand-focus focus:ring-2 focus:ring-brand-focus/30"
           />
-          <button type="submit" disabled={draft.length !== 6} className="h-10 shrink-0 rounded-sm border border-ink px-4 text-[13px] font-bold text-ink disabled:opacity-40">
+          <button type="submit" disabled={draft.length !== 6} className="h-10 shrink-0 rounded-sm bg-ink px-4 text-[14px] font-semibold text-surface transition-transform active:scale-[.97] disabled:bg-surface-3 disabled:text-ink-3">
             Check
           </button>
         </form>
       ) : (
-        <div className="mt-1.5 text-[13px]">
+        <div className="text-[15px]">
           <div className="flex items-center justify-between gap-2">
             <span className="text-ink-2">
-              To <b className="text-ink">{pin}</b>
+              To <b className="font-semibold text-ink">{pin}</b>
               {svc?.district ? `, ${svc.district}` : ""}
             </span>
-            <button type="button" onClick={() => { setDraft(pin ?? ""); setEditing(true); }} className="text-[13px] font-bold text-ink-2 underline">
+            <button type="button" onClick={() => { setDraft(pin ?? ""); setEditing(true); }} className="text-[15px] font-semibold text-link hover:underline">
               Change
             </button>
           </div>
@@ -99,15 +101,15 @@ export function PincodeCheck({ productId }: { productId: number }) {
           ) : deliverable === false ? (
             <p className="mt-1.5 font-semibold text-bad">{clean(svc?.message) || "We do not deliver to this pincode yet."}</p>
           ) : pr || svc ? (
-            <ul className="mt-1.5 space-y-1">
+            <ul className="mt-1 space-y-0.5 text-[14px]">
               {pr?.sameDay?.available ? (
-                <li className="flex items-start gap-1.5 font-bold text-ok">
+                <li className="flex items-start gap-1.5 font-semibold text-ok">
                   <Icon name="bolt" size={16} className="mt-0.5 shrink-0" />
                   {clean(pr.sameDay.label || pr.sameDay.message) || "Same-day delivery available"}
                 </li>
               ) : null}
               {pr?.standard?.label ? (
-                <li className="font-bold text-ok">{clean(pr.standard.label)}</li>
+                <li className="font-semibold text-ok">{clean(pr.standard.label)}</li>
               ) : null}
               {pr?.standard?.charge !== undefined && pr?.standard?.charge !== null ? (
                 <li className="text-ink-3">
@@ -122,6 +124,7 @@ export function PincodeCheck({ productId }: { productId: number }) {
           )}
         </div>
       )}
+      </div>
     </div>
   );
 }

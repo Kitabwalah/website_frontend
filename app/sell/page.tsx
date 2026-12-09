@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/primitives";
-import { PageTitle } from "@/components/services/ui";
+import { ServiceHero } from "@/components/services/ui";
 import { SellHub } from "@/components/services/reseller/SellHub";
 
 export const metadata: Metadata = {
@@ -11,9 +11,11 @@ export const metadata: Metadata = {
 
 export default function SellPage() {
   return (
-    <Container className="py-6">
-      <PageTitle title="Sell on Kitabwalah" />
-      <SellHub />
-    </Container>
+    <>
+      <ServiceHero tone="used" compact title="Sell on Kitabwalah" intro="Sell your used books as a verified reseller, or join as a vendor if you run a bookshop or publish books." />
+      <Container className="py-6 md:py-8">
+        <SellHub />
+      </Container>
+    </>
   );
 }

@@ -27,11 +27,11 @@ export function Chip({ tone = "muted", children }: { tone?: "ok" | "bad" | "warn
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-sm px-2 py-0.5 text-[12px] font-bold",
+        "inline-flex items-center rounded-xs px-2 py-0.5 text-[12px] font-bold",
         tone === "ok" && "bg-ok-ground text-ok",
         tone === "bad" && "bg-bad-ground text-bad",
         tone === "warn" && "bg-warn-ground text-warn",
-        tone === "muted" && "bg-surface-2 text-ink-2",
+        tone === "muted" && "bg-info-ground text-info",
       )}
     >
       {children}
@@ -47,7 +47,7 @@ export function orderHeadline(o: Pick<OrderView, "status" | "tracking" | "paymen
 
 export function LineThumb({ src, size = 56 }: { src?: string | null; size?: number }) {
   return (
-    <span className="relative shrink-0 overflow-hidden rounded-sm bg-surface-2" style={{ width: size * 0.75, height: size }}>
+    <span className="relative shrink-0 overflow-hidden rounded-sm bg-surface-2 ring-1 ring-line-soft" style={{ width: size * 0.75, height: size }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- order snapshots may point at legacy hosts next/image does not allow */}
       {src ? <img src={src} alt="" loading="lazy" className="h-full w-full object-contain p-0.5" /> : <Icon name="book" size={20} className="absolute inset-0 m-auto text-ink-4" />}
     </span>
@@ -56,19 +56,19 @@ export function LineThumb({ src, size = 56 }: { src?: string | null; size?: numb
 
 export function OrderLines({ items }: { items: OrderLine[] }) {
   return (
-    <ul className="divide-y divide-line">
+    <ul className="divide-y divide-line-soft">
       {items.map((l, i) => (
-        <li key={l.id ?? i} className="flex items-center gap-3 py-2.5">
+        <li key={l.id ?? i} className="flex items-center gap-3 py-3">
           <LineThumb src={l.productImage} />
           <div className="min-w-0 flex-1">
-            <p className="line-clamp-2 text-[14px] font-semibold text-ink">{l.productName}</p>
-            <p className="text-[12px] text-ink-3">
+            <p className="line-clamp-2 text-[15px] font-semibold text-ink">{l.productName}</p>
+            <p className="text-[13px] text-ink-3">
               Qty {l.quantity ?? 1}
               {l.unitPrice ? ` at ${rupees(l.unitPrice)}` : ""}
               {l.status && l.status !== "active" ? `. ${l.status.replace(/_/g, " ")}` : ""}
             </p>
           </div>
-          {l.totalPrice ? <span className="text-[14px] font-semibold tabular-nums">{rupees(l.totalPrice)}</span> : null}
+          {l.totalPrice ? <span className="text-[15px] font-semibold tabular-nums">{rupees(l.totalPrice)}</span> : null}
         </li>
       ))}
     </ul>
@@ -83,16 +83,16 @@ export function OrderTotals({ o }: { o: OrderView }) {
   if (toNumber(t.codCharge) > 0) rows.push(["Cash on delivery charge", rupees(t.codCharge)]);
   if (toNumber(t.platformFee) > 0) rows.push(["Platform fee", rupees(t.platformFee)]);
   return (
-    <div className="text-[14px]">
+    <div className="text-[15px]">
       {rows.map(([k, v, ok]) => (
-        <div key={k} className="flex justify-between py-1">
+        <div key={k} className="flex justify-between py-1.5">
           <span className="text-ink-2">{k}</span>
           <span className={cn("tabular-nums", ok ? "font-semibold text-ok" : "text-ink")}>{v}</span>
         </div>
       ))}
-      <div className="mt-1 flex justify-between border-t border-line pt-2 font-extrabold">
+      <div className="mt-2 flex justify-between border-t border-dashed border-line-strong pt-3 text-[17px] font-semibold">
         <span>Order total</span>
-        <span className="tabular-nums">{rupees(t.total)}</span>
+        <span className="font-display text-[20px] font-bold tabular-nums">{rupees(t.total)}</span>
       </div>
       {toNumber(t.walletAmountUsed) > 0 ? (
         <div className="flex justify-between py-1">
@@ -109,8 +109,8 @@ export function OrderTotals({ o }: { o: OrderView }) {
 export function AddressBlock({ a }: { a: OrderView["shippingAddress"] }) {
   if (!a) return null;
   return (
-    <div className="text-[14px] text-ink-2">
-      <p className="font-bold text-ink">{a.name}</p>
+    <div className="text-[15px] leading-[22px] text-ink-2">
+      <p className="font-semibold text-ink">{a.name}</p>
       <p>{[a.addressLine1, a.addressLine2].filter(Boolean).join(", ")}</p>
       <p>
         {a.city}, {a.state} {a.pincode}
