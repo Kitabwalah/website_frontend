@@ -49,7 +49,7 @@ export function AddToCartButton({ product, compact = false, className }: { produ
         aria-label={`Add ${product.title} to cart`}
         className={cn(
           "inline-flex items-center justify-center rounded-sm border border-ok bg-ok-ground font-bold text-ok transition-colors hover:bg-ok hover:text-surface",
-          compact ? "h-8 min-w-[64px] px-3 text-[13px]" : "h-11 min-w-[140px] px-6 text-[15px]",
+          compact ? "hit-44 h-8 min-w-[64px] px-3 text-[13px]" : "h-11 min-w-[140px] px-6 text-[15px]",
           className,
         )}
       >
@@ -63,11 +63,11 @@ export function AddToCartButton({ product, compact = false, className }: { produ
       className={cn("inline-flex items-center rounded-sm bg-ok font-bold text-surface", h, compact ? "min-w-[72px] text-[13px]" : "min-w-[140px] text-[15px]", className)}
       aria-busy={busy || undefined}
     >
-      <button type="button" className="grid h-full flex-1 place-items-center px-2" aria-label="Decrease quantity" onClick={() => run(() => setQty(product.id, qty - 1))}>
+      <button type="button" className="hit-44 grid h-full flex-1 place-items-center px-2" aria-label="Decrease quantity" onClick={() => run(() => setQty(product.id, qty - 1))}>
         <Icon name="minus" size={compact ? 14 : 16} strokeWidth={2.5} />
       </button>
       <span className="min-w-[1.5em] text-center tabular-nums" aria-live="polite">{qty}</span>
-      <button type="button" className="grid h-full flex-1 place-items-center px-2" aria-label="Increase quantity" onClick={() => run(() => setQty(product.id, qty + 1))}>
+      <button type="button" className="hit-44 grid h-full flex-1 place-items-center px-2" aria-label="Increase quantity" onClick={() => run(() => setQty(product.id, qty + 1))}>
         <Icon name="plus" size={compact ? 14 : 16} strokeWidth={2.5} />
       </button>
     </div>

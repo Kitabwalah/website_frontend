@@ -44,7 +44,7 @@ export function ProductCard({ p, priority = false, layout = "grid" }: { p: P; pr
         </Link>
 
         <div className="mt-2 flex flex-1 flex-col">
-          <Link href={productHref(p.slug)} prefetch={false} className="line-clamp-2 min-h-[2.6em] text-[13px] font-semibold leading-[1.3] text-ink hover:underline">
+          <Link href={productHref(p.slug)} prefetch={false} className="line-clamp-2 min-h-[2.6em] break-words text-[13px] font-semibold leading-[1.3] text-ink hover:underline">
             {title}
           </Link>
           {p.author ? <p className="mt-0.5 line-clamp-1 text-[12px] text-ink-3">{p.author}</p> : null}

@@ -60,7 +60,13 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Keep focused and anchored elements clear of the sticky header (WCAG 2.4.11). */
+  scroll-padding-top: 128px;
 }
+
+/* Grow a small control's hit area to 44px without changing its look. */
+.hit-44 { position: relative; }
+.hit-44::before { content: ""; position: absolute; inset: 50% auto auto 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
 
 body {
   background: var(--color-page);
