@@ -4,9 +4,16 @@ import { useEffect } from "react";
 import { Container } from "@/components/ui/primitives";
 import { Button, buttonClass } from "@/components/checkout/kit";
 
-export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
     console.error(error);
+    // After a new deploy, an open tab asks for old JS chunks that no longer exist.
+    // Reload once to pick up the new build instead of showing an error.
+    const stale = /ChunkLoadError|Loading chunk|Failed to load chunk|Failed to fetch dynamically imported module|Importing a module script failed/i.test(`${error?.name} ${error?.message}`);
+    if (stale && typeof window !== "undefined" && !sessionStorage.getItem("kw-chunk-reload")) {
+      sessionStorage.setItem("kw-chunk-reload", "1");
+      window.location.reload();
+    }
   }, [error]);
   return (
     <Container className="py-10">
@@ -18,6 +25,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
         <Button size="lg" onClick={reset}>Try again</Button>
         <Link href="/" className={buttonClass("outline", "lg")}>Go to the shop</Link>
       </div>
+      <p className="mt-6 break-words text-[12px] text-ink-3">{error?.digest ? `Error ${error.digest}` : error?.message ? `Details: ${error.message.slice(0, 160)}` : null}</p>
       </div>
     </Container>
   );
