@@ -1,7 +1,7 @@
 /** Server-side catalogue reads shared by layout, pages, sitemaps and feeds. */
 import { api, apiOrNull } from "./api";
 import { REVALIDATE } from "./config";
-import type { Category, HomePayload, Paged, ProductCard, ProductDetail } from "./types";
+import type { Banner, Category, HomePayload, Paged, ProductCard, ProductDetail } from "./types";
 
 export async function getCategoryTree(): Promise<Category[]> {
   try {
@@ -197,4 +197,21 @@ export async function getStores(): Promise<StoreSummary[]> {
 /** Flatten a category tree (for sitemaps, lookups). */
 export function flattenCategories(tree: Category[], parents: Category[] = []): { cat: Category; path: Category[] }[] {
   return tree.flatMap((c) => [{ cat: c, path: [...parents, c] }, ...flattenCategories(c.children ?? [], [...parents, c])]);
+}
+
+/** The poster an admin set for one category page (placement=category), or null. */
+export async function getCategoryPoster(slug: string): Promise<Banner | null> {
+  try {
+    const r = await api<Banner[]>("/catalog/banners", { query: { placement: "category", categorySlug: slug }, revalidate: REVALIDATE.category, tags: [`category:${slug}`] });
+    return Array.isArray(r) && r.length ? r[0] : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Every category that has a poster, in category order (top level and their children). */
+export async function getCategoryPosters(tree: Category[]): Promise<{ cat: Category; poster: Banner }[]> {
+  const cats = flattenCategories(tree).map((x) => x.cat);
+  const posters = await Promise.all(cats.map((c) => getCategoryPoster(c.slug)));
+  return cats.flatMap((cat, i) => (posters[i] ? [{ cat, poster: posters[i] as Banner }] : []));
 }

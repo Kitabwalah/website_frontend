@@ -16,12 +16,8 @@ export function Header({ categories }: { categories: Category[] }) {
     <header className="sticky top-0 z-50 bg-header text-surface">
       <Container className="flex h-16 items-center gap-3 sm:gap-5">
         <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="Kitabwalah home">
-          {/* Placeholder until the owner's wordmark file (white "kitab" + yellow "walah") is added to /public/brand. */}
-          <Image src="/brand/kicon.png" alt="" width={36} height={36} className="rounded-sm" priority />
-          <span className="font-display hidden text-[21px] font-bold leading-none sm:inline">
-            <span className="text-surface">kitab</span>
-            <span className="text-brand">walah</span>
-          </span>
+          <Image src="/brand/kicon.png" alt="" width={38} height={38} className="hidden rounded-sm sm:block" priority />
+          <Image src="/brand/kitabwalah-logo-dark-bg.svg" alt="Kitabwalah" width={150} height={41} className="h-[30px] w-auto sm:h-[40px]" priority unoptimized />
         </Link>
         <LocationButton />
         <div className="hidden flex-1 md:block">

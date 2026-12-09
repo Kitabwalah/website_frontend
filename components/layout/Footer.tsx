@@ -39,7 +39,7 @@ export function Footer({ categories }: { categories: Category[] }) {
         <div className="lg:col-span-4">
           <Link href="/" className="flex items-center gap-2 text-surface">
             <Image src="/brand/kicon.png" alt="" width={34} height={34} className="rounded-sm" />
-            <span className="font-display text-[20px] font-bold leading-none"><span className="text-surface">kitab</span><span className="text-brand">walah</span></span>
+            <Image src="/brand/kitabwalah-logo-dark-bg.svg" alt="Kitabwalah" width={150} height={41} className="h-[40px] w-auto" unoptimized />
           </Link>
           <p className="mt-3 max-w-xs leading-relaxed">New and used books, stationery and printing, delivered from shops in Bihar.</p>
           <div className="mt-5">

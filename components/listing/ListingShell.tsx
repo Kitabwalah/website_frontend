@@ -28,6 +28,7 @@ export function ListingShell({
   bottom,
   emptyAction,
   sortable = true,
+  hero,
   emptyTitle,
   emptyBody,
 }: {
@@ -41,6 +42,8 @@ export function ListingShell({
   search?: boolean;
   /** Above the results (subcategory chips, banners). */
   top?: ReactNode;
+  /** Full-width block above filters and results (category poster hero). */
+  hero?: ReactNode;
   /** Below the results (category description / SEO text). */
   bottom?: ReactNode;
   emptyAction?: ReactNode;
@@ -60,13 +63,18 @@ export function ListingShell({
   return (
     <Container className="py-4">
       <Breadcrumbs crumbs={crumbs} className="mb-3" />
+      {hero}
       <div className="flex gap-4">
         <aside className="hidden w-[248px] shrink-0 lg:block" aria-label="Filters">
           <div className="sticky top-[124px] max-h-[calc(100dvh-140px)] overflow-y-auto rounded-sm border border-line bg-surface p-4">{filters}</div>
         </aside>
         <section className="min-w-0 flex-1">
           <div className="rounded-sm border border-line bg-surface px-3 pt-3 sm:px-4">
-            <h1 className="text-[18px] font-extrabold leading-tight text-ink sm:text-[22px]">{title}</h1>
+            {hero ? (
+              <h2 className="text-[18px] font-bold leading-tight text-ink sm:text-[20px]">All {title}</h2>
+            ) : (
+              <h1 className="text-[18px] font-extrabold leading-tight text-ink sm:text-[22px]">{title}</h1>
+            )}
             <p className="mt-1 text-[13px] text-ink-3">
               {data === null ? "Could not load products right now." : total ? `Showing ${from.toLocaleString("en-IN")} to ${to.toLocaleString("en-IN")} of ${total.toLocaleString("en-IN")} products` : "No products match."}
             </p>

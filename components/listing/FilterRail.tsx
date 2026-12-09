@@ -45,7 +45,7 @@ export function FilterRail({
   return (
     <div className="divide-y divide-line text-[13px]">
       <div className="flex items-center justify-between pb-3">
-        <h2 className="text-[15px] font-extrabold text-ink">Filters</h2>
+        <h2 className="text-[17px] font-bold text-ink">Filters</h2>
         {anyFilter ? (
           <Link href={hrefWith(base, sp, { min: null, max: null, instock: null, condition: null, rating: null, discount: null, author: null, publisher: null, language: null, cat: null })} rel="nofollow" className="text-[12px] font-semibold text-ink-2 hover:underline">
             Clear all
@@ -55,16 +55,11 @@ export function FilterRail({
 
       {subLinks && subLinks.length > 0 ? (
         <Group title={subTitle}>
-          <ul className="space-y-0.5">
+          <div className="flex flex-wrap gap-1.5">
             {subLinks.map((s) => (
-              <li key={s.href}>
-                <Link href={s.href} className={cn("flex items-center justify-between gap-2 rounded-sm px-1.5 py-1 hover:bg-surface-2", s.active ? "font-bold text-ink" : "text-ink-2")}>
-                  <span className="min-w-0 truncate">{decodeEntities(s.name)}</span>
-                  {s.count !== undefined ? <span className="shrink-0 text-[12px] text-ink-4 tabular-nums">{s.count}</span> : null}
-                </Link>
-              </li>
+              <Chip key={s.href} href={s.href} on={!!s.active} label={decodeEntities(s.name)} count={s.count} follow />
             ))}
-          </ul>
+          </div>
         </Group>
       ) : null}
 
@@ -75,24 +70,20 @@ export function FilterRail({
       ) : null}
 
       <Group title="Price">
-        <ul className="space-y-0.5">
+        <div className="flex flex-wrap gap-1.5">
           {PRICE_BUCKETS.map((b) => {
             const active = (min ?? "") === String(b.min ?? "") && (max ?? "") === String(b.max ?? "");
             return (
-              <li key={b.label}>
-                <Link
-                  rel="nofollow"
-                  href={active ? hrefWith(base, sp, { min: null, max: null }) : hrefWith(base, sp, { min: b.min !== undefined ? String(b.min) : null, max: b.max !== undefined ? String(b.max) : null })}
-                  className={cn("flex items-center gap-2 rounded-sm px-1.5 py-1 hover:bg-surface-2", active ? "font-bold text-ink" : "text-ink-2")}
-                >
-                  <Radio on={active} />
-                  {b.label}
-                </Link>
-              </li>
+              <Chip
+                key={b.label}
+                on={active}
+                label={b.label}
+                href={active ? hrefWith(base, sp, { min: null, max: null }) : hrefWith(base, sp, { min: b.min !== undefined ? String(b.min) : null, max: b.max !== undefined ? String(b.max) : null })}
+              />
             );
           })}
-        </ul>
-        <form action={base} method="get" className="mt-2 flex items-center gap-1.5">
+        </div>
+        <form action={base} method="get" className="mt-3 flex items-center gap-1.5">
           {keep.flatMap(([k, v]) => (Array.isArray(v) ? v : [v as string]).map((x, i) => <input key={`${k}-${i}`} type="hidden" name={k} value={x} />))}
           <label className="sr-only" htmlFor={`min-${base}`}>Minimum price</label>
           <input id={`min-${base}`} name="min" inputMode="numeric" pattern="[0-9]*" defaultValue={min} placeholder={facets?.priceRange.min ? `₹${Math.floor(Number(facets.priceRange.min))}` : "Min"} className="h-8 w-full min-w-0 rounded-sm border border-line-strong bg-surface px-2 text-[13px] outline-none focus:border-ink-2" />
@@ -111,39 +102,33 @@ export function FilterRail({
 
       {facets && facets.condition.new > 0 && facets.condition.used > 0 ? (
         <Group title="Condition">
-          <ul className="space-y-0.5">
+          <div className="flex flex-wrap gap-1.5">
             {(["new", "used"] as const).map((c) => (
-              <li key={c}>
-                <Toggle href={hrefWith(base, sp, { condition: condition === c ? null : c })} on={condition === c} label={c === "new" ? "New" : "Used"} count={facets.condition[c]} radio />
-              </li>
+              <Chip key={c} href={hrefWith(base, sp, { condition: condition === c ? null : c })} on={condition === c} label={c === "new" ? "New" : "Used"} count={facets.condition[c]} />
             ))}
-          </ul>
+          </div>
         </Group>
       ) : null}
 
       {facets && facets.ratings.some((r) => r.count > 0) ? (
         <Group title="Customer rating">
-          <ul className="space-y-0.5">
+          <div className="flex flex-wrap gap-1.5">
             {facets.ratings
               .filter((r) => r.count > 0 && r.minRating >= 2)
               .map((r) => (
-                <li key={r.minRating}>
-                  <Toggle href={hrefWith(base, sp, { rating: rating === String(r.minRating) ? null : String(r.minRating) })} on={rating === String(r.minRating)} label={`${r.minRating}★ and above`} count={r.count} radio />
-                </li>
+                <Chip key={r.minRating} href={hrefWith(base, sp, { rating: rating === String(r.minRating) ? null : String(r.minRating) })} on={rating === String(r.minRating)} label={`${r.minRating}★ & up`} count={r.count} />
               ))}
-          </ul>
+          </div>
         </Group>
       ) : null}
 
       {!facets || facets.onSale > 0 ? (
         <Group title="Discount">
-          <ul className="space-y-0.5">
+          <div className="flex flex-wrap gap-1.5">
             {DISCOUNTS.map((d) => (
-              <li key={d}>
-                <Toggle href={hrefWith(base, sp, { discount: discount === String(d) ? null : String(d) })} on={discount === String(d)} label={`${d}% or more`} radio />
-              </li>
+              <Chip key={d} href={hrefWith(base, sp, { discount: discount === String(d) ? null : String(d) })} on={discount === String(d)} label={`${d}%+ off`} />
             ))}
-          </ul>
+          </div>
         </Group>
       ) : null}
 
@@ -170,12 +155,12 @@ export function FilterRail({
 
 function Group({ title, children, closed }: { title: string; children: ReactNode; closed?: boolean }) {
   return (
-    <details open={!closed} className="group py-3">
-      <summary className="flex cursor-pointer list-none items-center justify-between text-[13px] font-bold text-ink [&::-webkit-details-marker]:hidden">
+    <details open={!closed} className="group py-4">
+      <summary className="font-display flex cursor-pointer list-none items-center justify-between text-[14px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
         {title}
         <Icon name="chevronDown" size={14} className="text-ink-4 transition-transform group-open:rotate-180" />
       </summary>
-      <div className="mt-2">{children}</div>
+      <div className="mt-3">{children}</div>
     </details>
   );
 }
@@ -217,5 +202,23 @@ function CheckList({ base, sp, param, values }: { base: string; sp: SP; param: s
         </li>
       ))}
     </ul>
+  );
+}
+
+/** A filter as a tappable chip: dark when on. */
+function Chip({ href, on, label, count, follow }: { href: string; on: boolean; label: string; count?: number; follow?: boolean }) {
+  return (
+    <Link
+      href={href}
+      rel={follow ? undefined : "nofollow"}
+      aria-pressed={on}
+      className={cn(
+        "inline-flex h-8 items-center gap-1.5 rounded-sm border px-2.5 text-[13px] transition-colors",
+        on ? "border-ink bg-ink font-semibold text-surface" : "border-line-strong bg-surface text-ink-2 hover:border-ink-3 hover:text-ink",
+      )}
+    >
+      {label}
+      {count !== undefined ? <span className={cn("text-[11px] tabular-nums", on ? "text-surface/70" : "text-ink-4")}>{count}</span> : null}
+    </Link>
   );
 }

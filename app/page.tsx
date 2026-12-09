@@ -1,7 +1,9 @@
 /** Home: one GET /catalog/home call, server-rendered with ISR. Every section
  *  hides itself when the API sends nothing for it. */
 import type { Metadata } from "next";
-import { getHome } from "@/lib/catalog";
+import { getCategoryPosters, getCategoryTree, getHome, listProducts } from "@/lib/catalog";
+import { PosterStrip } from "@/components/home/PosterStrip";
+import { CategoryShowcase } from "@/components/home/CategoryShowcase";
 import { Container } from "@/components/ui/primitives";
 import type { Banner, HomePayload, ProductCard } from "@/lib/types";
 import { BannerCarousel } from "@/components/home/BannerCarousel";
@@ -36,7 +38,17 @@ interface Pin {
 }
 
 export default async function Home() {
-  const home: HomePayload | null = await getHome().catch(() => null);
+  const [home, tree] = await Promise.all([getHome().catch(() => null) as Promise<HomePayload | null>, getCategoryTree()]);
+  const catPosters = await getCategoryPosters(tree);
+  // Products for each poster-led category section, fetched in parallel.
+  const showcases = (
+    await Promise.all(
+      catPosters.map(async ({ cat, poster }) => {
+        const r = await listProducts({ categorySlug: cat.slug, limit: 12, inStock: true }).catch(() => null);
+        return { cat, poster, items: r?.items ?? [] };
+      }),
+    )
+  ).filter((s) => s.items.length >= 3);
   const feeds = home?.feeds;
   const pins = ((home?.pins as { pins?: Pin[] } | undefined)?.pins ?? []).slice().sort((a, b) => a.position - b.position);
   const pinnedProducts = pins.flatMap((p) => (p.type === "product" && p.product ? [p.product] : []));
@@ -53,17 +65,29 @@ export default async function Home() {
       <JsonLd data={[organizationLd(), websiteLd()]} />
       <h1 className="sr-only">Kitabwalah: books, school books, exam prep, stationery and printing</h1>
       <Container className="space-y-3 py-3 sm:space-y-4 sm:py-4">
-        {home?.banners.top.length ? <BannerCarousel banners={home.banners.top} priority label="Top offers" /> : null}
+        <PosterStrip posters={[...(home?.banners.top ?? []), ...catPosters.map((c) => ({ ...c.poster, resolvedSlug: c.poster.resolvedSlug || c.cat.slug }))]} label="Top offers" />
         <CategoryGrid tiles={tiles} />
         <Shortcuts />
         {timer?.targetDate ? <TimerCard card={timer} /> : null}
         <ProductRail title="Picked for you" items={pinnedProducts} />
         <ProductRail title="Bestsellers" items={feeds?.bestSellers.items ?? []} href="/shop" />
+        {showcases.slice(0, 3).map((s, i) => (
+          <CategoryShowcase key={s.cat.id} name={s.cat.name} href={`/product-category/${s.cat.slug}`} poster={s.poster} items={s.items} flip={i % 2 === 1} />
+        ))}
         <ProductRail title="Today's deals" items={deals} href="/shop?sort=discount" />
         {middle.length ? <BannerCarousel banners={middle} label="More offers" /> : null}
-        <ProductRail title="Trending now" items={feeds?.trending.items ?? []} href="/shop" />
+        {showcases.slice(3, 6).map((s, i) => (
+          <CategoryShowcase key={s.cat.id} name={s.cat.name} href={`/product-category/${s.cat.slug}`} poster={s.poster} items={s.items} flip={i % 2 === 1} />
+        ))}
         <BrandTiles tiles={home?.brandTiles ?? []} />
+        <ProductRail title="Trending now" items={feeds?.trending.items ?? []} href="/shop" />
+        {showcases.slice(6, 9).map((s, i) => (
+          <CategoryShowcase key={s.cat.id} name={s.cat.name} href={`/product-category/${s.cat.slug}`} poster={s.poster} items={s.items} flip={i % 2 === 1} />
+        ))}
         <ProductRail title="New arrivals" items={feeds?.newArrivals.items ?? []} href="/shop?sort=newest" />
+        {showcases.slice(9).map((s, i) => (
+          <CategoryShowcase key={s.cat.id} name={s.cat.name} href={`/product-category/${s.cat.slug}`} poster={s.poster} items={s.items} flip={i % 2 === 1} />
+        ))}
         <ProductRail title="Featured" items={feeds?.featured.items ?? []} href="/shop" />
         <ExamGrid exams={home?.exams ?? []} />
         <ChipLinks title="Popular categories" links={[...pinnedCats.map((c) => ({ href: `/product-category/${c.slug}`, label: c.name })), ...subcats]} />

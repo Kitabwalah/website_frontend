@@ -9,9 +9,9 @@ import { sanitize } from "@/lib/sanitize";
 import type { Banner, Category } from "@/lib/types";
 import { pageMetadata, type Crumb } from "@/lib/seo";
 import { ListingShell } from "@/components/listing/ListingShell";
+import { CategoryHero } from "@/components/listing/CategoryHero";
 import { FilterRail, type SubLink } from "@/components/listing/FilterRail";
 import { hasFilters, listingCanonical, pageOf, toApiQuery, type SP } from "@/components/listing/query";
-import { BannerCarousel } from "@/components/home/BannerCarousel";
 
 export const revalidate = 300;
 
@@ -92,9 +92,9 @@ export default async function CategoryPage({ params, searchParams }: { params: P
       crumbs={crumbs}
       title={name}
       data={data}
+      hero={<CategoryHero cat={cat} poster={banners[0] ?? null} total={data?.total ?? 0} base={pathFor(cat)} />}
       top={
         <>
-          {banners.length ? <div className="mb-3"><BannerCarousel banners={banners} label={`${name} offers`} compact /></div> : null}
           {cat.children?.length ? (
             <ul className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 lg:hidden">
               {cat.children.map((c) => (
