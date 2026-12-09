@@ -4,7 +4,7 @@
  * field is a fixed-2 rupee string from the server; nothing here computes a total.
  */
 import { api, ApiError } from "@/lib/api";
-import { API_BASE } from "@/lib/config";
+import { BROWSER_API_BASE } from "@/lib/config";
 import { useAuth } from "@/lib/auth";
 import type { GatewayIntent } from "@/lib/payments";
 import type { ProductCard } from "@/lib/types";
@@ -351,7 +351,7 @@ export async function downloadPdf(path: string, query: Record<string, string | n
   const token = useAuth.getState().token;
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(query)) if (v !== undefined && v !== "") qs.set(k, String(v));
-  const res = await fetch(`${API_BASE}${path}${qs.toString() ? `?${qs}` : ""}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  const res = await fetch(`${BROWSER_API_BASE}${path}${qs.toString() ? `?${qs}` : ""}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
   const type = res.headers.get("content-type") ?? "";
   if (!res.ok || !type.includes("pdf")) {
     let msg = "The document could not be downloaded. Please try again.";

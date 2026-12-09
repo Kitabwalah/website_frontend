@@ -10,7 +10,7 @@
  *   client IP. Server calls never carry a user token.
  * - `revalidate` only matters on the server (Next fetch cache).
  */
-import { API_BASE } from "./config";
+import { API_BASE, BROWSER_API_BASE } from "./config";
 
 export class ApiError extends Error {
   status: number;
@@ -94,7 +94,7 @@ export async function api<T = unknown>(path: string, opts: ApiOptions = {}): Pro
 
   let res: Response;
   try {
-    res = await fetch(`${API_BASE}${path.startsWith("/") ? path : `/${path}`}${buildQuery(query)}`, init);
+    res = await fetch(`${isBrowser ? BROWSER_API_BASE : API_BASE}${path.startsWith("/") ? path : `/${path}`}${buildQuery(query)}`, init);
   } catch (e) {
     if ((e as Error)?.name === "AbortError") throw e;
     throw new ApiError(0, toMessages(null, 0), null);

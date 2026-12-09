@@ -42,6 +42,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  async rewrites() {
+    // Dev/preview API proxy, used only when NEXT_PUBLIC_API_PROXY=1 (see lib/config.ts).
+    return process.env.NEXT_PUBLIC_API_PROXY === "1" ? [{ source: "/kwapi/:path*", destination: `${API}/:path*` }] : [];
+  },
   async redirects() {
     return [
       // Old WordPress duplicates that Google still has indexed.

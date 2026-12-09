@@ -5,7 +5,7 @@
  * Signed-in calls carry the session token through lib/api.
  */
 import { api, buildQuery, ApiError } from "@/lib/api";
-import { API_BASE } from "@/lib/config";
+import { BROWSER_API_BASE } from "@/lib/config";
 import { useAuth } from "@/lib/auth";
 import type {
   Address,
@@ -48,7 +48,7 @@ function newKey(): string {
 export function uploadFile<T>(path: string, file: File, opts: { query?: Record<string, string>; onProgress?: (f: number) => void; signal?: AbortSignal } = {}): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", `${API_BASE}${path}${buildQuery(opts.query)}`);
+    xhr.open("POST", `${BROWSER_API_BASE}${path}${buildQuery(opts.query)}`);
     const token = useAuth.getState().token;
     if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
     xhr.setRequestHeader("Accept", "application/json");

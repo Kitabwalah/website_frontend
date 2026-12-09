@@ -1,6 +1,14 @@
 /** Public runtime configuration. Every value has a production default so a
  *  missing env var never breaks the site; override in Amplify env settings. */
 export const API_BASE = (process.env.NEXT_PUBLIC_API_BASE ?? "https://api.kitabwalah.com").replace(/\/+$/, "");
+/**
+ * Base for API calls made from the browser. With NEXT_PUBLIC_API_PROXY=1 the
+ * browser calls /kwapi on this site and Next forwards to the API (no CORS
+ * needed; for local development and previews). Leave it off in production:
+ * proxied calls all reach the API from this server's IP, so per-IP rate limits
+ * (OTP: 5 a minute) would be shared by every visitor.
+ */
+export const BROWSER_API_BASE = process.env.NEXT_PUBLIC_API_PROXY === "1" ? "/kwapi" : API_BASE;
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://kitabwalah.com").replace(/\/+$/, "");
 export const SITE_NAME = "Kitabwalah";
 export const SUPPORT_WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP ?? ""; // digits only, e.g. 9198xxxxxxx. Empty hides the button.
